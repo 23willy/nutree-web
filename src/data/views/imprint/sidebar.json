@@ -1,0 +1,42 @@
+{
+  "label": "Legal",
+  "sections": [
+    {
+      "label": "Imprint",
+      "items": [
+        {
+          "label": "Responsible for content",
+          "id": "#responsible-for-content",
+          "subItems": [
+            {
+              "label": "Angaben gemäß § 5 TMG",
+              "id": "#imprint-tmg"
+            },
+            {
+              "label": "Kontakt",
+              "id": "#imprint-contact"
+            }
+          ]
+        },
+        {
+          "label": "Contact",
+          "id": "#privacy",
+          "subItems": [
+            {
+              "label": "Allgemeine Hinweise",
+              "id": "#privacy-general"
+            },
+            {
+              "label": "Ihre Rechte",
+              "id": "#privacy-rights"
+            }
+          ]
+        },
+        {
+          "label": "Hosting provider",
+          "id": "#hosting-provider"
+        }
+      ]
+    }
+  ]
+}

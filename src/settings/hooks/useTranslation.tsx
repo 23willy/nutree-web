@@ -1,0 +1,120 @@
+import { useLanguage } from "@/settings/hooks/useLanguage";
+import { useEffect, useState } from "react";
+
+import englishCommon from "@/locales/english/common.json";
+import englishSettings from "@/locales/english/settings.json";
+import englishLegal from "@/locales/english/legal.json";
+import englishMessages from "@/locales/english/messages.json";
+import englishImprint from "@/locales/english/imprint.json";
+
+// Types for Namespaces and Languages
+type Namespace = "settings" | "legal" | "common" | "messages" | "imprint";
+type Language = "english" | "german";
+
+type Translations = Record<string, string>;
+
+// Mapping of Namespaces to their types -> allows type safe access
+type TranslationsByNamespace = {
+    common: typeof englishCommon;
+    settings: typeof englishSettings;
+    legal: typeof englishLegal;
+    messages: typeof englishMessages;
+    imprint: typeof englishImprint;
+}
+
+// Normalization of either default or direct object into Translations format
+function extractJson(mod: unknown): Translations {
+
+    if ((typeof mod === "object") && mod !== null && "default" in mod) {
+        const withDefault = mod as { default: unknown };
+        return withDefault.default as Translations;
+    }
+    return mod as Translations;
+}
+
+// Recursive access for nested JSON values
+function getNestedValue(obj: Record<string, unknown>, key: string): string | undefined {
+    return key.split(".").reduce<unknown>((acc, part) => {
+        if(acc && typeof acc === "object") return (acc as Record<string, unknown>)[part];
+        return undefined;
+    }, obj) as string | undefined;
+}
+
+// Load translations dynamically based on language and namespace
+async function loadTranslations(
+    language: Language,
+    namespace: Namespace
+): Promise<Translations> {
+    const mod = await import(`@/locales/${language}/${namespace}.json`);
+    return extractJson(mod);
+}
+
+// Hook for using translations in components, including a fallback mechanism
+export function useTranslation<T extends Namespace>(namespace: T) {
+    const { language } = useLanguage();
+
+    const [translations, setTranslations] = useState<Translations>({});
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        let isCancelled = false;
+        setIsLoading(true);
+
+        const setIfNotCancelled = (next: Translations) => {
+            if (!isCancelled) {
+                setTranslations(next);
+                setIsLoading(false);
+            }
+        }
+
+        const run = async () => {
+            try {
+                const english = await loadTranslations("english", namespace);
+
+                if (language === "English") {
+                    setIfNotCancelled(english);
+                    return;
+                }
+
+                try {
+                    const current = await loadTranslations(language as Language, namespace);
+                    setIfNotCancelled({... english, ... current});
+                } catch {
+                    setIfNotCancelled(english);
+                }
+
+            } catch {
+                setIfNotCancelled({});
+            }
+
+        };
+
+        void run();
+
+        return () => {
+            isCancelled = true;
+        }
+
+    }, [language, namespace]);
+
+    const t = (key: string) => {
+        if(!key) return "";
+        return getNestedValue(translations as Record<string, unknown>, key) ?? key;
+    }
+
+    const rt = (value: string) => {
+        if (!value) return value;
+        return getNestedValue(translations as Record<string, unknown>, value) ?? value;
+    }
+
+    // Note: use translations for static access / predefined keys
+    // Note: use t to get/set typed translations / dynamic access
+    // Note: use rt to get the resolved key or literal
+
+    return {
+        translations: translations as TranslationsByNamespace[T],
+        t,
+        rt,
+        isLoading
+    };
+}

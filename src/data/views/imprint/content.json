@@ -1,0 +1,38 @@
+{
+  "sections": [
+    {
+      "id": "imprint",
+      "header":{
+        "title": "legal.imprint.title",
+        "subTitle": "legal.imprint.subTitle"
+      },
+      "footer": "",
+      "subSections": [
+        {
+          "id":"imprint-general",
+          "title":"legal.imprint.general.title",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "legal.imprint.general.address"
+            }
+          ]
+        },
+        {
+          "id":"imprint-contact",
+          "title":"legal.imprint.contact.title",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "legal.imprint.contact.mail"
+            },
+            {
+              "type": "paragraph",
+              "text": "legal.imprint.contact.telephone"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
