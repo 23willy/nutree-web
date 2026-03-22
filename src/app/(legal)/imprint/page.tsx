@@ -6,8 +6,6 @@ import sidebarData from "@/data/views/imprint/sidebar.json";
 import breadcrumbData from "@/data/views/imprint/breadcrumb.json";
 
 export default function ImprintPage() {
-
-
     return (
         <div>
            <SidebarProvider>
