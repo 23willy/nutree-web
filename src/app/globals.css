@@ -65,6 +65,15 @@
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.704 0.04 256.788);
+  --green-50: #D8F3DC;
+  --green-100: #B7E4C7;
+  --green-200: #95D5B2;
+  --green-300: #74C69D;
+  --green-400: #52B788;
+  --green-500: #40916C;
+  --green-600: #2D6A4F;
+  --green-700: #1B4332;
+  --green-800: #081C15;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
