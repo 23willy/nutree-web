@@ -4,7 +4,10 @@ import { create } from "zustand";
 
 import languages from "@/data/languages.json"
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
-import {API_KEY_STORE_PERSIST_KEY} from "@/core/llm/stores/APIKeyStore";
+import { API_KEY_STORE_PERSIST_KEY } from "@/core/llm/stores/APIKeyStore";
+import { createMemoryStorage } from "@/utils/Storage";
+
+;
 
 export type LanguageKey = keyof typeof languages;
 export type DisplayModeKey = "dark" | "light";
@@ -57,30 +60,13 @@ export function getEffectiveDisplayModeBool(displayMode: DisplayModeKey) {
 
 }
 
-// StateStorage without localStorage, used as fallback
-function createMemoryStorage(): StateStorage {
-
-    const memory = new Map<string, string>();
-
-    return {
-        getItem: (name) => memory.get(name) ?? null,
-        setItem: (name, value) => {
-            memory.set(name, value);
-        },
-
-        removeItem: (name) => {
-            memory.delete(name);
-        }
-    }
-}
-
 // StateStorage that conditionally uses localStorage based on user consent and availability
-function createConditionalStorage(): StateStorage {
+export function createConditionalStorage(): StateStorage {
     const memory = createMemoryStorage();
 
-    const canUseLocalStorage = typeof window !== "undefined" && typeof window.localStorage !== "undefined";
-
     const isAllowedToStoreLocally = () => useSettingsStore.getState().allowLocalStorage;
+
+    const canUseLocalStorage = typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
     return {
         getItem: (name) => {
@@ -92,11 +78,11 @@ function createConditionalStorage(): StateStorage {
         },
 
         setItem: (name, value) => {
-          if(canUseLocalStorage && isAllowedToStoreLocally()) {
-              window.localStorage.setItem(name, value);
-              return;
-          }
-          memory.setItem(name, value);
+            if(canUseLocalStorage && isAllowedToStoreLocally()) {
+                window.localStorage.setItem(name, value);
+                return;
+            }
+            memory.setItem(name, value);
 
         },
 
