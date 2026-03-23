@@ -1,15 +1,39 @@
 import {create} from "zustand";
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
+
 import {createMemoryStorage} from "@/utils/Storage";
+
 import {useSettingsStore} from "@/settings/stores/SettingsStore";
+
+import {SuperMarket, SupermarketFilters} from "@/core/maps/types/SuperMarket";
+
+type BBox = [number, number, number, number];
 
 interface MapStoreState {
 
+    // Persisted
+    supermarkets: SuperMarket[],
+    lastBbox: BBox | null,
+    userLocation: [number, number] | null,
+    savedSupermarkets: SuperMarket[],
+
+    // Session-only
+    selectedSupermarket: SuperMarket | null,
+    activeFilters: SupermarketFilters
+
+    // Actions
+    setSupermarkets: (supermarkets: SuperMarket[]) => void;
+    setLastBbox: (bbox: BBox | null) => void;
+    setUserLocation: (location: [number, number] | null) => void;
+    setSelectedSupermarket: (supermarket: SuperMarket | null) => void;
+    setActiveFilters: (filters: Partial<SupermarketFilters>) => void;
+    clearSupermarkets: () => void;
+    clearSavedSupermarkets: () => void;
 }
 
 const PERSIST_KEY = "mapStore";
 
-const mapStore = createJSONStorage(() => createConditionalStorage());
+const mapStorage = createJSONStorage(() => createConditionalStorage());
 
 // StateStorage that conditionally uses localStorage based on user consent and availability
 export function createConditionalStorage(): StateStorage {
@@ -57,11 +81,42 @@ export function createConditionalStorage(): StateStorage {
 export const useMapStore = create<MapStoreState>()(
     persist(
         (set) => ({
+            // Initial state
+            supermarkets: [],
+            lastBbox: null,
+            userLocation: null,
+            savedSupermarkets: [],
+            selectedSupermarket: null,
+            activeFilters: {},
 
+            // Actions
+            setSupermarkets: (supermarkets) => set({ supermarkets }),
+            setLastBbox: (bbox) => set({ lastBbox: bbox }),
+            setUserLocation: (location) => set({ userLocation: location }),
+            setSelectedSupermarket: (supermarket) => set({ selectedSupermarket: supermarket }),
+            setActiveFilters: (filters) =>
+                set((state) => ({ activeFilters: { ...state.activeFilters, ...filters } })),
+            toggleSavedSupermarket: (supermarket) =>
+                set((state) => {
+                    const exists = state.savedSupermarkets.some((s) => s.id === supermarket.id)
+                    return {
+                        savedSupermarkets: exists
+                            ? state.savedSupermarkets.filter((s) => s.id !== supermarket.id)
+                            : [...state.savedSupermarkets, supermarket],
+                    }
+                }),
+            clearSupermarkets: () => set({ supermarkets: [] }),
+            clearSavedSupermarkets: () => set({ savedSupermarkets: [] }),
         }),
         {
             name: PERSIST_KEY,
-            storage: mapStore
+            storage: mapStorage,
+            partialize: (state) => ({
+                supermarkets: state.supermarkets,
+                lastBbox: state.lastBbox,
+                userLocation: state.userLocation,
+                savedSupermarkets: state.savedSupermarkets,
+            }),
         }
     )
 )
