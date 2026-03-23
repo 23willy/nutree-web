@@ -69,7 +69,7 @@ export function Icon({
     );
 }
 
-// Function for receiving an icon as element type  based on icons.json name attribute
+// Function for receiving an icon as an element type  based on icons.json name attribute
 export function getIconElementType(
     name: string): React.ElementType<React.SVGProps<SVGSVGElement>> {
     const Component: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (

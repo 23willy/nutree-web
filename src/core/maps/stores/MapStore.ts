@@ -27,6 +27,7 @@ interface MapStoreState {
     setUserLocation: (location: [number, number] | null) => void;
     setSelectedSupermarket: (supermarket: SuperMarket | null) => void;
     setActiveFilters: (filters: Partial<SupermarketFilters>) => void;
+    toggleSavedSupermarket: (supermarket: SuperMarket) => void;
     clearSupermarkets: () => void;
     clearSavedSupermarkets: () => void;
 }

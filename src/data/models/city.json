@@ -1,0 +1,5 @@
+[
+  { "id": "h",  "label": "Hannover", "center": [9.738, 52.374], "zoom": 12, "country": "DE" },
+  { "id": "hh", "label": "Hamburg",  "center": [9.993, 53.551], "zoom": 12, "country": "DE" },
+  { "id": "b",  "label": "Berlin",   "center": [13.405, 52.520], "zoom": 12, "country": "DE" }
+]

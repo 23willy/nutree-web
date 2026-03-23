@@ -1,19 +1,22 @@
-import {useCallback, useState} from "react";
-import {Card} from "@/components/ui/card";
+import { useCallback, useState } from "react";
+import { Card } from "@/components/ui/card";
 
-import {useSettingsStore} from "@/settings/stores/SettingsStore";
-import {useMapStore} from "@/core/maps/stores/MapStore";
+import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useMapStore } from "@/core/maps/stores/MapStore";
 
-import {Map, MapClusterLayer, MapControls} from "@/components/ui/map";
-import {FeatureCollection} from "geojson";
+import { Map, MapClusterLayer, MapControls } from "@/components/ui/map";
+import type {FeatureCollection, Point} from "geojson";
+
+import { CITIES, DEFAULT_CITY, findCity, type City } from "@/core/maps/types/City"
 
 
 export default function MapView () {
 
     const settingsStore = useSettingsStore();
     const [isLoading, setIsLoading] = useState();
+    const [selectedCity, setCity] = useState<City>(DEFAULT_CITY);
 
-    const {supermarkets, setLastBbox, lastBbox, savedSupermarkets, selectedSupermarket, setSelectedSupermarket, userLocation} = useMapStore();
+    const {supermarkets, setLastBbox, lastBbox, savedSupermarkets, selectedSupermarket, setSelectedSupermarket, setUserLocation} = useMapStore();
 
     const onViewportChange = useCallback((viewport: any) => {
         if(!viewport.bounds) return;
@@ -22,25 +25,27 @@ export default function MapView () {
         setLastBbox([_sw.lng, _sw.lat, _ne.lng, _ne.lat]);
     }, [setLastBbox])
 
-    const geoJson: FeatureCollection = {
-        type: "FeatureCollection",
-        features: supermarkets.map((s) => ({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
-            properties: { id: s.id, name: s.name, brand: s.brand },
+    const geoJson = {
+        type: "FeatureCollection" as const,
+        features: supermarkets.map((supermarket) => ({
+            type: "Feature" as const,
+            geometry: {
+                type: "Point" as const,
+                coordinates: [supermarket.longitude, supermarket.latitude],
+            },
+            properties: { id: supermarket.id, name: supermarket.name, brand: supermarket.brand },
         })),
-    }
+    } satisfies FeatureCollection<Point>
 
     return (
         <Card>
             <Map
                 center={[-74.006, 40.7128]}
-                viewport={{center: CITY}}
-                onViewportChange={onViewportChange} // for what doe we even need that?
+                viewport={{center: selectedCity.center, zoom: selectedCity.zoom ?? 10}}
+                onViewportChange={onViewportChange}
                 loading={isLoading}
-                zoom={10}
                 theme={settingsStore.selectedDisplayMode === "dark" ? "dark" : "light"}
-                minZoom={1}
+                minZoom={3}
                 maxZoom={16}
             >
                 <MapControls
@@ -49,7 +54,7 @@ export default function MapView () {
                     showCompass={true}
                     showFullscreen={true}
                     onLocate={({longitude, latitude}) => {
-                        console.log("Located at: ", longitude, latitude);
+                        setUserLocation([longitude, latitude]);
                     }}
                 >
 
@@ -62,7 +67,7 @@ export default function MapView () {
                         const supermarket = supermarkets.find((supermarket) => supermarket.id === feature.properties?.id)
                         if (supermarket) setSelectedSupermarket(supermarket)
                     }}
-                />
+                ></MapClusterLayer>
             </Map>
         </Card>
     )

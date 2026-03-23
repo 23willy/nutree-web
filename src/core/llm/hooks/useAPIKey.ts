@@ -1,7 +1,7 @@
 "use client";
 
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
-import { validateApiKey } from "@/core/llm/utils/validateApiKey";
+import {validateApiKey, ValidationResult} from "@/core/llm/utils/validateApiKey";
 
 export const useAPIKey = () => {
     const {
@@ -12,7 +12,7 @@ export const useAPIKey = () => {
         clearAllAPIKeys
     } = useAPIKeyStore();
 
-    const validateAPIKey = async (apiKey: string): Promise<boolean> => {
+    const validateAPIKey = async (apiKey: string): Promise<ValidationResult> => {
         return await validateApiKey(apiKey);
     }
 
