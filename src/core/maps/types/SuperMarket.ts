@@ -2,6 +2,8 @@ export interface SuperMarket {
     id: number,
     name: string,
     brand: string,
+    longitude: number,
+    latitude: number,
     address?: {
         city: string,
         postcode: string,
@@ -11,6 +13,7 @@ export interface SuperMarket {
     openingHours?: string
 }
 
+// TODO: Add this later
 export interface SupermarketFilters {
     brands?: string[],
     radius?: number,
