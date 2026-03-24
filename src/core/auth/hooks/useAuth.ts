@@ -21,13 +21,23 @@ export function useAuth() {
     }
 
     const loginWithPassword = async (email: string, password: string): Promise<void> => {
-        const session = await account.createEmailPasswordSession(email, password);
+        try {
+            const existingSession = await account.get();
+            const currentSession = await account.getSession("current");
 
-        document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${session.$id}; path=/; SameSite=Lax;`;
 
-        const user = await account.get();
-        setCurrent(user);
-        router.push("/dashboard");
+            document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${currentSession.$id}; path=/; SameSite=Lax; max-age=2592000`;
+            setCurrent(existingSession);
+            router.push("/dashboard");
+            return;
+        } catch {
+
+        }
+        const session = await account.createEmailPasswordSession(email, password)
+        document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${session.secret}; path=/; SameSite=Lax; max-age=2592000`
+        const user = await account.get()
+        setCurrent(user)
+        router.push("/dashboard")
     }
 
     const loginWithGoogle = async (): Promise<void> => {
