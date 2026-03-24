@@ -1,8 +1,8 @@
-import { account } from "@/lib/appwrite";
-import { ID, Models } from "appwrite";
+import {account} from "@/lib/appwrite";
+import {Account, Client, ID, Models, OAuthProvider} from "appwrite";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import {useEffect, useState} from "react";
+import {useRouter} from "next/navigation";
 
 
 export function useAuth() {
@@ -17,21 +17,34 @@ export function useAuth() {
             email,
             password
         });
-        await login(email, password);
+        await loginWithPassword(email, password);
     }
 
-    const login = async (email: string, password: string): Promise<void> => {
-        const session = await account.createEmailPasswordSession({
-            email,
-            password
-        });
+    const loginWithPassword = async (email: string, password: string): Promise<void> => {
+        const session = await account.createEmailPasswordSession(email, password);
+
+        document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${session.$id}; path=/; SameSite=Lax;`;
+
         const user = await account.get();
         setCurrent(user);
-        router.push("/");
+        router.push("/dashboard");
+    }
+
+    const loginWithGoogle = async (): Promise<void> => {
+
+        account.createOAuth2Session({
+            provider: OAuthProvider.Google,
+            success: "https://localhost:3000",
+            failure: "https://localhost:3000"
+        })
+
     }
 
     const logout = async (): Promise<void> => {
         await account.deleteSession("current");
+
+        document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+
         setCurrent(null);
         router.push("/login");
 
@@ -56,7 +69,8 @@ export function useAuth() {
         current,
         loading,
         register,
-        login,
-        logout,
+        loginWithPassword,
+        loginWithGoogle,
+        logout
     }
 }
