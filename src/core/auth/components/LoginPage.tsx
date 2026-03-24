@@ -26,7 +26,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
-    const { login, register } = useAuth();
+    const { loginWithPassword, register } = useAuth();
 
     const [serverError, setServerError] = useState<string | null>(null);
     const [isSignUp, setIsSignUp] = useState(false);
@@ -45,7 +45,7 @@ export default function LoginPage() {
             if (isSignUp) {
                 await register(email, password);
             } else {
-                await login(email, password);
+                await loginWithPassword(email, password);
             }
         } catch (err: any) {
             setServerError(err.message);

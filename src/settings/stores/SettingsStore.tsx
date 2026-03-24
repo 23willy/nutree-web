@@ -1,13 +1,9 @@
-"use client";
-
 import { create } from "zustand";
 
 import languages from "@/data/languages.json"
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
 import { API_KEY_STORE_PERSIST_KEY } from "@/core/llm/stores/APIKeyStore";
 import { createMemoryStorage } from "@/utils/Storage";
-
-;
 
 export type LanguageKey = keyof typeof languages;
 export type DisplayModeKey = "dark" | "light";
