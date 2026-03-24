@@ -1,13 +1,13 @@
 "use client";
 
-import LoginPage from "@/core/auth/components/LoginPage";
+import LoginView from "@/core/auth/views/LoginView";
 
 export default function Page () {
     return (
         <div>
-            <LoginPage>
+            <LoginView>
 
-            </LoginPage>
+            </LoginView>
         </div>
     )
 }
