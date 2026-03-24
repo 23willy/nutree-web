@@ -25,7 +25,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export default function LoginPage() {
+export default function LoginView() {
     const { loginWithPassword, register } = useAuth();
 
     const [serverError, setServerError] = useState<string | null>(null);

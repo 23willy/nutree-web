@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/core/auth/hooks/useAuth";
+import MapView from "@/core/maps/views/MapView";
 
 export default function DashboardPage() {
 
@@ -13,6 +14,10 @@ export default function DashboardPage() {
             </div>
             <div>
                 <button onClick={logout}>Logout</button>
+            </div>
+            <div>
+                <MapView>
+                </MapView>
             </div>
         </div>
     )

@@ -49,7 +49,7 @@ async function loadTranslations(
     return extractJson(mod);
 }
 
-// Hook for using translations in components, including a fallback mechanism
+// Hook for using translations in views, including a fallback mechanism
 export function useTranslation<T extends Namespace>(namespace: T) {
     const { language } = useLanguage();
 
