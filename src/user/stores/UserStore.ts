@@ -7,13 +7,31 @@ const PERSIST_KEY = "user-store";
 
 export type UserGender = "male" | "female";
 
+type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
+
+type WeightGoal = "lose" | "maintain" | "gain"
+
+type NutritionGoal = "healthy" | "sustainable" | "cheap";
+
+type NutritionPreference = "vegetarian" | "vegan" | "pescetarian" | "gluten-free" | "dairy-free";
+
 export interface UserProfile {
+    // Personal Information / About you
     name: string | null,
+    age: number | null,
+    gender: UserGender | null,
+
+    // Health Information / Your Body
     weight: number | null,
     height: number | null,
-    targetWeight: number | null,
-    gender: UserGender | null,
-    age: number | null,
+    activityLevel: ActivityLevel | null,
+
+    // Nutrition Goals and Preferences / Your Goals and Preferences
+    selectedWeightGoal: WeightGoal | null,
+    selectedGoals: NutritionGoal[],
+    nutritionPreferences: NutritionPreference[],
+    weeklyBudget: number | null,
+    householdSize: number | null,
 }
 
 interface UserActions {
@@ -25,11 +43,18 @@ export interface UserStoreState extends UserProfile, UserActions {}
 
 const initialState: UserProfile = {
     name: null,
+    age: null,
+    gender: null,
+
     weight: null,
     height: null,
-    targetWeight: null,
-    gender: null,
-    age: null,
+    activityLevel: null,
+
+    selectedWeightGoal: null,
+    selectedGoals: [],
+    nutritionPreferences: [],
+    weeklyBudget: null,
+    householdSize: null,
 }
 
 // StateStorage that conditionally uses localStorage based on user consent and availability
@@ -78,7 +103,7 @@ export const useUserStore = create<UserStoreState>()(
     persist(
         (set) => ({
             ...initialState,
-            setProfile: (profile) => set({...initialState, ...profile}),
+            setProfile: (profile) => set((state) => ({...state, ...profile})),
             resetProfile: () => set({...initialState}),
         }),
         {
