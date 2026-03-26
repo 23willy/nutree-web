@@ -7,6 +7,7 @@ import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/utils/FormHelper";
 import {Input} from "@/components/ui/input";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
+import {HoverCard, HoverCardContent, HoverCardTrigger} from "@/components/ui/hover-card";
 
 const stepSchema = z.object({
     name: z.string().min(1),
@@ -77,7 +78,17 @@ export default function Step1About({ validateRef }: Props) {
                 </div>
                 <div className="flex flex-col gap-2">
                     <Field>
-                        <FieldLabel>Gender</FieldLabel>
+                        <FieldLabel>
+                            <HoverCard>
+                                <HoverCardTrigger>Gender</HoverCardTrigger>
+                                <HoverCardContent>
+                                    <div className="font-semibold">Please note:</div>
+                                    <div className="mt-1 text-xs text-muted-foreground">
+                                        Required for metabolic formulas. Please choose the biological gender that's closest to your physiological profile.
+                                    </div>
+                                </HoverCardContent>
+                            </HoverCard>
+                        </FieldLabel>
                         <div className="flex gap-2">
                             {GENDERS.map((g) => (
                                 <button
