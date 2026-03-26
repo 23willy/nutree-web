@@ -1,21 +1,52 @@
 import {create} from "zustand";
-import {UserGender} from "@/user/stores/UserStore";
+import {UserProfile} from "@/user/stores/UserStore";
+import {City} from "@/core/maps/types/City";
+import {LLMProvider} from "@/core/llm/types/providers";
 
-const PERSIST_KEY = "onboarding-store";
-
-interface OnboardingStoreState {
-    // Step 1 / About you
-    name: string | null,
-    age: number | null,
-    gender: UserGender | null,
-
-    // Step 2 / Your data
-    height: number | null,
-    weight: number | null,
-
-    // TODO: can we do this based on the UserProfile interface + the setters for each Step + function for saving it to the UserStore?
+interface OnboardingSpecificData {
+    city: City | null,
+    radius: number,
+    preferredSupermarketChains: string[],
+    apiKey: string | null, // TODO: proper typification + validation with existing approach
+    llmProvider: LLMProvider | null,
 }
 
-export const useOnboardingStore = create<OnboardingStoreState>()(
+type OnboardingData = Partial<UserProfile> & OnboardingSpecificData;
+
+interface OnboardingActions {
+    set: (data: Partial<OnboardingData>) => void
+    reset: () => void
+}
+
+const initialState: OnboardingData = {
+    // UserProfile data
+    name: null,
+    age: null,
+    gender: null,
+
+    weight: null,
+    height: null,
+    activityLevel: null,
+
+    selectedWeightGoal: null,
+    selectedGoals: [],
+    nutritionPreferences: [],
+    weeklyBudget: null,
+    householdSize: null,
+
+    // Onboarding specific data
+    city: null,
+    radius: 5,
+    preferredSupermarketChains: [],
+    apiKey: null,
+    llmProvider: null,
+}
+
+export const useOnboardingStore = create<OnboardingData & OnboardingActions>()(
+    (set) => ({
+        ...initialState,
+        set: (data) => set((state) => ({...state, ...data})),
+        reset: () => set({ ...initialState }),
+    })
 
 )

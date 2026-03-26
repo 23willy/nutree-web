@@ -7,13 +7,13 @@ const PERSIST_KEY = "user-store";
 
 export type UserGender = "male" | "female";
 
-type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
+export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
 
-type WeightGoal = "lose" | "maintain" | "gain"
+export type WeightGoal = "lose" | "maintain" | "gain";
 
-type NutritionGoal = "healthy" | "sustainable" | "cheap";
+export type NutritionGoal = "healthy" | "sustainable" | "cheap";
 
-type NutritionPreference = "vegetarian" | "vegan" | "pescetarian" | "gluten-free" | "dairy-free";
+export type NutritionPreference = "vegetarian" | "vegan" | "pescetarian" | "gluten-free" | "dairy-free";
 
 export interface UserProfile {
     // Personal Information / About you

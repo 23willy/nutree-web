@@ -6,6 +6,7 @@ interface StepperProps {
     initialStep?: number;
     onStepChange?: (step: number) => void;
     onFinalStepCompleted?: () => void;
+    onBeforeNext?: (goNext: () => void) => void | Promise<void>
     stepCircleContainerClassName?: string;
     stepContainerClassName?: string;
     contentClassName?: string;
@@ -56,6 +57,7 @@ export default function Stepper({
                                     initialStep = 1,
                                     onStepChange = () => {},
                                     onFinalStepCompleted = () => {},
+                                    onBeforeNext,
                                     stepCircleContainerClassName = '',
                                     stepContainerClassName = '',
                                     contentClassName = '',
@@ -91,9 +93,16 @@ export default function Stepper({
     };
 
     const handleNext = () => {
+        if (onBeforeNext) {
+            onBeforeNext(() => {
+                setDirection(1)
+                updateStep(currentStep + 1)
+            })
+            return
+        }
         if (!isLastStep) {
-            setDirection(1);
-            updateStep(currentStep + 1);
+            setDirection(1)
+            updateStep(currentStep + 1)
         }
     };
 
@@ -140,14 +149,16 @@ export default function Stepper({
                 </div>
 
                 {/* Step content */}
-                <StepContentWrapper
-                    isCompleted={isCompleted}
-                    currentStep={currentStep}
-                    direction={direction}
-                    className={`relative overflow-hidden ${contentClassName}`}
-                >
-                    {stepsArray[currentStep - 1]}
-                </StepContentWrapper>
+                <div className="h-64 relative overflow-hidden">
+                    <StepContentWrapper
+                        isCompleted={isCompleted}
+                        currentStep={currentStep}
+                        direction={direction}
+                        className={`relative overflow-hidden ${contentClassName}`}
+                    >
+                        {stepsArray[currentStep - 1]}
+                    </StepContentWrapper>
+                </div>
 
                 {/* Footer */}
                 {!isCompleted && (

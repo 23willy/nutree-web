@@ -1,6 +1,31 @@
+import {useRef} from "react";
+import {useRouter} from "next/navigation";
+
 import Stepper, {Step} from "@/components/ui/Stepper";
+import Step1About from "@/user/onboarding/Step1About";
+import {useOnboardingStore} from "@/user/stores/OnboardingStore";
+import {useUserStore} from "@/user/stores/UserStore";
+import Step2Body from "@/user/onboarding/Step2Body";
 
 export default function OnboardingView() {
+    const router = useRouter();
+
+    const validateRef = useRef<(() => Promise<boolean>) | null>(null);
+
+    const handleBeforeNext = async (goNext: () => void) => {
+        if (!validateRef.current) { goNext(); return }
+        const valid = await validateRef.current()
+        if (valid) goNext()
+    }
+
+    const handleComplete = () => {
+        const { city, radius, preferredSupermarketChains, apiKey, llmProvider, set, reset, ...profile } =
+            useOnboardingStore.getState()
+        useUserStore.getState().setProfile(profile)
+        reset()
+        router.push("/dashboard")
+    }
+
     return (
         <div>
             <Stepper
@@ -11,16 +36,14 @@ export default function OnboardingView() {
 
             >
                 <Step>
-                    <h1>1. About you</h1>
-                    <p>This is the first step.</p>
+                    <Step1About validateRef={validateRef}></Step1About>
                 </Step>
                 <Step>
-                    <h1>2. Your data</h1>
-                    <p>Height, weight, gender etc.</p>
+                    <Step2Body validateRef={validateRef}></Step2Body>
                 </Step>
                 <Step>
-                    <h1>3. Your goals and diet</h1>
-                    <p>3 Checkboxes: more healthy, sustainable & cheap + for each options: f.ex. budget</p>
+                    <h1>3. Your casdasds</h1>
+                    <p>asdasd.</p>
                 </Step>
                 <Step>
                     <h1>4. Your city and supermarkets</h1>
