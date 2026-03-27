@@ -91,6 +91,8 @@ export function SettingsView() {
         setAllowLocalStorage,
     } = useSettingsStore();
 
+    const [open, setOpen] = useState(false);
+
     const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
 
     const [newAPIKey, setNewAPIKey] = useState("");
@@ -119,7 +121,7 @@ export function SettingsView() {
 
     return (
         <div>
-            <Dialog>
+            <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild={true}>
                     <Button>
                         Open
@@ -368,7 +370,7 @@ export function SettingsView() {
                                                         No API Keys provided...
                                                     </EmptyTitle>
                                                     <EmptyDescription>
-                                                        To learn more about why you need a API Key how to add one, please click {" "}
+                                                        To learn more about why you would need a API Key how to add one, please click {" "}
                                                         <a href="/blog/api-key" className="underline">here</a>.
                                                     </EmptyDescription>
                                                 </EmptyHeader>

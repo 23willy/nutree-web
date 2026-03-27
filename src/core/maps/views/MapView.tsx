@@ -1,74 +1,100 @@
+"use client";
+
 import { useCallback, useState } from "react";
 import { Card } from "@/components/ui/card";
+import { Map, MapClusterLayer, MapControls } from "@/components/ui/map";
+import type { FeatureCollection, Point } from "geojson";
 
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
+import { DEFAULT_CITY } from "@/core/maps/types/City";
 
-import { Map, MapClusterLayer, MapControls } from "@/components/ui/map";
-import type {FeatureCollection, Point} from "geojson";
+type MapViewport = {
+    center: [number, number];
+    zoom: number;
+    bearing?: number;
+    pitch?: number;
+};
 
-import { CITIES, DEFAULT_CITY, findCity, type City } from "@/core/maps/types/City"
-
-
-export default function MapView () {
-
+export default function MapView() {
     const settingsStore = useSettingsStore();
-    const [isLoading, setIsLoading] = useState();
-    const [selectedCity, setCity] = useState<City>(DEFAULT_CITY);
+    const {
+        supermarkets,
+        setLastBbox,
+        savedSupermarkets,
+        selectedSupermarket,
+        setSelectedSupermarket,
+        setUserLocation,
+    } = useMapStore();
 
-    const {supermarkets, setLastBbox, lastBbox, savedSupermarkets, selectedSupermarket, setSelectedSupermarket, setUserLocation} = useMapStore();
+    const [viewport, setViewport] = useState<MapViewport>({
+        center: DEFAULT_CITY.center,
+        zoom: DEFAULT_CITY.zoom ?? 10,
+    });
 
-    const onViewportChange = useCallback((viewport: any) => {
-        if(!viewport.bounds) return;
+    const handleViewportChange = useCallback(
+        (vp: MapViewport & { bounds?: { _ne: { lng: number; lat: number }; _sw: { lng: number; lat: number } } }) => {
+            setViewport(vp);
+            if (vp.bounds) {
+                const { _ne, _sw } = vp.bounds;
+                setLastBbox([_sw.lng, _sw.lat, _ne.lng, _ne.lat]);
+            }
+        },
+        [setLastBbox]
+    );
 
-        const { _ne, _sw } = viewport.bounds;
-        setLastBbox([_sw.lng, _sw.lat, _ne.lng, _ne.lat]);
-    }, [setLastBbox])
-
-    const geoJson = {
-        type: "FeatureCollection" as const,
-        features: supermarkets.map((supermarket) => ({
-            type: "Feature" as const,
-            geometry: {
-                type: "Point" as const,
-                coordinates: [supermarket.longitude, supermarket.latitude],
-            },
-            properties: { id: supermarket.id, name: supermarket.name, brand: supermarket.brand },
+    const geoJson: FeatureCollection<Point> = {
+        type: "FeatureCollection",
+        features: supermarkets.map((s) => ({
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
+            properties: { id: s.id, name: s.name, brand: s.brand },
         })),
-    } satisfies FeatureCollection<Point>
+    };
 
     return (
-        <Card>
+        <Card className="overflow-hidden" style={{ height: "600px" }}>
             <Map
-                center={[-74.006, 40.7128]}
-                viewport={{center: selectedCity.center, zoom: selectedCity.zoom ?? 10}}
-                onViewportChange={onViewportChange}
-                loading={isLoading}
+                viewport={viewport}
+                onViewportChange={handleViewportChange}
                 theme={settingsStore.selectedDisplayMode === "dark" ? "dark" : "light"}
                 minZoom={3}
-                maxZoom={16}
+                maxZoom={18}
             >
                 <MapControls
-                    showZoom={true}
-                    showLocate={true}
-                    showCompass={true}
-                    showFullscreen={true}
-                    onLocate={({longitude, latitude}) => {
+                    showZoom
+                    showLocate
+                    showCompass
+                    showFullscreen
+                    onLocate={({ longitude, latitude }) => {
                         setUserLocation([longitude, latitude]);
+                        setViewport((v) => ({ ...v, center: [longitude, latitude], zoom: 13 }));
                     }}
-                >
+                />
 
-                </MapControls>
                 <MapClusterLayer
                     data={geoJson}
                     clusterColors={["#4ade80", "#fbbf24", "#f87171"]}
                     pointColor="#4ade80"
                     onPointClick={(feature) => {
-                        const supermarket = supermarkets.find((supermarket) => supermarket.id === feature.properties?.id)
-                        if (supermarket) setSelectedSupermarket(supermarket)
+                        const match = supermarkets.find((s) => s.id === feature.properties?.id);
+                        if (match) setSelectedSupermarket(match);
                     }}
-                ></MapClusterLayer>
+                />
             </Map>
+
+            {selectedSupermarket && (
+                <div className="absolute bottom-4 left-4 z-10 rounded-lg bg-white px-3 py-2 shadow-md text-sm">
+                    <strong>{selectedSupermarket.name}</strong>
+                    <span className="ml-2 text-muted-foreground">{selectedSupermarket.brand}</span>
+                    <button
+                        className="ml-3 text-xs text-gray-400 hover:text-gray-600"
+                        onClick={() => setSelectedSupermarket(null)}
+                    >
+                        ✕
+                    </button>
+                </div>
+            )}
         </Card>
-    )
+    );
 }
