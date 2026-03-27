@@ -1,12 +1,14 @@
-import React, {useState, Children, useRef, useLayoutEffect, useEffect} from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, Children, useRef } from 'react';
+import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useTransform, MotionValue } from 'motion/react';
+const BREATH_COLORS = ['#16DB65', '#16DB65', '#15c780'];
+import GradientText from "@/components/ui/GradientText";
 
 interface StepperProps {
     children: React.ReactNode;
     initialStep?: number;
     onStepChange?: (step: number) => void;
     onFinalStepCompleted?: () => void;
-    onBeforeNext?: (goNext: () => void) => void | Promise<void>
+    onBeforeNext?: (goNext: () => void) => void | Promise<void>;
     stepCircleContainerClassName?: string;
     stepContainerClassName?: string;
     contentClassName?: string;
@@ -23,22 +25,9 @@ interface StepperProps {
     }) => React.ReactNode;
 }
 
-interface StepProps {
+export interface StepProps {
     children: React.ReactNode;
-}
-
-interface StepContentWrapperProps {
-    isCompleted: boolean;
-    currentStep: number;
-    direction: number;
-    children: React.ReactNode;
-    className?: string;
-}
-
-interface SlideTransitionProps {
-    children: React.ReactNode;
-    direction: number;
-    onHeightReady: (height: number) => void;
+    title?: string;
 }
 
 interface StepIndicatorProps {
@@ -46,35 +35,60 @@ interface StepIndicatorProps {
     currentStep: number;
     onClickStep: (step: number) => void;
     disableStepIndicators: boolean;
+    bgColor: MotionValue<string>;
 }
 
 interface StepConnectorProps {
     isComplete: boolean;
+    bgColor: MotionValue<string>;
 }
 
 export default function Stepper({
-                                    children,
-                                    initialStep = 1,
-                                    onStepChange = () => {},
-                                    onFinalStepCompleted = () => {},
-                                    onBeforeNext,
-                                    stepCircleContainerClassName = '',
-                                    stepContainerClassName = '',
-                                    contentClassName = '',
-                                    footerClassName = '',
-                                    backButtonProps = {},
-                                    nextButtonProps = {},
-                                    backButtonText = 'Back',
-                                    nextButtonText = 'Continue',
-                                    disableStepIndicators = false,
-                                    renderStepIndicator,
-                                }: StepperProps) {
+    children,
+    initialStep = 1,
+    onStepChange = () => {},
+    onFinalStepCompleted = () => {},
+    onBeforeNext,
+    stepCircleContainerClassName = '',
+    stepContainerClassName = '',
+    contentClassName = '',
+    footerClassName = '',
+    backButtonProps = {},
+    nextButtonProps = {},
+    backButtonText = 'Back',
+    nextButtonText = 'Continue',
+    disableStepIndicators = false,
+    renderStepIndicator,
+}: StepperProps) {
     const [currentStep, setCurrentStep] = useState(initialStep);
     const [direction, setDirection] = useState(0);
     const stepsArray = Children.toArray(children);
     const totalSteps = stepsArray.length;
     const isCompleted = currentStep > totalSteps;
     const isLastStep = currentStep === totalSteps;
+
+    const currentStepEl = stepsArray[currentStep - 1] as React.ReactElement<StepProps>;
+    const stepTitle = currentStepEl?.props?.title;
+
+    // --- Shared breath animation (never resets on step change) ---
+    const breathRaw = useMotionValue(0.5);
+    const elapsedRef = useRef(0);
+    const lastTimeRef = useRef<number | null>(null);
+    const BREATH_DURATION = 7000; // ms per full cycle — matches GradientText default animationSpeed
+
+    useAnimationFrame((time) => {
+        if (lastTimeRef.current === null) { lastTimeRef.current = time; return; }
+        const delta = time - lastTimeRef.current;
+        lastTimeRef.current = time;
+        elapsedRef.current += delta;
+        const t = (elapsedRef.current % BREATH_DURATION) / BREATH_DURATION;
+        // smooth sine wave → 0 to 1 and back
+        breathRaw.set((Math.sin(t * 2 * Math.PI) + 1) / 2);
+    });
+
+    const stops = BREATH_COLORS.map((_, i) => i / (BREATH_COLORS.length - 1));
+    const bgColor = useTransform(breathRaw, stops, BREATH_COLORS);
+    // ---------------------------------------------------------------
 
     const updateStep = (newStep: number) => {
         setCurrentStep(newStep);
@@ -86,32 +100,20 @@ export default function Stepper({
     };
 
     const handleBack = () => {
-        if (currentStep > 1) {
-            setDirection(-1);
-            updateStep(currentStep - 1);
-        }
+        if (currentStep > 1) { setDirection(-1); updateStep(currentStep - 1); }
     };
 
     const handleNext = () => {
         if (onBeforeNext) {
-            onBeforeNext(() => {
-                setDirection(1)
-                updateStep(currentStep + 1)
-            })
-            return
+            onBeforeNext(() => { setDirection(1); updateStep(currentStep + 1); });
+            return;
         }
-        if (!isLastStep) {
-            setDirection(1)
-            updateStep(currentStep + 1)
-        }
+        if (!isLastStep) { setDirection(1); updateStep(currentStep + 1); }
     };
 
     const handleComplete = () => {
         if (onBeforeNext) {
-            onBeforeNext(() => {
-                setDirection(1);
-                updateStep(totalSteps + 1);
-            });
+            onBeforeNext(() => { setDirection(1); updateStep(totalSteps + 1); });
             return;
         }
         setDirection(1);
@@ -119,11 +121,11 @@ export default function Stepper({
     };
 
     return (
-        <div className="flex min-h-full flex-1 flex-col items-center justify-center p-4 sm:aspect-[4/3] md:aspect-[2/1]">
-            <div className={`mx-auto w-full max-w-md rounded-3xl border border-[#222] shadow-xl ${stepCircleContainerClassName}`}>
+        <div className="min-h-screen flex flex-col items-center bg-background px-4 pt-16 sm:pt-20 pb-6">
+            <div className={`w-full max-w-md rounded-2xl border border-border bg-card text-card-foreground shadow-sm ${stepCircleContainerClassName}`}>
 
                 {/* Step indicators */}
-                <div className={`flex w-full items-center p-8 ${stepContainerClassName}`}>
+                <div className={`flex w-full items-center px-8 pt-8 pb-6 ${stepContainerClassName}`}>
                     {stepsArray.map((_, index) => {
                         const stepNumber = index + 1;
                         const isNotLastStep = index < totalSteps - 1;
@@ -143,38 +145,63 @@ export default function Stepper({
                                         step={stepNumber}
                                         disableStepIndicators={disableStepIndicators}
                                         currentStep={currentStep}
+                                        bgColor={bgColor}
                                         onClickStep={(clicked) => {
                                             setDirection(clicked > currentStep ? 1 : -1);
                                             updateStep(clicked);
                                         }}
                                     />
                                 )}
-                                {isNotLastStep && <StepConnector isComplete={currentStep > stepNumber} />}
+                                {isNotLastStep && (
+                                    <StepConnector
+                                        isComplete={currentStep > stepNumber}
+                                        bgColor={bgColor}
+                                    />
+                                )}
                             </React.Fragment>
                         );
                     })}
                 </div>
 
-                {/* Step content */}
-                <div className="h-64 relative overflow-hidden">
-                    <StepContentWrapper
-                        isCompleted={isCompleted}
-                        currentStep={currentStep}
-                        direction={direction}
-                        className={`relative overflow-hidden ${contentClassName}`}
-                    >
-                        {stepsArray[currentStep - 1]}
-                    </StepContentWrapper>
+                {/* Divider → headline → divider */}
+                <div className="border-t border-border" />
+                <div className="px-8 py-3">
+                    <GradientText>
+                        <p className="text-xs font-medium text-muted-foreground tracking-wide">
+                            Step {currentStep} of {totalSteps}
+                            {stepTitle && <span className="text-foreground/50"> · {stepTitle}</span>}
+                        </p>
+                    </GradientText>
+                </div>
+                <div className="border-t border-border" />
+
+                {/* Step content — height driven by content, no clipping */}
+                <div className={`overflow-hidden ${contentClassName}`}>
+                    <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                        {!isCompleted && (
+                            <motion.div
+                                key={currentStep}
+                                custom={direction}
+                                variants={stepVariants}
+                                initial="enter"
+                                animate="center"
+                                exit="exit"
+                                transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                            >
+                                {stepsArray[currentStep - 1]}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
 
                 {/* Footer */}
                 {!isCompleted && (
                     <div className={`px-8 pb-8 ${footerClassName}`}>
-                        <div className={`mt-10 flex ${currentStep !== 1 ? 'justify-between' : 'justify-end'}`}>
+                        <div className={`mt-8 flex ${currentStep !== 1 ? 'justify-between' : 'justify-end'}`}>
                             {currentStep !== 1 && (
                                 <button
                                     onClick={handleBack}
-                                    className="rounded px-2 py-1 text-neutral-400 transition-all duration-300 hover:text-neutral-600 disabled:pointer-events-none disabled:opacity-50"
+                                    className="rounded px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                                     {...backButtonProps}
                                 >
                                     {backButtonText}
@@ -182,7 +209,7 @@ export default function Stepper({
                             )}
                             <button
                                 onClick={isLastStep ? handleComplete : handleNext}
-                                className="flex items-center justify-center rounded-full bg-[#5227FF] px-4 py-1.5 font-medium tracking-tight text-white transition-all duration-300 hover:opacity-90 active:opacity-80"
+                                className="flex items-center justify-center rounded-full bg-primary px-5 py-1.5 text-sm font-medium tracking-tight text-primary-foreground transition-opacity hover:opacity-90 active:opacity-75"
                                 {...nextButtonProps}
                             >
                                 {isLastStep ? 'Complete' : nextButtonText}
@@ -195,110 +222,50 @@ export default function Stepper({
     );
 }
 
-function StepContentWrapper({ isCompleted, currentStep, direction, children, className }: StepContentWrapperProps) {
-    const [parentHeight, setParentHeight] = useState(0)
-
-    return (
-        <div
-            className={className}
-            style={{
-                position: 'relative',
-                overflow: 'hidden',
-                height: isCompleted ? 0 : parentHeight || 'auto'
-            }}
-        >
-            <AnimatePresence initial={false} mode="sync" custom={direction}>
-                {!isCompleted && (
-                    <SlideTransition
-                        key={currentStep}
-                        direction={direction}
-                        onHeightReady={(h) => setParentHeight(h)}
-                    >
-                        {children}
-                    </SlideTransition>
-                )}
-            </AnimatePresence>
-        </div>
-    )
-}
-
-function SlideTransition({ children, direction, onHeightReady }: SlideTransitionProps) {
-    const containerRef = useRef<HTMLDivElement>(null)
-
-    useLayoutEffect(() => {
-        if (containerRef.current) {
-            onHeightReady(containerRef.current.offsetHeight)
-        }
-    }, [children])
-
-    return (
-        <motion.div
-            ref={containerRef}
-            custom={direction}
-            variants={stepVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.4 }}
-            style={{ position: 'absolute', left: 0, right: 0, top: 0 }}
-        >
-            {children}
-        </motion.div>
-    )
-}
-
 const stepVariants = {
     enter: (dir: number) => ({ x: dir >= 0 ? '-100%' : '100%', opacity: 0 }),
     center: { x: '0%', opacity: 1 },
-    exit: (dir: number) => ({ x: dir >= 0 ? '50%' : '-50%', opacity: 0 }),
+    exit: (dir: number) => ({ x: dir >= 0 ? '60%' : '-60%', opacity: 0 }),
 };
 
 export function Step({ children }: StepProps) {
-    return <div className="px-8">{children}</div>;
+    return <div className="px-8 pt-6">{children}</div>;
 }
 
-function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators }: StepIndicatorProps) {
+function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators, bgColor }: StepIndicatorProps) {
     const status = currentStep === step ? 'active' : currentStep < step ? 'inactive' : 'complete';
 
     return (
         <motion.div
             onClick={() => { if (step !== currentStep && !disableStepIndicators) onClickStep(step); }}
             className="relative cursor-pointer outline-none"
-            animate={status}
-            initial={false}
         >
             <motion.div
-                variants={{
-                    inactive: { scale: 1, backgroundColor: '#222', color: '#a3a3a3' },
-                    active: { scale: 1, backgroundColor: '#5227FF', color: '#5227FF' },
-                    complete: { scale: 1, backgroundColor: '#5227FF', color: '#3b82f6' },
-                }}
+                animate={{ scale: status === 'active' ? 1.1 : 1 }}
                 transition={{ duration: 0.3 }}
                 className="flex h-8 w-8 items-center justify-center rounded-full font-semibold"
+                style={status !== 'inactive' ? { backgroundColor: bgColor } : { backgroundColor: 'var(--muted)' }}
             >
                 {status === 'complete' ? (
                     <CheckIcon className="h-4 w-4 text-white" />
                 ) : status === 'active' ? (
                     <div className="h-3 w-3 rounded-full bg-white" />
                 ) : (
-                    <span className="text-sm">{step}</span>
+                    <span className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{step}</span>
                 )}
             </motion.div>
         </motion.div>
     );
 }
 
-function StepConnector({ isComplete }: StepConnectorProps) {
+function StepConnector({ isComplete, bgColor }: StepConnectorProps) {
     return (
-        <div className="relative mx-2 h-0.5 flex-1 overflow-hidden rounded bg-zinc-600">
+        <div className="relative mx-2 h-px flex-1 overflow-hidden rounded" style={{ backgroundColor: 'var(--border)' }}>
             <motion.div
                 className="absolute left-0 top-0 h-full"
-                variants={{
-                    incomplete: { width: 0, backgroundColor: 'transparent' },
-                    complete: { width: '100%', backgroundColor: '#5227FF' },
-                }}
+                style={{ backgroundColor: bgColor }}
+                animate={{ width: isComplete ? '100%' : '0%' }}
                 initial={false}
-                animate={isComplete ? 'complete' : 'incomplete'}
                 transition={{ duration: 0.4 }}
             />
         </div>

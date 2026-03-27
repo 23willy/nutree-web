@@ -1,5 +1,12 @@
 {
   "onboarding": {
+    "steps": {
+      "1": "About You",
+      "2": "Body Measurements",
+      "3": "Goals & Budget",
+      "4": "Your Location",
+      "5": "AI Settings"
+    },
     "step1About": {
       "name": {
         "label": "Name",

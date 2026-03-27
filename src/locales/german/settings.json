@@ -1,0 +1,49 @@
+{
+  "title": "Einstellungen",
+  "search": "Suche nach...",
+
+  "Appearance": {
+    "title": "Erscheinungsbild",
+    "displayMode": {
+      "title": "Display Mode",
+      "description": "Wähle, ob die Anwendung im dunklen oder hellen Modus angezeigt werden soll.",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "language": {
+      "title": "Sprache",
+      "description": "Wähle deine Sprache.",
+      "menuTitle": "Sprachen"
+    }
+  },
+
+  "Privacy": {
+    "title": "Datenschutz",
+    "optionalCookies": {
+      "title": "Optionale Cookies",
+      "description": "Opt in to all optional cookies. Every collection or disclosure of data follows strict guidelines and is only done if necessary for functionality or for academic research. Your data is anonymized.",
+      "disclaimer": "We will never share your data if not necessary for functionality or for academic research. To learn more, read our %link%."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Allow us to use analytics to enable us to research and improve your experience. Deine Daten werden anonymisiert.",
+      "disclaimer": "To learn more about how we treat your privacy and how analytics enable us, please visit our %link%."
+    },
+    "localStorage": {
+      "title": "Local storage",
+      "description": "Allow us to use your browsers local storage to maintain states beyond sessions and allow customization.",
+      "disclaimer": "To learn more about what is stored and about our view on how we handle your data or do not even collect it in the first place, please visit our %link%."
+    }
+  },
+
+  "API-Keys": {
+    "title": "API Keys"
+  },
+
+  "status": {
+    "settingSaved": {
+      "title": "Setting Saved",
+      "description": "Your setting has been saved."
+    }
+  }
+}

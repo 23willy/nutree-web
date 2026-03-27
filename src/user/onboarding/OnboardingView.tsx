@@ -9,9 +9,12 @@ import Step2Body from "@/user/onboarding/Step2Body";
 import Step3Goals from "@/user/onboarding/Step3Goals";
 import Step4City from "@/user/onboarding/Step4City";
 import Step5LLM from "@/user/onboarding/Step5LLM";
+import {useTranslation} from "@/settings/hooks/useTranslation";
 
 export default function OnboardingView() {
     const router = useRouter();
+    const { translations } = useTranslation("onboarding");
+    const steps = translations.onboarding?.steps;
 
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
 
@@ -38,19 +41,19 @@ export default function OnboardingView() {
                 backButtonText="Go Back"
                 nextButtonText="Next Step"
             >
-                <Step>
+                <Step title={steps?.["1"]}>
                     <Step1About validateRef={validateRef}></Step1About>
                 </Step>
-                <Step>
+                <Step title={steps?.["2"]}>
                     <Step2Body validateRef={validateRef}></Step2Body>
                 </Step>
-                <Step>
+                <Step title={steps?.["3"]}>
                     <Step3Goals validateRef={validateRef}></Step3Goals>
                 </Step>
-                <Step>
+                <Step title={steps?.["4"]}>
                     <Step4City validateRef={validateRef}></Step4City>
                 </Step>
-                <Step>
+                <Step title={steps?.["5"]}>
                     <Step5LLM validateRef={validateRef}></Step5LLM>
                 </Step>
             </Stepper>
