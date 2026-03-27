@@ -1,3 +1,5 @@
+import supermarketBrandsData from "@/data/models/supermarket_brands.json";
+
 export interface SuperMarket {
     id: number,
     name: string,
@@ -20,4 +22,9 @@ export interface SupermarketFilters {
     center?: [number, number]
 }
 
-export type SupermarketBrand = "REWE" | "LIDL" | "Aldi" | "Edeka" | "Kaufland"
+export interface SupermarketBrand {
+    id: string,
+    label: string,
+}
+
+export const SUPERMARKET_BRANDS: SupermarketBrand[] = supermarketBrandsData as SupermarketBrand[];

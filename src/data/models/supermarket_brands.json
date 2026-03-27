@@ -1,0 +1,7 @@
+[
+  { "id": "rewe",     "label": "REWE" },
+  { "id": "lidl",     "label": "LIDL" },
+  { "id": "aldi",     "label": "Aldi" },
+  { "id": "edeka",    "label": "Edeka" },
+  { "id": "kaufland", "label": "Kaufland" }
+]

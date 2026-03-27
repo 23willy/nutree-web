@@ -8,6 +8,7 @@ import {useZodForm} from "@/utils/FormHelper";
 import {Input} from "@/components/ui/input";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {HoverCard, HoverCardContent, HoverCardTrigger} from "@/components/ui/hover-card";
+import {Info} from "lucide-react";
 
 const stepSchema = z.object({
     name: z.string().min(1),
@@ -79,13 +80,18 @@ export default function Step1About({ validateRef }: Props) {
                 <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel>
-                            <HoverCard>
-                                <HoverCardTrigger>Gender</HoverCardTrigger>
-                                <HoverCardContent>
-                                    <div className="font-semibold">Please note:</div>
-                                    <div className="mt-1 text-xs text-muted-foreground">
-                                        Required for metabolic formulas. Please choose the biological gender that's closest to your physiological profile.
-                                    </div>
+                            <HoverCard openDelay={100}>
+                                <HoverCardTrigger asChild>
+                                    <span className="inline-flex items-center gap-1.5 cursor-help w-fit">
+                                        Gender
+                                        <Info size={12} className="text-muted-foreground/60 transition-colors group-hover:text-muted-foreground" />
+                                    </span>
+                                </HoverCardTrigger>
+                                <HoverCardContent align="start" className="w-72">
+                                    <p className="text-sm font-medium">Why do we ask?</p>
+                                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                                        Required for metabolic formulas. Please choose the biological gender closest to your physiological profile.
+                                    </p>
                                 </HoverCardContent>
                             </HoverCard>
                         </FieldLabel>
