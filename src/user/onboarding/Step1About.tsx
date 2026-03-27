@@ -9,11 +9,15 @@ import {Input} from "@/components/ui/input";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {HoverCard, HoverCardContent, HoverCardTrigger} from "@/components/ui/hover-card";
 import {Info} from "lucide-react";
+import {useTranslation} from "@/settings/hooks/useTranslation";
+import onboardingJson from "@/locales/english/onboarding.json";
+
+const s = onboardingJson.onboarding.step1About;
 
 const stepSchema = z.object({
-    name: z.string().min(1),
-    age: z.number().min(16).max(140),
-    gender: z.enum(["male", "female"] as const)
+    name: z.string().min(1, s.name.error),
+    age: z.coerce.number().min(16, s.age.errorMin).max(140, s.age.errorMax),
+    gender: z.enum(["male", "female"] as const, { message: s.gender.error })
 })
 
 const GENDERS: { value: UserGender, label: string }[] = [
@@ -23,12 +27,14 @@ const GENDERS: { value: UserGender, label: string }[] = [
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
-    // ref to access the stepper from the step
 }
 
 export default function Step1About({ validateRef }: Props) {
     const { name, age, gender } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
+
+    const { translations } = useTranslation("onboarding");
+    const t = translations.onboarding?.step1About;
 
     const form = useZodForm(stepSchema, {
         name: name ?? "",
@@ -51,30 +57,30 @@ export default function Step1About({ validateRef }: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>Name</FieldLabel>
+                        <FieldLabel>{t?.name.label}</FieldLabel>
                         <Input
                             id="name"
                             aria-label="name"
                             type="text"
-                            placeholder="Enter your name..."
+                            placeholder={t?.name.placeholder}
                             {...form.register("name")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.name]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.name]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>Age</FieldLabel>
+                        <FieldLabel>{t?.age.label}</FieldLabel>
                         <Input
                             id="age"
                             aria-label="age"
                             type="number"
                             min={16}
                             max={140}
-                            placeholder="Enter your age..."
+                            placeholder={t?.age.placeholder}
                             {...form.register("age")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.age]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.age]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -83,7 +89,7 @@ export default function Step1About({ validateRef }: Props) {
                             <HoverCard openDelay={100}>
                                 <HoverCardTrigger asChild>
                                     <span className="inline-flex items-center gap-1.5 cursor-help w-fit">
-                                        Gender
+                                        {t?.gender.label}
                                         <Info size={12} className="text-muted-foreground/60 transition-colors group-hover:text-muted-foreground" />
                                     </span>
                                 </HoverCardTrigger>
@@ -111,7 +117,7 @@ export default function Step1About({ validateRef }: Props) {
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.gender]}></FieldError>
+                        <FieldError errors={[form.formState.errors.gender]} />
                     </Field>
                 </div>
             </div>

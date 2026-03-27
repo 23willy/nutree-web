@@ -7,36 +7,31 @@ import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/utils/FormHelper";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";
+import {useTranslation} from "@/settings/hooks/useTranslation";
+import onboardingJson from "@/locales/english/onboarding.json";
+
+const s = onboardingJson.onboarding.step3Goals;
 
 const stepSchema = z.object({
-    nutritionGoals: z.array(z.enum(["healthy", "sustainable", "cheap"])).min(1, "Please select at least one goal!"),
+    nutritionGoals: z.array(z.enum(["healthy", "sustainable", "cheap"])).min(1, s.nutritionGoals.error),
     nutritionPreferences: z.array(z.enum(["vegetarian", "vegan", "pescetarian", "gluten-free", "dairy-free"])),
-    weeklyBudget: z.number().min(10).max(10000),
-    householdSize: z.number().min(1).max(50),
+    weeklyBudget: z.coerce.number().min(10, s.weeklyBudget.errorMin).max(10000, s.weeklyBudget.errorMax),
+    householdSize: z.coerce.number().min(1, s.householdSize.errorMin).max(50, s.householdSize.errorMax),
 });
 
-const NUTRITION_GOALS : { value: NutritionGoal, label: string}[] = [
-    { value: "healthy", label: "Healthy" },
-    { value: "sustainable", label: "Sustainable" },
-    { value: "cheap", label: "Cheap" }
-];
-
-const NUTRITION_PREFERENCES : { value: NutritionPreference, label: string}[] = [
-    { value: "vegetarian", label: "Vegetarian" },
-    { value: "vegan", label: "Vegan" },
-    { value: "pescetarian", label: "Pescetarian" },
-    { value: "gluten-free", label: "Gluten-free" },
-    { value: "dairy-free", label: "Dairy-free" }
-];
+const NUTRITION_GOALS: NutritionGoal[] = ["healthy", "sustainable", "cheap"];
+const NUTRITION_PREFERENCES: NutritionPreference[] = ["vegetarian", "vegan", "pescetarian", "gluten-free", "dairy-free"];
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
-    // ref to access the stepper from the step
 }
 
 export default function Step3Goals({validateRef}: Props) {
     const { nutritionGoals, nutritionPreferences, weeklyBudget, householdSize } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
+
+    const { translations } = useTranslation("onboarding");
+    const t = translations.onboarding?.step3Goals;
 
     const form = useZodForm(stepSchema, {
         nutritionGoals: nutritionGoals ?? undefined,
@@ -60,92 +55,91 @@ export default function Step3Goals({validateRef}: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>Your goals</FieldLabel>
+                        <FieldLabel>{t?.nutritionGoals.label}</FieldLabel>
                         <div className="flex gap-2">
-                            {NUTRITION_GOALS.map((g) => (
+                            {NUTRITION_GOALS.map((value) => (
                                 <button
-                                    key={g.value}
+                                    key={value}
                                     type="button"
                                     onClick={() => {
                                         const current = form.getValues("nutritionGoals") ?? [];
-                                        const next = current.includes(g.value)
-                                            ? current.filter((v) => v !== g.value)
-                                            : [...current, g.value];
+                                        const next = current.includes(value)
+                                            ? current.filter((v) => v !== value)
+                                            : [...current, value];
                                         form.setValue("nutritionGoals", next, { shouldValidate: true });
                                     }}
                                     className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        (form.watch("nutritionGoals") ?? []).includes(g.value)
+                                        (form.watch("nutritionGoals") ?? []).includes(value)
                                             ? "bg-primary text-primary-foreground border-primary"
                                             : "border-border text-muted-foreground hover:border-primary"
                                     }`}
                                 >
-                                    {g.label}
+                                    {t?.nutritionGoals.options[value]}
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.nutritionGoals]}></FieldError>
+                        <FieldError errors={[form.formState.errors.nutritionGoals]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>Your preferences</FieldLabel>
+                        <FieldLabel>{t?.nutritionPreferences.label}</FieldLabel>
                         <div className="flex gap-2">
-                            {NUTRITION_PREFERENCES.map((g) => (
+                            {NUTRITION_PREFERENCES.map((value) => (
                                 <button
-                                    key={g.value}
+                                    key={value}
                                     type="button"
                                     onClick={() => {
                                         const current = form.getValues("nutritionPreferences") ?? [];
-                                        const next = current.includes(g.value)
-                                            ? current.filter((v) => v !== g.value)
-                                            : [...current, g.value];
+                                        const next = current.includes(value)
+                                            ? current.filter((v) => v !== value)
+                                            : [...current, value];
                                         form.setValue("nutritionPreferences", next, { shouldValidate: true });
                                     }}
                                     className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        (form.watch("nutritionPreferences") ?? []).includes(g.value)
+                                        (form.watch("nutritionPreferences") ?? []).includes(value)
                                             ? "bg-primary text-primary-foreground border-primary"
                                             : "border-border text-muted-foreground hover:border-primary"
                                     }`}
                                 >
-                                    {g.label}
+                                    {t?.nutritionPreferences.options[value]}
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.nutritionPreferences]}></FieldError>
+                        <FieldError errors={[form.formState.errors.nutritionPreferences]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>Your budget</FieldLabel>
+                        <FieldLabel>{t?.weeklyBudget.label}</FieldLabel>
                         <Input
                             id="weeklyBudget"
                             aria-label="weeklyBudget"
                             type="number"
                             min={10}
                             max={10000}
-                            placeholder="Please add your estimated weekly budget..."
+                            placeholder={t?.weeklyBudget.placeholder}
                             {...form.register("weeklyBudget")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.weeklyBudget]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.weeklyBudget]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>Household size</FieldLabel>
+                        <FieldLabel>{t?.householdSize.label}</FieldLabel>
                         <Input
                             id="householdSize"
                             aria-label="householdSize"
                             type="number"
-                            min={10}
-                            max={10000}
-                            placeholder="Please enter your household size..."
+                            min={1}
+                            max={50}
+                            placeholder={t?.householdSize.placeholder}
                             {...form.register("householdSize")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.householdSize]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.householdSize]} />
                     </Field>
                 </div>
             </div>
         </div>
     )
 }
-

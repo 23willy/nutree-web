@@ -1,0 +1,116 @@
+{
+  "onboarding": {
+    "step1About": {
+      "name": {
+        "label": "Name",
+        "placeholder": "Enter your name...",
+        "error": "Please enter your name."
+      },
+      "age": {
+        "label": "Age",
+        "placeholder": "Enter your age...",
+        "errorMin": "According to our terms of service you need to be at least 16 years old to use our app.",
+        "errorMax": "Please enter your correct age."
+      },
+      "gender": {
+        "label": "Gender",
+        "placeholder": "Select your gender...",
+        "error": "Please select your gender."
+      }
+    },
+    "step2Body": {
+      "weight": {
+        "label": "Weight",
+        "placeholder": "Enter your weight (kg)...",
+        "errorMin": "Please enter a valid weight (min 30 kg).",
+        "errorMax": "Please enter a valid weight (max 300 kg)."
+      },
+      "height": {
+        "label": "Height",
+        "placeholder": "Enter your height (cm)...",
+        "errorMin": "Please enter a valid height (min 60 cm).",
+        "errorMax": "Please enter a valid height (max 260 cm)."
+      },
+      "activityLevel": {
+        "label": "Activity Level",
+        "error": "Please select your activity level.",
+        "options": {
+          "sedentary": "Sedentary",
+          "light": "Light",
+          "moderate": "Moderate",
+          "active": "Active",
+          "very_active": "Very active"
+        }
+      },
+      "weightGoal": {
+        "label": "Weight Goal",
+        "options": {
+          "lose": "Lose weight",
+          "maintain": "Maintain weight",
+          "gain": "Gain weight"
+        }
+      }
+    },
+    "step3Goals": {
+      "nutritionGoals": {
+        "label": "Your goals",
+        "error": "Please select at least one goal.",
+        "options": {
+          "healthy": "Healthy",
+          "sustainable": "Sustainable",
+          "cheap": "Cheap"
+        }
+      },
+      "nutritionPreferences": {
+        "label": "Your preferences",
+        "options": {
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan",
+          "pescetarian": "Pescetarian",
+          "gluten-free": "Gluten-free",
+          "dairy-free": "Dairy-free"
+        }
+      },
+      "weeklyBudget": {
+        "label": "Your budget",
+        "placeholder": "Estimated weekly budget...",
+        "errorMin": "Please enter a budget of at least €10.",
+        "errorMax": "Please enter a budget of at most €10,000."
+      },
+      "householdSize": {
+        "label": "Household size",
+        "placeholder": "Number of people in your household...",
+        "errorMin": "Household size must be at least 1.",
+        "errorMax": "Household size cannot exceed 50."
+      }
+    },
+    "step4City": {
+      "city": {
+        "label": "City",
+        "error": "Please select your city."
+      },
+      "radius": {
+        "label": "Radius (km)",
+        "placeholder": "Search radius in km...",
+        "errorMin": "Radius must be at least 1 km.",
+        "errorMax": "Radius cannot exceed 50 km."
+      },
+      "supermarkets": {
+        "label": "Preferred supermarkets"
+      }
+    },
+    "step5LLM": {
+      "title": "Add an API Key",
+      "description": "Optionally connect an AI provider. We support Google Gemini, Anthropic, and OpenAI.",
+      "input": {
+        "placeholder": "Enter your key here...",
+        "label": "API Key Input"
+      },
+      "detectedProvider": "Detected provider:",
+      "unknownProvider": "Unknown provider — key not recognized",
+      "keepTyping": "Unknown provider — keep typing",
+      "addButton": "Add",
+      "savedKeys": "Saved keys"
+    }
+  }
+}

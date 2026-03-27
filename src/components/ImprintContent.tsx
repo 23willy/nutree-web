@@ -42,7 +42,7 @@ export default function ImprintContent() {
                             {/* Sidebar trigger only for the first section and also only on mobile */}
                             {isMobile && sIndex === 0 && <SidebarTrigger />}
                             {isLoading ? (
-                                <Skeleton className="h-8 w-48 rounded-md"></Skeleton>
+                                <Skeleton className="h-6 w-48 rounded-md"></Skeleton>
                             ): (
                                 <h1>{tImprint(section.header.title)}</h1>
                             )}

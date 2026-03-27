@@ -8,6 +8,7 @@ import {useUserStore} from "@/user/stores/UserStore";
 import Step2Body from "@/user/onboarding/Step2Body";
 import Step3Goals from "@/user/onboarding/Step3Goals";
 import Step4City from "@/user/onboarding/Step4City";
+import Step5LLM from "@/user/onboarding/Step5LLM";
 
 export default function OnboardingView() {
     const router = useRouter();
@@ -32,10 +33,10 @@ export default function OnboardingView() {
         <div>
             <Stepper
                 initialStep={1}
-                onFinalStepCompleted={() => console.log("Ready to go!")}
+                onBeforeNext={handleBeforeNext}
+                onFinalStepCompleted={handleComplete}
                 backButtonText="Go Back"
                 nextButtonText="Next Step"
-
             >
                 <Step>
                     <Step1About validateRef={validateRef}></Step1About>
@@ -50,8 +51,7 @@ export default function OnboardingView() {
                     <Step4City validateRef={validateRef}></Step4City>
                 </Step>
                 <Step>
-                    <h1>5. Connect with your LLM</h1>
-                    <p>Or choose a plan hehe.</p>
+                    <Step5LLM validateRef={validateRef}></Step5LLM>
                 </Step>
             </Stepper>
         </div>

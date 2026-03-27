@@ -7,36 +7,31 @@ import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/utils/FormHelper";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";
+import {useTranslation} from "@/settings/hooks/useTranslation";
+import onboardingJson from "@/locales/english/onboarding.json";
+
+const s = onboardingJson.onboarding.step2Body;
 
 const stepSchema = z.object({
-    weight: z.number().min(30).max(300),
-    height: z.number().min(60).max(260),
-    activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"]),
+    weight: z.coerce.number().min(30, s.weight.errorMin).max(300, s.weight.errorMax),
+    height: z.coerce.number().min(60, s.height.errorMin).max(260, s.height.errorMax),
+    activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"], { message: s.activityLevel.error }),
     selectedWeightGoal: z.enum(["lose", "maintain", "gain"]).optional(),
 })
 
-const ACTIVITY_LEVELS : { value: ActivityLevel, label: string }[] = [
-    { value: "sedentary", label: "Sedentary" },
-    { value: "light", label: "Light" },
-    { value: "moderate", label: "Moderate" },
-    { value: "active", label: "Active" },
-    { value: "very_active", label: "Very active" }
-];
-
-const WEIGHT_GOALS: {value: WeightGoal, label: string}[] = [
-    { value: "lose", label: "Lose weight" },
-    { value: "maintain", label: "Maintain weight" },
-    { value: "gain", label: "Gain weight" }
-]
+const ACTIVITY_LEVELS: ActivityLevel[] = ["sedentary", "light", "moderate", "active", "very_active"];
+const WEIGHT_GOALS: WeightGoal[] = ["lose", "maintain", "gain"];
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
-    // ref to access the stepper from the step
 }
 
 export default function Step2Body({validateRef}: Props) {
     const { weight, height, activityLevel, selectedWeightGoal } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
+
+    const { translations } = useTranslation("onboarding");
+    const t = translations.onboarding?.step2Body;
 
     const form = useZodForm(stepSchema, {
         weight: weight ?? undefined,
@@ -60,76 +55,76 @@ export default function Step2Body({validateRef}: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>Weight</FieldLabel>
+                        <FieldLabel>{t?.weight.label}</FieldLabel>
                         <Input
                             id="weight"
                             aria-label="weight"
                             type="number"
                             min={30}
                             max={300}
-                            placeholder="Enter your weight..."
+                            placeholder={t?.weight.placeholder}
                             {...form.register("weight")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.weight]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.weight]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>Height</FieldLabel>
+                        <FieldLabel>{t?.height.label}</FieldLabel>
                         <Input
                             id="height"
                             aria-label="height"
                             type="number"
                             min={60}
                             max={260}
-                            placeholder="Enter your height..."
+                            placeholder={t?.height.placeholder}
                             {...form.register("height")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.height]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.height]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>Activity Level</FieldLabel>
+                        <FieldLabel>{t?.activityLevel.label}</FieldLabel>
                         <div className="flex gap-2">
-                            {ACTIVITY_LEVELS.map((g) => (
+                            {ACTIVITY_LEVELS.map((value) => (
                                 <button
-                                    key={g.value}
+                                    key={value}
                                     type="button"
-                                    onClick={() => form.setValue("activityLevel", g.value, { shouldValidate: true })}
+                                    onClick={() => form.setValue("activityLevel", value, { shouldValidate: true })}
                                     className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        form.watch("activityLevel") === g.value
+                                        form.watch("activityLevel") === value
                                             ? "bg-primary text-primary-foreground border-primary"
                                             : "border-border text-muted-foreground hover:border-primary"
                                     }`}
                                 >
-                                    {g.label}
+                                    {t?.activityLevel.options[value]}
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.activityLevel]}></FieldError>
+                        <FieldError errors={[form.formState.errors.activityLevel]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2">
                     <Field>
-                        <FieldLabel>Weight goal</FieldLabel>
+                        <FieldLabel>{t?.weightGoal.label}</FieldLabel>
                         <div className="flex gap-2">
-                            {WEIGHT_GOALS.map((g) => (
+                            {WEIGHT_GOALS.map((value) => (
                                 <button
-                                    key={g.value}
+                                    key={value}
                                     type="button"
-                                    onClick={() => form.setValue("selectedWeightGoal", g.value, { shouldValidate: true })}
+                                    onClick={() => form.setValue("selectedWeightGoal", value, { shouldValidate: true })}
                                     className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        form.watch("selectedWeightGoal") === g.value
+                                        form.watch("selectedWeightGoal") === value
                                             ? "bg-primary text-primary-foreground border-primary"
                                             : "border-border text-muted-foreground hover:border-primary"
                                     }`}
                                 >
-                                    {g.label}
+                                    {t?.weightGoal.options[value]}
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.activityLevel]}></FieldError>
+                        <FieldError errors={[form.formState.errors.selectedWeightGoal]} />
                     </Field>
                 </div>
             </div>

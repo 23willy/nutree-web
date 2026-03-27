@@ -386,7 +386,11 @@ export function SettingsView() {
                                                                     value={newAPIKey}
                                                                     onChange={(e) => setNewAPIKey(e.target.value)}
                                                                 />
-                                                                <Button variant="outline" size="icon" onClick={() => setShowAPIKey(!showAPIKey)}>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="icon"
+                                                                    aria-label="Show Input"
+                                                                    onClick={() => setShowAPIKey(!showAPIKey)}>
                                                                     <InteractiveIcon
                                                                         easing="elastic"
                                                                         startIcon={hideAPIKeyEntryStartIcon}
