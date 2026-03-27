@@ -28,7 +28,7 @@ export interface UserProfile {
 
     // Nutrition Goals and Preferences / Your Goals and Preferences
     selectedWeightGoal: WeightGoal | null,
-    selectedGoals: NutritionGoal[],
+    nutritionGoals: NutritionGoal[],
     nutritionPreferences: NutritionPreference[],
     weeklyBudget: number | null,
     householdSize: number | null,
@@ -51,7 +51,7 @@ const initialState: UserProfile = {
     activityLevel: null,
 
     selectedWeightGoal: null,
-    selectedGoals: [],
+    nutritionGoals: [],
     nutritionPreferences: [],
     weeklyBudget: null,
     householdSize: null,

@@ -6,6 +6,8 @@ import Step1About from "@/user/onboarding/Step1About";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useUserStore} from "@/user/stores/UserStore";
 import Step2Body from "@/user/onboarding/Step2Body";
+import Step3Goals from "@/user/onboarding/Step3Goals";
+import Step4City from "@/user/onboarding/Step4City";
 
 export default function OnboardingView() {
     const router = useRouter();
@@ -42,12 +44,10 @@ export default function OnboardingView() {
                     <Step2Body validateRef={validateRef}></Step2Body>
                 </Step>
                 <Step>
-                    <h1>3. Your casdasds</h1>
-                    <p>asdasd.</p>
+                    <Step3Goals validateRef={validateRef}></Step3Goals>
                 </Step>
                 <Step>
-                    <h1>4. Your city and supermarkets</h1>
-                    <p>City selector + add favourite supermarkets + filters.</p>
+                    <Step4City validateRef={validateRef}></Step4City>
                 </Step>
                 <Step>
                     <h1>5. Connect with your LLM</h1>

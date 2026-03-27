@@ -11,8 +11,8 @@ import {Input} from "@/components/ui/input";
 const stepSchema = z.object({
     weight: z.number().min(30).max(300),
     height: z.number().min(60).max(260),
-    activityLevel: z.array(z.enum(["sedentary", "light", "moderate", "active", "very_active"])).min(1).max(1),
-    selectedWeightGoal: z.array(z.enum(["lose", "maintain", "gain"])).min(1).max(1).optional(),
+    activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"]),
+    selectedWeightGoal: z.enum(["lose", "maintain", "gain"]).optional(),
 })
 
 const ACTIVITY_LEVELS : { value: ActivityLevel, label: string }[] = [
@@ -41,8 +41,8 @@ export default function Step2Body({validateRef}: Props) {
     const form = useZodForm(stepSchema, {
         weight: weight ?? undefined,
         height: height ?? undefined,
-        activityLevel: activityLevel,
-        selectedWeightGoal: selectedWeightGoal
+        activityLevel: activityLevel ?? undefined,
+        selectedWeightGoal: selectedWeightGoal ?? undefined
     });
 
     useEffect(() => {

@@ -29,7 +29,7 @@ const initialState: OnboardingData = {
     activityLevel: null,
 
     selectedWeightGoal: null,
-    selectedGoals: [],
+    nutritionGoals: [],
     nutritionPreferences: [],
     weeklyBudget: null,
     householdSize: null,
