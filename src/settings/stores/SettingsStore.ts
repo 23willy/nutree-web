@@ -66,11 +66,11 @@ export function createConditionalStorage(): StateStorage {
 
     return {
         getItem: (name) => {
-            if(canUseLocalStorage && isAllowedToStoreLocally()) {
-                return window.localStorage.getItem(name);
+            if(canUseLocalStorage) {
+                const value = window.localStorage.getItem(name);
+                if(value !== null) return value;
             }
             return memory.getItem(name);
-
         },
 
         setItem: (name, value) => {
