@@ -107,6 +107,13 @@ export default function Stepper({
     };
 
     const handleComplete = () => {
+        if (onBeforeNext) {
+            onBeforeNext(() => {
+                setDirection(1);
+                updateStep(totalSteps + 1);
+            });
+            return;
+        }
         setDirection(1);
         updateStep(totalSteps + 1);
     };

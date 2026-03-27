@@ -8,13 +8,17 @@ import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/utils/FormHelper";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";
+import {useTranslation} from "@/settings/hooks/useTranslation";
+import onboardingJson from "@/locales/english/onboarding.json";
+
+const s = onboardingJson.onboarding.step4City;
 
 const cityIds = CITIES.map((c) => c.id) as [string, ...string[]];
 const brandIds = SUPERMARKET_BRANDS.map((b) => b.id) as [string, ...string[]];
 
 const stepSchema = z.object({
-    cityId: z.enum(cityIds),
-    radius: z.number().min(1).max(50),
+    cityId: z.enum(cityIds, { message: s.city.error }),
+    radius: z.coerce.number().min(1, s.radius.errorMin).max(50, s.radius.errorMax),
     preferredSupermarketChains: z.array(z.enum(brandIds)),
 });
 
@@ -25,6 +29,9 @@ interface Props {
 export default function Step4City({validateRef}: Props) {
     const { city, radius, preferredSupermarketChains } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
+
+    const { translations } = useTranslation("onboarding");
+    const t = translations.onboarding?.step4City;
 
     const form = useZodForm(stepSchema, {
         cityId: city?.id ?? undefined,
@@ -49,7 +56,7 @@ export default function Step4City({validateRef}: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>City</FieldLabel>
+                        <FieldLabel>{t?.city.label}</FieldLabel>
                         <div className="flex gap-2">
                             {CITIES.map((c) => (
                                 <button
@@ -66,27 +73,27 @@ export default function Step4City({validateRef}: Props) {
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.cityId]}></FieldError>
+                        <FieldError errors={[form.formState.errors.cityId]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>Radius (km)</FieldLabel>
+                        <FieldLabel>{t?.radius.label}</FieldLabel>
                         <Input
                             id="radius"
                             aria-label="radius"
                             type="number"
                             min={1}
                             max={50}
-                            placeholder="Search radius in km..."
+                            placeholder={t?.radius.placeholder}
                             {...form.register("radius")}
-                        ></Input>
-                        <FieldError errors={[form.formState.errors.radius]}></FieldError>
+                        />
+                        <FieldError errors={[form.formState.errors.radius]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>Preferred supermarkets</FieldLabel>
+                        <FieldLabel>{t?.supermarkets.label}</FieldLabel>
                         <div className="flex gap-2">
                             {SUPERMARKET_BRANDS.map((g) => (
                                 <button
@@ -109,7 +116,7 @@ export default function Step4City({validateRef}: Props) {
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.preferredSupermarketChains]}></FieldError>
+                        <FieldError errors={[form.formState.errors.preferredSupermarketChains]} />
                     </Field>
                 </div>
             </div>

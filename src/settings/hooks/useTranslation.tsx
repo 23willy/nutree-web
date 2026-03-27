@@ -6,9 +6,10 @@ import englishSettings from "@/locales/english/settings.json";
 import englishLegal from "@/locales/english/legal.json";
 import englishMessages from "@/locales/english/messages.json";
 import englishImprint from "@/locales/english/imprint.json";
+import englishOnboarding from "@/locales/english/onboarding.json";
 
 // Types for Namespaces and Languages
-type Namespace = "settings" | "legal" | "common" | "messages" | "imprint";
+type Namespace = "settings" | "legal" | "common" | "messages" | "imprint" | "onboarding";
 type Language = "english" | "german";
 
 type Translations = Record<string, string>;
@@ -20,6 +21,7 @@ type TranslationsByNamespace = {
     legal: typeof englishLegal;
     messages: typeof englishMessages;
     imprint: typeof englishImprint;
+    onboarding: typeof englishOnboarding;
 }
 
 // Normalization of either default or direct object into Translations format
