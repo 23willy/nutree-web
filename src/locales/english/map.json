@@ -1,0 +1,13 @@
+{
+  "map": {
+    "locationPicker": {
+      "setLocation": "Set your location",
+      "clickHint": "Click to set location",
+      "done": "Done",
+      "radius": "Radius",
+      "cityCenter": "city center",
+      "webglUnavailable": "Interactive map unavailable — drag the slider to set your search radius."
+    },
+    "webglError": "Map unavailable (WebGL not supported)"
+  }
+}
