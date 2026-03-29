@@ -1,0 +1,124 @@
+{
+  "onboarding": {
+    "steps": {
+      "1": "Über dich",
+      "2": "Körpermaße",
+      "3": "Ziele & Budget",
+      "4": "Dein Standort",
+      "5": "KI-Einstellungen"
+    },
+    "step1About": {
+      "name": {
+        "label": "Name",
+        "placeholder": "Namen eingeben...",
+        "error": "Bitte gib deinen Namen ein.",
+        "errorInvalid": "Der Name darf nur Buchstaben enthalten."
+      },
+      "age": {
+        "label": "Alter",
+        "placeholder": "Alter eingeben...",
+        "errorMin": "Gemäß unseren Nutzungsbedingungen musst du mindestens 16 Jahre alt sein, um unsere App zu nutzen.",
+        "errorMax": "Bitte gib dein korrektes Alter an."
+      },
+      "gender": {
+        "label": "Geschlecht",
+        "placeholder": "Geschlecht auswählen...",
+        "error": "Bitte wähle dein Geschlecht aus."
+      }
+    },
+    "step2Body": {
+      "weight": {
+        "label": "Gewicht",
+        "placeholder": "Gewicht eingeben (in kg)...",
+        "errorMin": "Bitte gib ein gültiges Gewicht ein (min. 30 kg).",
+        "errorMax": "Bitte gib ein gültiges Gewicht ein (max. 300 kg)."
+      },
+      "height": {
+        "label": "Größe",
+        "placeholder": "Größe eingeben (in cm)...",
+        "errorMin": "Bitte gib eine gültige Größe ein (min. 60 cm).",
+        "errorMax": "Bitte gib eine gültige Größe ein (max. 260 cm)."
+      },
+      "activityLevel": {
+        "label": "Aktivitätsniveau",
+        "error": "Bitte wähle dein Aktivitätsniveau aus.",
+        "options": {
+          "sedentary": "Sitzend",
+          "light": "Leicht",
+          "moderate": "Moderat",
+          "active": "Aktiv",
+          "very_active": "Sehr aktiv"
+        }
+      },
+      "weightGoal": {
+        "label": "Gewichtsziel",
+        "options": {
+          "lose": "Gewicht abnehmen",
+          "maintain": "Gewicht halten",
+          "gain": "Gewicht zunehmen"
+        }
+      }
+    },
+    "step3Goals": {
+      "nutritionGoals": {
+        "label": "Deine Ziele",
+        "error": "Bitte wähle mindestens ein Ziel aus.",
+        "options": {
+          "healthy": "Gesunde Ernährung",
+          "sustainable": "Nachhaltig Ernährung",
+          "cheap": "Günstige Ernährung"
+        }
+      },
+      "nutritionPreferences": {
+        "label": "Deine Präferenzen",
+        "options": {
+          "vegetarian": "Vegetarisch",
+          "vegan": "Vegan",
+          "pescetarian": "Pescetarisch",
+          "gluten-free": "Glutenfrei",
+          "dairy-free": "Laktosefrei"
+        }
+      },
+      "weeklyBudget": {
+        "label": "Dein Budget",
+        "placeholder": "Geschätztes Wochenbudget...",
+        "errorMin": "Bitte gib ein Budget von mindestens 10 € ein.",
+        "errorMax": "Bitte gib ein Budget von höchstens 10.000 € ein."
+      },
+      "householdSize": {
+        "label": "Haushaltsgröße",
+        "placeholder": "Anzahl der Personen die in deinem Haushalt leben...",
+        "errorMin": "Die Haushaltsgröße muss mindestens 1 betragen.",
+        "errorMax": "Die Haushaltsgröße darf 50 nicht überschreiten."
+      }
+    },
+    "step4City": {
+      "city": {
+        "label": "Stadt",
+        "error": "Bitte wähle deine Stadt aus."
+      },
+      "radius": {
+        "label": "Radius (km)",
+        "placeholder": "Radius in km...",
+        "errorMin": "Der Radius muss mindestens 1 km betragen.",
+        "errorMax": "Der Radius darf 50 km nicht überschreiten."
+      },
+      "supermarkets": {
+        "label": "Bevorzugte Supermärkte"
+      }
+    },
+    "step5LLM": {
+      "title": "API-Keys hinzufügen",
+      "description": "Optional einen KI-Anbieter verbinden. Wir unterstützen Google Gemini, Anthropic und OpenAI.",
+      "input": {
+        "placeholder": "Schlüssel hier eingeben...",
+        "label": "API-Keys-Eingabe"
+      },
+      "detectedProvider": "Erkannter Anbieter:",
+      "unknownProvider": "Unbekannter Anbieter — Schlüssel nicht erkannt",
+      "keepTyping": "Unbekannter Anbieter — weiter tippen",
+      "addButton": "Hinzufügen",
+      "savedKeys": "Gespeicherte Keys"
+    }
+  }
+}

@@ -11,7 +11,8 @@
       "name": {
         "label": "Name",
         "placeholder": "Enter your name...",
-        "error": "Please enter your name."
+        "error": "Please enter your name.",
+        "errorInvalid": "Name can only contain letters."
       },
       "age": {
         "label": "Age",

@@ -44,7 +44,7 @@ export default function Step3Goals({validateRef}: Props) {
         validateRef.current = async () => {
             const valid = await form.trigger()
             if (valid) {
-                set(form.getValues());
+                set(stepSchema.parse(form.getValues()));
             }
             return valid;
         }

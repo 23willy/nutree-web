@@ -6,10 +6,16 @@ import {createMemoryStorage} from "@/utils/Storage";
 import {useSettingsStore} from "@/settings/stores/SettingsStore";
 
 import {SuperMarket, SupermarketFilters} from "@/core/maps/types/SuperMarket";
+import { type City } from "@/core/maps/types/City";
 
 type BBox = [number, number, number, number];
 
 interface MapStoreState {
+
+    // Preferences (set during onboarding, persisted)
+    preferredCity: City | null,
+    preferredRadius: number,
+    preferredSupermarketChains: string[],
 
     // Persisted
     supermarkets: SuperMarket[],
@@ -22,6 +28,9 @@ interface MapStoreState {
     activeFilters: SupermarketFilters
 
     // Actions
+    setPreferredCity: (city: City | null) => void;
+    setPreferredRadius: (radius: number) => void;
+    setPreferredSupermarketChains: (chains: string[]) => void;
     setSupermarkets: (supermarkets: SuperMarket[]) => void;
     setLastBbox: (bbox: BBox | null) => void;
     setUserLocation: (location: [number, number] | null) => void;
@@ -82,6 +91,11 @@ export function createConditionalStorage(): StateStorage {
 export const useMapStore = create<MapStoreState>()(
     persist(
         (set) => ({
+            // Preferences (set during onboarding, persisted)
+            preferredCity: null,
+            preferredRadius: 5,
+            preferredSupermarketChains: [],
+
             // Initial state
             supermarkets: [],
             lastBbox: null,
@@ -91,6 +105,10 @@ export const useMapStore = create<MapStoreState>()(
             activeFilters: {},
 
             // Actions
+            setPreferredCity: (city) => set({ preferredCity: city }),
+            setPreferredRadius: (radius) => set({ preferredRadius: radius }),
+            setPreferredSupermarketChains: (chains) => set({ preferredSupermarketChains: chains }),
+
             setSupermarkets: (supermarkets) => set({ supermarkets }),
             setLastBbox: (bbox) => set({ lastBbox: bbox }),
             setUserLocation: (location) => set({ userLocation: location }),
@@ -113,6 +131,9 @@ export const useMapStore = create<MapStoreState>()(
             name: PERSIST_KEY,
             storage: mapStorage,
             partialize: (state) => ({
+                preferredCity: state.preferredCity,
+                preferredRadius: state.preferredRadius,
+                preferredSupermarketChains: state.preferredSupermarketChains,
                 supermarkets: state.supermarkets,
                 lastBbox: state.lastBbox,
                 userLocation: state.userLocation,

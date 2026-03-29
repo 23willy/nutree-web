@@ -15,7 +15,7 @@ import onboardingJson from "@/locales/english/onboarding.json";
 const s = onboardingJson.onboarding.step1About;
 
 const stepSchema = z.object({
-    name: z.string().min(1, s.name.error),
+    name: z.string().min(1, s.name.error).regex(/^[a-zA-ZÄÖÜäöüß\s'-]+$/, s.name.errorInvalid),
     age: z.coerce.number().min(16, s.age.errorMin).max(140, s.age.errorMax),
     gender: z.enum(["male", "female"] as const, { message: s.gender.error })
 })
@@ -46,7 +46,7 @@ export default function Step1About({ validateRef }: Props) {
         validateRef.current = async () => {
             const valid = await form.trigger()
             if (valid) {
-                set(form.getValues());
+                set(stepSchema.parse(form.getValues()));
             }
             return valid;
         }
