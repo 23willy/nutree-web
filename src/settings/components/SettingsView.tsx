@@ -33,6 +33,7 @@ import {
     Sun,
     Eye,
     EyeOff,
+    Settings,
 } from 'lucide-react';
 
 import {getIconElementType} from "@/utils/IconHelper";
@@ -123,8 +124,8 @@ export function SettingsView() {
         <div>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild={true}>
-                    <Button>
-                        Open
+                    <Button variant="ghost" size="icon">
+                        <Settings size={16} />
                     </Button>
                 </DialogTrigger>
                 <DialogContent aria-description="Interface for changing settings and preferences for the application">
