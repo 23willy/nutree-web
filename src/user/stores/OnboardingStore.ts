@@ -4,7 +4,7 @@ import {City} from "@/core/maps/types/City";
 import {LLMProvider} from "@/core/llm/types/providers";
 
 interface OnboardingSpecificData {
-    city: City | null,
+    selectedCity: City | null,
     radius: number,
     preferredSupermarketChains: string[],
     apiKey: string | null, // TODO: proper typification + validation with existing approach
@@ -35,9 +35,10 @@ const initialState: OnboardingData = {
     householdSize: null,
 
     // Onboarding specific data
-    city: null,
+    selectedCity: null,
     radius: 5,
     preferredSupermarketChains: [],
+
     apiKey: null,
     llmProvider: null,
 }

@@ -1,26 +1,24 @@
 "use client";
 
-import { z } from "zod";
-import { MutableRefObject, useState } from "react";
+import {MutableRefObject, useEffect, useState} from "react";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-import { useAPIKey } from "@/core/llm/hooks/useAPIKey";
 import { detectProvider } from "@/core/llm/utils/detectProvider";
 import type { LLMProvider } from "@/core/llm/types/providers";
 import {InteractiveIcon} from "@/components/InteractiveIcon";
 import {Eye, EyeOff} from "lucide-react";
 import {useTranslation} from "@/settings/hooks/useTranslation";
-
-const stepSchema = z.object({});
+import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>;
 }
 
 export default function Step5LLM({ validateRef }: Props) {
-    const { setAPIKey, apiKeys } = useAPIKey();
+    const { apiKey, llmProvider } = useOnboardingStore();
+    const set = useOnboardingStore((state) => state.set);
 
     const { translations } = useTranslation("onboarding");
     const t = translations.onboarding?.step5LLM;
@@ -28,7 +26,9 @@ export default function Step5LLM({ validateRef }: Props) {
     const [newAPIKey, setNewAPIKey] = useState("");
     const [showAPIKey, setShowAPIKey] = useState(false);
 
-    validateRef.current = async () => true; // API key is optional — always allow proceeding
+    useEffect(() => {
+        validateRef.current = async () => true; // API key is optional — always allow proceeding
+    }, [validateRef]);
 
     const detectedProvider = newAPIKey.length > 6 ? detectProvider(newAPIKey) : null;
     const canAdd = newAPIKey.length >= 7 && detectedProvider !== null;
@@ -36,11 +36,9 @@ export default function Step5LLM({ validateRef }: Props) {
     const handleAdd = () => {
         const provider = detectedProvider as LLMProvider;
         if (!provider) return;
-        setAPIKey(provider, newAPIKey);
+        set({ apiKey: newAPIKey, llmProvider: provider });
         setNewAPIKey("");
     };
-
-    const savedProviders = Object.keys(apiKeys) as LLMProvider[];
 
     return (
         <div className="flex flex-col gap-6">
@@ -88,19 +86,14 @@ export default function Step5LLM({ validateRef }: Props) {
                 </Button>
             </div>
 
-            {savedProviders.length > 0 && (
+            {llmProvider && apiKey && (
                 <div className="flex flex-col gap-2">
                     <p className="text-sm font-medium">{t?.savedKeys}</p>
                     <div className="flex flex-wrap gap-2">
-                        {savedProviders.map((provider) => (
-                            <div
-                                key={provider}
-                                className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
-                            >
-                                <span>{provider}</span>
-                                <span className="text-muted-foreground">✓</span>
-                            </div>
-                        ))}
+                        <div className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm">
+                            <span>{llmProvider}</span>
+                            <span className="text-muted-foreground">✓</span>
+                        </div>
                     </div>
                 </div>
             )}

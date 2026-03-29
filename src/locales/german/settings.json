@@ -30,7 +30,7 @@
       "disclaimer": "To learn more about how we treat your privacy and how analytics enable us, please visit our %link%."
     },
     "localStorage": {
-      "title": "Local storage",
+      "title": "Lokaler Speicher",
       "description": "Allow us to use your browsers local storage to maintain states beyond sessions and allow customization.",
       "disclaimer": "To learn more about what is stored and about our view on how we handle your data or do not even collect it in the first place, please visit our %link%."
     }
@@ -42,8 +42,8 @@
 
   "status": {
     "settingSaved": {
-      "title": "Setting Saved",
-      "description": "Your setting has been saved."
+      "title": "Einstellungen gespeichert",
+      "description": "Die veränderte Einstellungen wurden gespeichert."
     }
   }
 }

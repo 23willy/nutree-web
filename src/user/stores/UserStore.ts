@@ -37,9 +37,12 @@ export interface UserProfile {
 interface UserActions {
     setProfile: (profile: Partial<UserProfile>) => void;
     resetProfile: () => void;
+    setOnboardingComplete: (value: boolean) => void;
 }
 
-export interface UserStoreState extends UserProfile, UserActions {}
+export interface UserStoreState extends UserProfile, UserActions {
+    onboardingComplete: boolean;
+}
 
 const initialState: UserProfile = {
     name: null,
@@ -103,8 +106,10 @@ export const useUserStore = create<UserStoreState>()(
     persist(
         (set) => ({
             ...initialState,
+            onboardingComplete: false,
             setProfile: (profile) => set((state) => ({...state, ...profile})),
             resetProfile: () => set({...initialState}),
+            setOnboardingComplete: (value) => set({ onboardingComplete: value }),
         }),
         {
             name: PERSIST_KEY,

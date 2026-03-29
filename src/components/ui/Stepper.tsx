@@ -35,6 +35,7 @@ interface StepIndicatorProps {
     currentStep: number;
     onClickStep: (step: number) => void;
     disableStepIndicators: boolean;
+    highestReachedStep: number;
     bgColor: MotionValue<string>;
 }
 
@@ -62,6 +63,7 @@ export default function Stepper({
 }: StepperProps) {
     const [currentStep, setCurrentStep] = useState(initialStep);
     const [direction, setDirection] = useState(0);
+    const [highestReachedStep, setHighestReachedStep] = useState(initialStep);
     const stepsArray = Children.toArray(children);
     const totalSteps = stepsArray.length;
     const isCompleted = currentStep > totalSteps;
@@ -90,8 +92,9 @@ export default function Stepper({
     const bgColor = useTransform(breathRaw, stops, BREATH_COLORS);
     // ---------------------------------------------------------------
 
-    const updateStep = (newStep: number) => {
+    const updateStep = (newStep: number, advanceHighest = true) => {
         setCurrentStep(newStep);
+        if (advanceHighest) setHighestReachedStep(prev => Math.max(prev, newStep));
         if (newStep > totalSteps) {
             onFinalStepCompleted();
         } else {
@@ -145,10 +148,22 @@ export default function Stepper({
                                         step={stepNumber}
                                         disableStepIndicators={disableStepIndicators}
                                         currentStep={currentStep}
+                                        highestReachedStep={highestReachedStep}
                                         bgColor={bgColor}
                                         onClickStep={(clicked) => {
-                                            setDirection(clicked > currentStep ? 1 : -1);
-                                            updateStep(clicked);
+                                            if (clicked <= highestReachedStep) {
+                                                // Going to a previously reached step — navigate directly
+                                                setDirection(clicked > currentStep ? 1 : -1);
+                                                updateStep(clicked, false);
+                                            } else {
+                                                // Going to the next unvisited step — validate first
+                                                if (onBeforeNext) {
+                                                    onBeforeNext(() => { setDirection(1); updateStep(clicked); });
+                                                } else {
+                                                    setDirection(1);
+                                                    updateStep(clicked);
+                                                }
+                                            }
                                         }}
                                     />
                                 )}
@@ -232,13 +247,15 @@ export function Step({ children }: StepProps) {
     return <div className="px-8 pt-6">{children}</div>;
 }
 
-function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators, bgColor }: StepIndicatorProps) {
+function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators, highestReachedStep, bgColor }: StepIndicatorProps) {
     const status = currentStep === step ? 'active' : currentStep < step ? 'inactive' : 'complete';
+    const isReachable = step <= highestReachedStep + 1;
+    const isClickable = step !== currentStep && !disableStepIndicators && isReachable;
 
     return (
         <motion.div
-            onClick={() => { if (step !== currentStep && !disableStepIndicators) onClickStep(step); }}
-            className="relative cursor-pointer outline-none"
+            onClick={() => { if (isClickable) onClickStep(step); }}
+            className={`relative outline-none ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
         >
             <motion.div
                 animate={{ scale: status === 'active' ? 1.1 : 1 }}

@@ -27,14 +27,14 @@ interface Props {
 }
 
 export default function Step4City({validateRef}: Props) {
-    const { city, radius, preferredSupermarketChains } = useOnboardingStore();
+    const { selectedCity, radius, preferredSupermarketChains } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
 
     const { translations } = useTranslation("onboarding");
     const t = translations.onboarding?.step4City;
 
     const form = useZodForm(stepSchema, {
-        cityId: city?.id ?? undefined,
+        cityId: selectedCity?.id ?? undefined,
         radius: radius ?? undefined,
         preferredSupermarketChains: preferredSupermarketChains ?? [],
     });
@@ -43,9 +43,9 @@ export default function Step4City({validateRef}: Props) {
         validateRef.current = async () => {
             const valid = await form.trigger();
             if (valid) {
-                const { cityId, ...rest } = form.getValues();
+                const { cityId, ...rest } = stepSchema.parse(form.getValues());
                 const selectedCity = CITIES.find((c) => c.id === cityId) ?? null;
-                set({ ...rest, city: selectedCity });
+                set({ ...rest, selectedCity: selectedCity });
             }
             return valid;
         }

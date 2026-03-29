@@ -16,7 +16,7 @@ const stepSchema = z.object({
     weight: z.coerce.number().min(30, s.weight.errorMin).max(300, s.weight.errorMax),
     height: z.coerce.number().min(60, s.height.errorMin).max(260, s.height.errorMax),
     activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"], { message: s.activityLevel.error }),
-    selectedWeightGoal: z.enum(["lose", "maintain", "gain"]).optional(),
+    selectedWeightGoal: z.enum(["lose", "maintain", "gain"]),
 })
 
 const ACTIVITY_LEVELS: ActivityLevel[] = ["sedentary", "light", "moderate", "active", "very_active"];
@@ -44,7 +44,7 @@ export default function Step2Body({validateRef}: Props) {
         validateRef.current = async () => {
             const valid = await form.trigger()
             if (valid) {
-                set(form.getValues());
+                set(stepSchema.parse(form.getValues()));
             }
             return valid;
         }
