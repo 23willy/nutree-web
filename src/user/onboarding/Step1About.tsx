@@ -16,7 +16,7 @@ const s = onboardingJson.onboarding.step1About;
 
 const stepSchema = z.object({
     name: z.string().min(1, s.name.error).regex(/^[a-zA-ZÄÖÜäöüß\s'-]+$/, s.name.errorInvalid),
-    age: z.coerce.number().min(16, s.age.errorMin).max(140, s.age.errorMax),
+    age: z.coerce.number().min(1, s.age.errorRequired).min(16, s.age.errorMin).max(140, s.age.errorMax),
     gender: z.enum(["male", "female"] as const, { message: s.gender.error })
 })
 

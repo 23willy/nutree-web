@@ -1,10 +1,11 @@
 import {create} from "zustand";
 import {UserProfile} from "@/user/stores/UserStore";
-import {City} from "@/core/maps/types/City";
+import {City, DEFAULT_CITY} from "@/core/maps/types/City";
 import {LLMProvider} from "@/core/llm/types/providers";
 
 interface OnboardingSpecificData {
     selectedCity: City | null,
+    userLocation: [number, number] | null,
     radius: number,
     preferredSupermarketChains: string[],
     apiKey: string | null, // TODO: proper typification + validation with existing approach
@@ -35,7 +36,8 @@ const initialState: OnboardingData = {
     householdSize: null,
 
     // Onboarding specific data
-    selectedCity: null,
+    selectedCity: DEFAULT_CITY,
+    userLocation: null,
     radius: 5,
     preferredSupermarketChains: [],
 

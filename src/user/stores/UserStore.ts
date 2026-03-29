@@ -109,7 +109,12 @@ export const useUserStore = create<UserStoreState>()(
             onboardingComplete: false,
             setProfile: (profile) => set((state) => ({...state, ...profile})),
             resetProfile: () => set({...initialState}),
-            setOnboardingComplete: (value) => set({ onboardingComplete: value }),
+            setOnboardingComplete: (value) => {
+                if (typeof document !== "undefined") {
+                    document.cookie = `onboarding_complete=${value}; path=/; SameSite=Lax`;
+                }
+                set({ onboardingComplete: value });
+            },
         }),
         {
             name: PERSIST_KEY,
