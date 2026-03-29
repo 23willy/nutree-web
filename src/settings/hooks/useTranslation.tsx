@@ -7,9 +7,10 @@ import englishLegal from "@/locales/english/legal.json";
 import englishMessages from "@/locales/english/messages.json";
 import englishImprint from "@/locales/english/imprint.json";
 import englishOnboarding from "@/locales/english/onboarding.json";
+import englishMap from "@/locales/english/map.json";
 
 // Types for Namespaces and Languages
-type Namespace = "settings" | "legal" | "common" | "messages" | "imprint" | "onboarding";
+type Namespace = "settings" | "legal" | "common" | "messages" | "imprint" | "onboarding" | "map";
 type Language = "english" | "german";
 
 type Translations = Record<string, string>;
@@ -22,6 +23,7 @@ type TranslationsByNamespace = {
     messages: typeof englishMessages;
     imprint: typeof englishImprint;
     onboarding: typeof englishOnboarding;
+    map: typeof englishMap;
 }
 
 // Normalization of either default or direct object into Translations format
@@ -47,7 +49,7 @@ async function loadTranslations(
     language: Language,
     namespace: Namespace
 ): Promise<Translations> {
-    const mod = await import(`@/locales/${language}/${namespace}.json`);
+    const mod = await import(`@/locales/${language.toLowerCase()}/${namespace}.json`);
     return extractJson(mod);
 }
 

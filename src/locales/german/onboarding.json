@@ -17,6 +17,7 @@
       "age": {
         "label": "Alter",
         "placeholder": "Alter eingeben...",
+        "errorRequired": "Bitte gib ein Alter an.",
         "errorMin": "Gemäß unseren Nutzungsbedingungen musst du mindestens 16 Jahre alt sein, um unsere App zu nutzen.",
         "errorMax": "Bitte gib dein korrektes Alter an."
       },
@@ -101,7 +102,7 @@
         "label": "Radius (km)",
         "placeholder": "Radius in km...",
         "errorMin": "Der Radius muss mindestens 1 km betragen.",
-        "errorMax": "Der Radius darf 50 km nicht überschreiten."
+        "errorMax": "Der Radius darf 10 km nicht überschreiten."
       },
       "supermarkets": {
         "label": "Bevorzugte Supermärkte"
