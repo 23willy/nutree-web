@@ -1,11 +1,12 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { motion, useMotionValue, useTransform, useSpring } from "framer-motion"
+import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion"
 import { Map, MapControls, MapMarker, MarkerContent } from "@/components/ui/map"
 import { useSettingsStore } from "@/settings/stores/SettingsStore"
 import { City, DEFAULT_CITY } from "@/core/maps/types/City"
 import type { MapRef } from "@/components/ui/map"
+import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer"
 import { useTranslation } from "@/settings/hooks/useTranslation"
 
 interface LocationPickerProps {
@@ -13,6 +14,9 @@ interface LocationPickerProps {
     onLocationChange?: (coords: [number, number], radius: number) => void
     className?: string
 }
+
+
+const fmtRadius = (r: number) => r === 10 ? "10" : r.toFixed(1)
 
 function isWebGLAvailable(): boolean {
     if (typeof window === "undefined") return false
@@ -33,7 +37,7 @@ function RadiusSlider({ value, onChange }: { value: number; onChange: (r: number
                     type="range"
                     min={1}
                     max={10}
-                    step={1}
+                    step={0.5}
                     value={value}
                     onChange={(e) => onChange(Number(e.target.value))}
                     className="w-full appearance-none h-[3px] rounded-full outline-none cursor-pointer
@@ -80,9 +84,22 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
     const [isHovered, setIsHovered] = useState(false)
     const [markerCoords, setMarkerCoords] = useState<[number, number]>(activeCity.center)
     const [radius, setRadius] = useState(5)
+    const [isTeleporting, setIsTeleporting] = useState(false)
+    const [isDragging, setIsDragging] = useState(false)
+    const isFirstRender = useRef(true)
 
     useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false
+            return
+        }
         setMarkerCoords(activeCity.center)
+        setIsTeleporting(true)
+        const timer = setTimeout(() => {
+            mapRef.current?.jumpTo({ center: activeCity.center, zoom: activeCity.zoom ?? 12 })
+            setIsTeleporting(false)
+        }, 350)
+        return () => clearTimeout(timer)
     }, [activeCity.id])
 
     const mouseX = useMotionValue(0)
@@ -122,8 +139,15 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
         onLocationChange?.(markerCoords, r)
     }
 
+    const handleDragStart = () => setIsDragging(true)
+
+    const handleDrag = ({ lng, lat }: { lng: number; lat: number }) => {
+        setMarkerCoords([lng, lat])
+    }
+
     const handleDragEnd = ({ lng, lat }: { lng: number; lat: number }) => {
         const coords: [number, number] = [lng, lat]
+        setIsDragging(false)
         setMarkerCoords(coords)
         onLocationChange?.(coords, radius)
     }
@@ -140,7 +164,7 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                         <span className="text-sm font-medium text-foreground">{activeCity.label}</span>
                         <span className="text-xs text-muted-foreground">{lp?.cityCenter}</span>
                     </div>
-                    <span className="text-xs font-semibold text-emerald-400">{radius} km</span>
+                    <span className="text-xs font-semibold text-emerald-400">{fmtRadius(radius)} km</span>
                 </div>
                 <RadiusSlider value={radius} onChange={handleRadiusChange} />
                 <p className="text-[10px] text-muted-foreground">
@@ -203,7 +227,7 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                                 {lp?.setLocation}
                             </motion.h3>
                             <p className="text-muted-foreground text-xs">
-                                {markerCoords[1].toFixed(4)}° N, {markerCoords[0].toFixed(4)}° E · {radius} km
+                                {markerCoords[1].toFixed(4)}° N, {markerCoords[0].toFixed(4)}° E · {fmtRadius(radius)} km
                             </p>
                             <motion.div
                                 className="h-px bg-linear-to-r from-emerald-500/50 via-emerald-400/30 to-transparent"
@@ -218,6 +242,25 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                 {!isExpanded && (
                     <div className="absolute inset-0 bg-linear-to-br from-muted/20 via-transparent to-muted/40 z-5 pointer-events-none" />
                 )}
+
+                {/* Teleport overlay */}
+                <AnimatePresence>
+                    {isTeleporting && (
+                        <motion.div
+                            className="absolute inset-0 z-30 flex items-center justify-center bg-background/70 backdrop-blur-sm pointer-events-none"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                        >
+                            <div className="flex gap-1">
+                                <span className="size-1.5 rounded-full bg-muted-foreground/60 animate-pulse" />
+                                <span className="size-1.5 rounded-full bg-muted-foreground/60 animate-pulse [animation-delay:150ms]" />
+                                <span className="size-1.5 rounded-full bg-muted-foreground/60 animate-pulse [animation-delay:300ms]" />
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {/* Map */}
                 <div
@@ -235,6 +278,7 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                         minZoom={10}
                         maxZoom={18}
                     >
+                        <RadiusCircleLayer center={markerCoords} radius={radius} />
                         {isExpanded && (
                             <MapControls showZoom position="bottom-right" />
                         )}
@@ -242,10 +286,21 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                             longitude={markerCoords[0]}
                             latitude={markerCoords[1]}
                             draggable
+                            onDragStart={handleDragStart}
+                            onDrag={handleDrag}
                             onDragEnd={handleDragEnd}
                         >
                             <MarkerContent>
-                                <div className="w-4 h-4 rounded-full bg-emerald-400 border-2 border-white shadow-lg" />
+                                <motion.div
+                                    className="relative flex items-center justify-center"
+                                    animate={{ scale: isDragging ? 1.25 : 1 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                                >
+                                    {isDragging && (
+                                        <div className="absolute w-4 h-4 rounded-full bg-emerald-400 animate-ping opacity-60" />
+                                    )}
+                                    <div className="w-4 h-4 rounded-full bg-emerald-400 border-2 border-white shadow-lg" />
+                                </motion.div>
                             </MarkerContent>
                         </MapMarker>
                     </Map>
@@ -257,7 +312,7 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-[10px] text-muted-foreground uppercase tracking-wide">{lp?.radius}</span>
                             <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-emerald-400">{radius} km</span>
+                                <span className="text-xs font-semibold text-emerald-400">{fmtRadius(radius)} km</span>
                                 <button
                                     type="button"
                                     onClick={handleCollapse}

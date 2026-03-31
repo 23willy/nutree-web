@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
-import { Map, MapClusterLayer, MapControls } from "@/components/ui/map";
+import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@/components/ui/map";
 import type { FeatureCollection, Point } from "geojson";
 
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { DEFAULT_CITY } from "@/core/maps/types/City";
+import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer";
 
 type MapViewport = {
     center: [number, number];
@@ -21,16 +22,30 @@ export default function MapView() {
     const {
         supermarkets,
         setLastBbox,
-        savedSupermarkets,
         selectedSupermarket,
         setSelectedSupermarket,
         setUserLocation,
+        preferredCity,
+        preferredRadius,
+        preferredSupermarketChains,
+        userLocation,
     } = useMapStore();
 
     const [viewport, setViewport] = useState<MapViewport>({
         center: DEFAULT_CITY.center,
-        zoom: DEFAULT_CITY.zoom ?? 10,
+        zoom: DEFAULT_CITY.zoom ?? 12,
     });
+
+    const viewportInitialized = useRef(false);
+    useEffect(() => {
+        if (viewportInitialized.current) return;
+        viewportInitialized.current = true;
+        setViewport({
+            center: userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center,
+            zoom: preferredCity?.zoom ?? DEFAULT_CITY.zoom ?? 12,
+        });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleViewportChange = useCallback(
         (vp: MapViewport & { bounds?: { _ne: { lng: number; lat: number }; _sw: { lng: number; lat: number } } }) => {
@@ -43,14 +58,20 @@ export default function MapView() {
         [setLastBbox]
     );
 
+    const filteredSupermarkets = preferredSupermarketChains.length > 0
+        ? supermarkets.filter((s) => preferredSupermarketChains.includes(s.brand.toLowerCase()))
+        : supermarkets;
+
     const geoJson: FeatureCollection<Point> = {
         type: "FeatureCollection",
-        features: supermarkets.map((s) => ({
+        features: filteredSupermarkets.map((s) => ({
             type: "Feature",
             geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
             properties: { id: s.id, name: s.name, brand: s.brand },
         })),
     };
+
+    const circleCenter = userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center;
 
     return (
         <Card className="overflow-hidden" style={{ height: "600px" }}>
@@ -61,6 +82,8 @@ export default function MapView() {
                 minZoom={3}
                 maxZoom={18}
             >
+                <RadiusCircleLayer center={circleCenter} radius={preferredRadius} />
+
                 <MapControls
                     showZoom
                     showLocate
@@ -71,6 +94,14 @@ export default function MapView() {
                         setViewport((v) => ({ ...v, center: [longitude, latitude], zoom: 13 }));
                     }}
                 />
+
+                {userLocation && (
+                    <MapMarker longitude={userLocation[0]} latitude={userLocation[1]}>
+                        <MarkerContent>
+                            <div className="w-3 h-3 rounded-full bg-emerald-400 border-2 border-white shadow-lg" />
+                        </MarkerContent>
+                    </MapMarker>
+                )}
 
                 <MapClusterLayer
                     data={geoJson}

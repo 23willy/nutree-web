@@ -1,5 +1,4 @@
-import {useRef, useState} from "react";
-import {useRouter} from "next/navigation";
+import {useEffect, useRef, useState} from "react";
 import {motion, AnimatePresence} from "motion/react";
 
 import Stepper, {Step} from "@/components/ui/Stepper";
@@ -13,15 +12,16 @@ import Step5LLM from "@/user/onboarding/Step5LLM";
 import {useTranslation} from "@/settings/hooks/useTranslation";
 import {useAPIKeyStore} from "@/core/llm/stores/APIKeyStore";
 import {useMapStore} from "@/core/maps/stores/MapStore";
+import {useNotification} from "@/hooks/useNotification";
 import GradientText from "@/components/ui/GradientText";
 
 export default function OnboardingView() {
-    const router = useRouter();
     const { translations } = useTranslation("onboarding");
     const steps = translations.onboarding?.steps;
 
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
     const [completing, setCompleting] = useState(false);
+    const { requireLocalStorageNotification } = useNotification();
 
     const handleBeforeNext = async (goNext: () => void) => {
         if (!validateRef.current) { goNext(); return }
@@ -30,7 +30,9 @@ export default function OnboardingView() {
     }
 
     const handleComplete = () => {
-        const { selectedCity, radius, preferredSupermarketChains, apiKey, llmProvider, set, reset, ...profile } =
+        if (!requireLocalStorageNotification()) return;
+
+        const { selectedCity, userLocation, radius, preferredSupermarketChains, apiKey, llmProvider, set, reset, ...profile } =
             useOnboardingStore.getState()
         useUserStore.getState().setProfile(profile)
         if (apiKey && llmProvider) {
@@ -40,11 +42,12 @@ export default function OnboardingView() {
         map.setPreferredCity(selectedCity)
         map.setPreferredRadius(radius)
         map.setPreferredSupermarketChains(preferredSupermarketChains)
+        map.setUserLocation(userLocation ?? selectedCity?.center ?? null)
         useUserStore.getState().setOnboardingComplete(true)
         reset()
 
         setCompleting(true)
-        setTimeout(() => router.push("/dashboard"), 2200)
+        setTimeout(() => { window.location.href = "/dashboard" }, 2200)
     }
 
     return (

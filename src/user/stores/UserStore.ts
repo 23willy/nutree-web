@@ -119,6 +119,14 @@ export const useUserStore = create<UserStoreState>()(
         {
             name: PERSIST_KEY,
             storage: userStorage,
+            onRehydrateStorage: () => (state) => {
+                if (state?.onboardingComplete && typeof document !== "undefined") {
+                    const hasCookie = document.cookie.split(';').some(c => c.trim().startsWith('onboarding_complete=true'));
+                    if (!hasCookie) {
+                        document.cookie = `onboarding_complete=true; path=/; SameSite=Lax`;
+                    }
+                }
+            },
         }
     )
 )
