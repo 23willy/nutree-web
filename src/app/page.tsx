@@ -84,7 +84,7 @@ export default function Home() {
                 </div>
                 <div className="mt-2 px-1 text-[0.65rem] text-muted-foreground/50 flex flex-col gap-0.5">
                     <span>nutree v{process.env.NEXT_PUBLIC_APP_VERSION} · {process.env.NODE_ENV}</span>
-                    <span>{process.env.NEXT_PUBLIC_GIT_COMMIT_SHA} · {process.env.NEXT_PUBLIC_BUILD_DATE ? new Date(process.env.NEXT_PUBLIC_BUILD_DATE).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"}</span>
+                    <span>{process.env.NEXT_PUBLIC_GIT_COMMIT_SHA} · {process.env.NEXT_PUBLIC_BUILD_DATE ?? "—"}</span>
                 </div>
             </div>
 
