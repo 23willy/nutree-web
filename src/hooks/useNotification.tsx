@@ -21,7 +21,14 @@ export function useNotification() {
 
     const requireLocalStorageNotification = (): boolean => {
         if(!allowLocalStorage) {
-            errorNotification(t("permission_localStorage_title"), t("permission_localStorage_description"));
+            toast.error(t("permission_localStorage_title"), {
+                description: t("permission_localStorage_description"),
+                duration: 5000,
+                action: {
+                    label: "Open Settings",
+                    onClick: () => useSettingsStore.getState().setSettingsDialogOpened(),
+                },
+            });
             return false;
         }
         return true;

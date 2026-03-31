@@ -92,7 +92,8 @@ export function SettingsView() {
         setAllowLocalStorage,
     } = useSettingsStore();
 
-    const [open, setOpen] = useState(false);
+    const open = useSettingsStore(state => state.isSettingsDialogOpened);
+    const { setSettingsDialogOpened, setSettingsDialogClosed } = useSettingsStore();
 
     const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
 
@@ -122,7 +123,7 @@ export function SettingsView() {
 
     return (
         <div>
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog open={open} onOpenChange={(v) => v ? setSettingsDialogOpened() : setSettingsDialogClosed()}>
                 <DialogTrigger asChild={true}>
                     <Button variant="ghost" size="icon">
                         <Settings size={16} />
