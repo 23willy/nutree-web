@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import {ThemeProvider} from "next-themes";
 import {Toaster} from "@/components/ui/sonner";
+import {AppProviders} from "@/app/providers";
 import React from "react";
 
 const geistSans = Geist({
@@ -30,9 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             enableSystem
             disableTransitionOnChange
         >
-            <main className="flex-1">
-                {children}
-            </main>
+            <AppProviders>
+                <main className="flex-1">
+                    {children}
+                </main>
+            </AppProviders>
             <Toaster position="bottom-right" richColors />
 
         </ThemeProvider>

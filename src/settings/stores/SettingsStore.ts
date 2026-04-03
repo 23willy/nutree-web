@@ -20,6 +20,7 @@ interface SettingsStoreState {
     allowOptionalCookies: boolean;
     allowAnalytics: boolean;
     allowLocalStorage: boolean;
+    allowServerSync: boolean;
 
     // Setters
     setSelectedDisplayMode: (displayMode: DisplayModeKey) => void;
@@ -28,6 +29,7 @@ interface SettingsStoreState {
     setAllowOptionalCookies: (allow: boolean) => void;
     setAllowAnalytics: (allow: boolean) => void;
     setAllowLocalStorage: (allow: boolean) => void;
+    setAllowServerSync: (allow: boolean) => void;
 
     // Settings Dialog
     // do we even need this lol?
@@ -109,6 +111,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
             allowOptionalCookies: false,
             allowAnalytics: false,
             allowLocalStorage: false,
+            allowServerSync: false,
 
             setSelectedDisplayMode: (displayMode) => set({selectedDisplayMode: displayMode}),
             setSelectedLanguage: (language) => set({selectedLanguage: language}),
@@ -120,17 +123,15 @@ export const useSettingsStore = create<SettingsStoreState>()(
                     try {
                         window.localStorage?.removeItem(PERSIST_KEY);
                         window.localStorage?.removeItem(API_KEY_STORE_PERSIST_KEY);
-
                     } catch {
                         console.log("[!] Failed to clear localStorage");
-
                     }
-                    set({allowLocalStorage: false});
-
+                    set({allowLocalStorage: false, allowServerSync: false});
                 } else {
                     set({allowLocalStorage: true});
                 }
             },
+            setAllowServerSync: (allow: boolean) => set({allowServerSync: allow}),
 
             // Settings Dialog booleans
 
@@ -148,7 +149,8 @@ export const useSettingsStore = create<SettingsStoreState>()(
                 selectedLanguage: state.selectedLanguage,
                 allowOptionalCookies: state.allowOptionalCookies,
                 allowAnalytics: state.allowAnalytics,
-                allowLocalStorage: state.allowLocalStorage
+                allowLocalStorage: state.allowLocalStorage,
+                allowServerSync: state.allowServerSync,
             }),
 
             merge: (persistedState, currentState) => ({

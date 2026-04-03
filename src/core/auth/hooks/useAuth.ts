@@ -1,14 +1,17 @@
 import {account} from "@/lib/appwrite";
-import {Account, Client, ID, Models, OAuthProvider} from "appwrite";
+import {ID, OAuthProvider} from "appwrite";
+import {useUserStore} from "@/user/stores/UserStore";
+import {useAuthStore} from "@/core/auth/stores/AuthStore";
 
-import {useEffect, useState} from "react";
+import {useEffect} from "react";
 import {useRouter} from "next/navigation";
 
 
 export function useAuth() {
 
-    const [current, setCurrent] = useState<Models.User<Models.Preferences> | null>(null);
-    const [loading, setLoading] = useState(true);
+    const current = useAuthStore((state) => state.current);
+    const loading = useAuthStore((state) => state.loading);
+    const { setCurrent, setLoading } = useAuthStore.getState();
     const router = useRouter();
 
     const register = async (email: string, password: string): Promise<void> => {
@@ -54,10 +57,11 @@ export function useAuth() {
         await account.deleteSession("current");
 
         document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+        document.cookie = `onboarding_complete=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
 
+        useUserStore.getState().resetProfile();
         setCurrent(null);
         router.push("/login");
-
     }
 
     const getCurrentUser = async () => {

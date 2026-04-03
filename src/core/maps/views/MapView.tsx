@@ -79,7 +79,7 @@ export default function MapView() {
                 viewport={viewport}
                 onViewportChange={handleViewportChange}
                 theme={settingsStore.selectedDisplayMode === "dark" ? "dark" : "light"}
-                minZoom={3}
+                minZoom={6}
                 maxZoom={18}
             >
                 <RadiusCircleLayer center={circleCenter} radius={preferredRadius} />
