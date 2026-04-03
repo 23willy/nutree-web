@@ -28,6 +28,8 @@ import {
     ChartNoAxesColumnIncreasing,
     ArchiveX,
     ArchiveRestore,
+    ServerOff,
+    Server,
     MoonStar,
     ExternalLink,
     Sun,
@@ -77,8 +79,11 @@ export function SettingsView() {
     const allowAnalyticsStartIcon = ChartNoAxesColumn;
     const allowAnalyticsEndIcon = ChartNoAxesColumnIncreasing;
 
-    const allowLocalStorageStartIcon =  ArchiveX;
+    const allowLocalStorageStartIcon = ArchiveX;
     const allowLocalStorageEndIcon = ArchiveRestore;
+
+    const allowServerSyncStartIcon = ServerOff;
+    const allowServerSyncEndIcon = Server;
 
     const hideAPIKeyEntryStartIcon = EyeOff;
     const hideAPIKeyEntryEndIcon = Eye;
@@ -87,9 +92,11 @@ export function SettingsView() {
         allowOptionalCookies,
         allowAnalytics,
         allowLocalStorage,
+        allowServerSync,
         setAllowOptionalCookies,
         setAllowAnalytics,
         setAllowLocalStorage,
+        setAllowServerSync,
     } = useSettingsStore();
 
     const open = useSettingsStore(state => state.isSettingsDialogOpened);
@@ -129,7 +136,10 @@ export function SettingsView() {
                         <Settings size={16} />
                     </Button>
                 </DialogTrigger>
-                <DialogContent aria-description="Interface for changing settings and preferences for the application">
+                <DialogContent
+                    aria-description="Interface for changing settings and preferences for the application"
+                    aria-describedby="settings-dialog-description"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             Settings
@@ -320,6 +330,42 @@ export function SettingsView() {
                                                                 className="float-left mr-2 mt-0.5 shrink-0"
                                                             />
                                                             To learn more about what is stored and about our view on how we handle your data or do not even collect it in the first place, please visit our {" "}
+                                                            <a href="/privacy" className="underline">Privacy Policy</a>.
+                                                        </p>
+                                                        <div className="clear-both" />
+                                                    </div>
+                                                </ItemContent>
+                                            </Item>
+                                        </CommandItem>
+                                        <CommandItem
+                                            onSelect={() => !allowLocalStorage ? undefined : setAllowServerSync(!allowServerSync)}
+                                            className=""
+                                            aria-checked={allowServerSync}
+                                            aria-disabled={!allowLocalStorage}
+                                        >
+                                            <Item variant={allowServerSync ? "selected" : "outline"}>
+                                                <ItemMedia variant={allowServerSync ? "selected" : "icon"}>
+                                                    <InteractiveIcon easing="clean" startIcon={allowServerSyncStartIcon} endIcon={allowServerSyncEndIcon} displayedState={allowServerSync}></InteractiveIcon>
+                                                </ItemMedia>
+                                                <ItemContent>
+                                                    <ItemTitle>
+                                                        Server sync
+                                                    </ItemTitle>
+                                                    <ItemDescription className="text-sm">
+                                                        {!allowLocalStorage
+                                                            ? "Enable local storage first to allow server sync."
+                                                            : "Your data is stored on our own servers in Frankfurt, Germany. Our infrastructure is hosted in an ISAE, ISO and TÜV certified datacenter, powered by 100% renewable energy, under German and European law and only under our control."
+                                                        }
+                                                    </ItemDescription>
+                                                    <div className="mt-2">
+                                                        <Separator className="mb-1" />
+                                                        <p className="text-[0.7rem] leading-tight text-muted-foreground/75">
+                                                            <ExternalLink
+                                                                size={10}
+                                                                strokeWidth={1.5}
+                                                                className="float-left mr-2 mt-0.5 shrink-0"
+                                                            />
+                                                            Your data is stored exclusively on infrastructure we control. It is never shared with third parties. See our{" "}
                                                             <a href="/privacy" className="underline">Privacy Policy</a>.
                                                         </p>
                                                         <div className="clear-both" />

@@ -40,9 +40,7 @@ interface UserActions {
     setOnboardingComplete: (value: boolean) => void;
 }
 
-export interface UserStoreState extends UserProfile, UserActions {
-    onboardingComplete: boolean;
-}
+export interface UserStoreState extends UserProfile, UserActions {}
 
 const initialState: UserProfile = {
     name: null,
@@ -106,27 +104,17 @@ export const useUserStore = create<UserStoreState>()(
     persist(
         (set) => ({
             ...initialState,
-            onboardingComplete: false,
             setProfile: (profile) => set((state) => ({...state, ...profile})),
             resetProfile: () => set({...initialState}),
             setOnboardingComplete: (value) => {
                 if (typeof document !== "undefined") {
-                    document.cookie = `onboarding_complete=${value}; path=/; SameSite=Lax`;
+                    document.cookie = `onboarding_complete=${value}; path=/; SameSite=Lax; max-age=31536000`;
                 }
-                set({ onboardingComplete: value });
             },
         }),
         {
             name: PERSIST_KEY,
             storage: userStorage,
-            onRehydrateStorage: () => (state) => {
-                if (state?.onboardingComplete && typeof document !== "undefined") {
-                    const hasCookie = document.cookie.split(';').some(c => c.trim().startsWith('onboarding_complete=true'));
-                    if (!hasCookie) {
-                        document.cookie = `onboarding_complete=true; path=/; SameSite=Lax`;
-                    }
-                }
-            },
         }
     )
 )
