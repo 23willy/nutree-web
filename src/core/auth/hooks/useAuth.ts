@@ -2,6 +2,7 @@ import {account} from "@/lib/appwrite";
 import {ID, OAuthProvider} from "appwrite";
 import {useUserStore} from "@/user/stores/UserStore";
 import {useAuthStore} from "@/core/auth/stores/AuthStore";
+import {env} from "@/lib/env";
 
 import {useEffect} from "react";
 import {useRouter} from "next/navigation";
@@ -29,15 +30,15 @@ export function useAuth() {
             const currentSession = await account.getSession("current");
 
 
-            document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${currentSession.$id}; path=/; SameSite=Lax; max-age=2592000`;
+            document.cookie = `a_session_${env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${currentSession.$id}; path=/; SameSite=Lax; max-age=2592000`;
             setCurrent(existingSession);
             router.push("/dashboard");
             return;
         } catch {
-
+            // No existing session — fall through to create one
         }
         const session = await account.createEmailPasswordSession(email, password)
-        document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${session.secret}; path=/; SameSite=Lax; max-age=2592000`
+        document.cookie = `a_session_${env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=${session.secret}; path=/; SameSite=Lax; max-age=2592000`
         const user = await account.get()
         setCurrent(user)
         router.push("/dashboard")
@@ -56,7 +57,7 @@ export function useAuth() {
     const logout = async (): Promise<void> => {
         await account.deleteSession("current");
 
-        document.cookie = `a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+        document.cookie = `a_session_${env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
         document.cookie = `onboarding_complete=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
 
         useUserStore.getState().resetProfile();

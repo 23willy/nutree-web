@@ -90,8 +90,8 @@ export function createConditionalStorage(): StateStorage {
             if(canUseLocalStorage) {
                 try {
                     window.localStorage.removeItem(name);
-                } catch {
-                    console.log("[!] Failed to clear localStorage - user might have blocked localStorage access");
+                } catch (error) {
+                    console.warn("[SettingsStore] Failed to clear localStorage — storage may be blocked:", error);
                 }
             }
 
@@ -123,8 +123,8 @@ export const useSettingsStore = create<SettingsStoreState>()(
                     try {
                         window.localStorage?.removeItem(PERSIST_KEY);
                         window.localStorage?.removeItem(API_KEY_STORE_PERSIST_KEY);
-                    } catch {
-                        console.log("[!] Failed to clear localStorage");
+                    } catch (error) {
+                        console.warn("[SettingsStore] Failed to remove localStorage keys on opt-out:", error);
                     }
                     set({allowLocalStorage: false, allowServerSync: false});
                 } else {

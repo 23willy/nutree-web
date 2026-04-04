@@ -32,7 +32,8 @@ function isLocalStorageAllowed() {
 
         const parsed = JSON.parse(raw);
         return parsed?.state?.allowLocalStorage === true;
-    } catch {
+    } catch (error) {
+        console.warn("[APIKeyStore] Failed to read localStorage permission state:", error);
         return false;
     }
 }

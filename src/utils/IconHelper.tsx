@@ -2,14 +2,25 @@
 
 import icons from "@/data/icons.json"
 import React from "react";
+import { z } from "zod";
 
-type IconDef = {
-    viewBox?:string;
-    fill: string;
-    paths: IconPath[];
-}
+const IconPathSchema = z.object({
+    d: z.string(),
+    fill: z.string().optional(),
+    stroke: z.string().optional(),
+    strokeWidth: z.number().optional(),
+});
 
-const ICONS = icons as unknown as Record<string, IconDef>;
+const IconDefSchema = z.object({
+    viewBox: z.string().optional(),
+    fill: z.string(),
+    paths: z.array(IconPathSchema),
+});
+
+type IconDef = z.infer<typeof IconDefSchema>;
+type IconPath = z.infer<typeof IconPathSchema>;
+
+const ICONS: Record<string, IconDef> = z.record(z.string(), IconDefSchema).parse(icons);
 
 // todo: fix stroke width for icons that have it defined in the svg, or add a prop to disable it
 
@@ -18,13 +29,6 @@ export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "children"> & {
     size?: number | string;
     title?: string;
     strokeWidth?: string | number;
-}
-
-type IconPath = {
-    d: string;
-    fill?: string;
-    stroke?: string;
-    strokeWidth?: number;
 }
 
 export function Icon({
