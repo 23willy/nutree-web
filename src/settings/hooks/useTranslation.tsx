@@ -83,11 +83,13 @@ export function useTranslation<T extends Namespace>(namespace: T) {
                 try {
                     const current = await loadTranslations(language as Language, namespace);
                     setIfNotCancelled({... english, ... current});
-                } catch {
+                } catch (error) {
+                    console.warn(`[useTranslation] Failed to load "${language}/${namespace}", falling back to English:`, error);
                     setIfNotCancelled(english);
                 }
 
-            } catch {
+            } catch (error) {
+                console.error(`[useTranslation] Failed to load English fallback for "${namespace}":`, error);
                 setIfNotCancelled({});
             }
 

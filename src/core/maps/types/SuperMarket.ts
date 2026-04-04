@@ -1,4 +1,5 @@
 import supermarketBrandsData from "@/data/models/supermarket_brands.json";
+import { z } from "zod";
 
 export interface SuperMarket {
     id: number,
@@ -22,9 +23,11 @@ export interface SupermarketFilters {
     center?: [number, number]
 }
 
-export interface SupermarketBrand {
-    id: string,
-    label: string,
-}
+const SupermarketBrandSchema = z.object({
+    id: z.string(),
+    label: z.string(),
+});
 
-export const SUPERMARKET_BRANDS: SupermarketBrand[] = supermarketBrandsData as SupermarketBrand[];
+export type SupermarketBrand = z.infer<typeof SupermarketBrandSchema>;
+
+export const SUPERMARKET_BRANDS: SupermarketBrand[] = z.array(SupermarketBrandSchema).parse(supermarketBrandsData);

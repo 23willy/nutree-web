@@ -1,9 +1,14 @@
 "use client";
 
 import { GoogleGenAI } from "@google/genai";
+import { z } from "zod";
 
 import { LLMModel } from "@/core/llm/types/providers";
 import { LLMMessage, LLMProviderClient, LLMResponse } from "@/core/llm/types/llm";
+
+const geminiTextSchema = z.string({
+    message: "Gemini response .text was not a string — SDK or API shape may have changed",
+});
 
 export const GEMINI_MODELS: LLMModel[] = [
     {id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite"},
@@ -29,7 +34,11 @@ async function sendGeminiRequest(apiKey: string, model: LLMModel, prompt: string
         contents: prompt
     });
 
-    return response.text ?? "";
+    if (response.text === undefined) {
+        return "";
+    }
+
+    return geminiTextSchema.parse(response.text);
 }
 
 export class GeminiProvider implements LLMProviderClient {

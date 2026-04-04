@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import {env} from "@/lib/env";
 
 const DASHBOARD_ROUTES = ["/dashboard", "/assistant"];
 const ONBOARDING_ROUTES = ["/onboarding"];
@@ -6,7 +7,7 @@ const AUTH_ROUTES = ["/login"];
 
 export function middleware(request: NextRequest){
     const { pathname } = request.nextUrl;
-    const session = request.cookies.get(`a_session_${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`);
+    const session = request.cookies.get(`a_session_${env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`);
     const onboardingComplete = request.cookies.get("onboarding_complete")?.value === "true";
 
     const isDashboardRoute = DASHBOARD_ROUTES.some(route => pathname.startsWith(route));

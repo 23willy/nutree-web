@@ -1,14 +1,17 @@
 import citiesData from "@/data/models/city.json";
+import { z } from "zod";
 
-export interface City {
-    id: string,
-    label: string,
-    center: [number, number],
-    zoom?: number,
-    country?: string
-}
+const CitySchema = z.object({
+    id: z.string(),
+    label: z.string(),
+    center: z.tuple([z.number(), z.number()]),
+    zoom: z.number().optional(),
+    country: z.string().optional(),
+});
 
-export const CITIES: City[] = citiesData as City[];
+export type City = z.infer<typeof CitySchema>;
+
+export const CITIES: City[] = z.array(CitySchema).parse(citiesData);
 export const DEFAULT_CITY = CITIES[0];
 
 export function findCity(id: string): City | undefined {

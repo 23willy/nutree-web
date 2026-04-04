@@ -77,8 +77,8 @@ export function createConditionalStorage(): StateStorage {
             if(canUseLocalStorage) {
                 try {
                     window.localStorage.removeItem(name);
-                } catch {
-                    console.log("[!] Failed to clear localStorage - user might have blocked localStorage access");
+                } catch (error) {
+                    console.warn("[MapStore] Failed to clear localStorage — storage may be blocked:", error);
                 }
             }
 
