@@ -8,7 +8,7 @@ const IconPathSchema = z.object({
     d: z.string(),
     fill: z.string().optional(),
     stroke: z.string().optional(),
-    strokeWidth: z.number().optional(),
+    strokeWidth: z.coerce.number().optional(),
 });
 
 const IconDefSchema = z.object({
