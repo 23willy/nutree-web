@@ -54,9 +54,11 @@ export class GeminiProvider implements LLMProviderClient {
         try {
             await sendGeminiRequest(apiKey, this.model, "test");
             return true;
-        } catch (error: any) {
-            const message = (error?.message || "").toLowerCase();
-            const status = error?.status || error?.response?.status;
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message.toLowerCase() : "";
+            const status = typeof error === "object" && error !== null && "status" in error
+                ? (error as { status: unknown }).status
+                : undefined;
 
             if (status === 429 || message.includes("429") || message.includes("quota") || message.includes("too many requests")) {
                 throw error;

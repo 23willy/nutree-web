@@ -13,7 +13,7 @@ import englishMap from "@/locales/english/map.json";
 type Namespace = "settings" | "legal" | "common" | "messages" | "imprint" | "onboarding" | "map";
 type Language = "english" | "german";
 
-type Translations = Record<string, string>;
+type Translations = Record<string, unknown>;
 
 // Mapping of Namespaces to their types -> allows type safe access
 type TranslationsByNamespace = {

@@ -44,7 +44,7 @@ const csp = [
         "https://*.cartocdn.com",
         "https://*.openstreetmap.org",
     ].filter(Boolean).join(" "),
-    "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org",
+    "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
     "worker-src blob:",
     "frame-src 'none'",
     "object-src 'none'",

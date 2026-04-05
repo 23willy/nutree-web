@@ -23,7 +23,8 @@ export async function GET(request: NextRequest) {
         const response = NextResponse.redirect(new URL("/dashboard", request.url));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
         return response;
-    } catch {
+    } catch (error) {
+        console.error("[oauth/callback] Failed to create session:", error);
         return NextResponse.redirect(new URL("/login", request.url));
     }
 }

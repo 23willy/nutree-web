@@ -30,17 +30,17 @@ export async function validateApiKey(apiKey: string): Promise<ValidationResult> 
                 formatValid,
                 message: "Gemini API key is valid"
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("[validateApiKey] Error caught:", error);
 
-            const msg = (error?.message || JSON.stringify(error)).toLowerCase();
+            const msg = (error instanceof Error ? error.message : String(error)).toLowerCase();
             const isQuota = msg.includes("quota") || msg.includes("429") || msg.includes("resource_exhausted");
 
             return {
                 valid: isQuota, // Bei Quota-Fehler ist der Key technisch gültig, aber verbraucht
                 provider,
                 formatValid,
-                error: isQuota ? "Quota / Rate Limit Exceeded" : (error.message || "API request failed"),
+                error: isQuota ? "Quota / Rate Limit Exceeded" : (error instanceof Error ? error.message : "API request failed"),
                 message: msg
             }
         }
