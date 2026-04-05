@@ -1,10 +1,15 @@
 import { create } from "zustand";
-import { Models } from "appwrite";
+
+export interface AuthUser {
+    $id: string;
+    name: string;
+    email: string;
+}
 
 interface AuthStoreState {
-    current: Models.User<Models.Preferences> | null;
+    current: AuthUser | null;
     loading: boolean;
-    setCurrent: (user: Models.User<Models.Preferences> | null) => void;
+    setCurrent: (user: AuthUser | null) => void;
     setLoading: (loading: boolean) => void;
 }
 

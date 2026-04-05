@@ -4,15 +4,13 @@ import {motion, AnimatePresence} from "motion/react";
 import Stepper, {Step} from "@/components/ui/Stepper";
 import Step1About from "@/user/onboarding/Step1About";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
-import {useUserStore} from "@/user/stores/UserStore";
 import Step2Body from "@/user/onboarding/Step2Body";
 import Step3Goals from "@/user/onboarding/Step3Goals";
 import Step4City from "@/user/onboarding/Step4City";
 import Step5LLM from "@/user/onboarding/Step5LLM";
 import {useTranslation} from "@/settings/hooks/useTranslation";
-import {useAPIKeyStore} from "@/core/llm/stores/APIKeyStore";
-import {useMapStore} from "@/core/maps/stores/MapStore";
 import {useNotification} from "@/hooks/useNotification";
+import {commitOnboarding} from "@/user/onboarding/commitOnboarding";
 import GradientText from "@/components/ui/GradientText";
 
 export default function OnboardingView() {
@@ -21,7 +19,7 @@ export default function OnboardingView() {
 
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
     const [completing, setCompleting] = useState(false);
-    const { requireLocalStorageNotification } = useNotification();
+    const { requireLocalStorageNotification, errorNotification } = useNotification();
 
     const handleBeforeNext = async (goNext: () => void) => {
         if (!validateRef.current) { goNext(); return }
@@ -32,22 +30,14 @@ export default function OnboardingView() {
     const handleComplete = () => {
         if (!requireLocalStorageNotification()) return;
 
-        const { selectedCity, userLocation, radius, preferredSupermarketChains, apiKey, llmProvider, set, reset, ...profile } =
-            useOnboardingStore.getState()
-        useUserStore.getState().setProfile(profile)
-        if (apiKey && llmProvider) {
-            useAPIKeyStore.getState().setAPIKey(llmProvider, apiKey)
+        const result = commitOnboarding(useOnboardingStore.getState());
+        if (!result.ok) {
+            errorNotification(result.error);
+            return;
         }
-        const map = useMapStore.getState()
-        map.setPreferredCity(selectedCity)
-        map.setPreferredRadius(radius)
-        map.setPreferredSupermarketChains(preferredSupermarketChains)
-        map.setUserLocation(userLocation ?? selectedCity?.center ?? null)
-        useUserStore.getState().setOnboardingComplete(true)
-        reset()
 
-        setCompleting(true)
-        setTimeout(() => { window.location.href = "/dashboard" }, 2200)
+        setCompleting(true);
+        setTimeout(() => { window.location.href = "/dashboard"; }, 2200);
     }
 
     return (
