@@ -49,8 +49,12 @@ async function loadTranslations(
     language: Language,
     namespace: Namespace
 ): Promise<Translations> {
-    const mod = await import(`@/locales/${language.toLowerCase()}/${namespace}.json`);
-    return extractJson(mod);
+    try {
+        const mod = await import(`@/locales/${language.toLowerCase()}/${namespace}.json`);
+        return extractJson(mod);
+    } catch {
+        return {};
+    }
 }
 
 // Hook for using translations in views, including a fallback mechanism
@@ -75,18 +79,13 @@ export function useTranslation<T extends Namespace>(namespace: T) {
             try {
                 const english = await loadTranslations("english", namespace);
 
-                if (language === "English") {
+                if (language === "English" || language === "Default") {
                     setIfNotCancelled(english);
                     return;
                 }
 
-                try {
-                    const current = await loadTranslations(language as Language, namespace);
-                    setIfNotCancelled({... english, ... current});
-                } catch (error) {
-                    console.warn(`[useTranslation] Failed to load "${language}/${namespace}", falling back to English:`, error);
-                    setIfNotCancelled(english);
-                }
+                const current = await loadTranslations(language as Language, namespace);
+                setIfNotCancelled({...english, ...current});
 
             } catch (error) {
                 console.error(`[useTranslation] Failed to load English fallback for "${namespace}":`, error);

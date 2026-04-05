@@ -5,7 +5,10 @@ const envSchema = z.object({
     NEXT_PUBLIC_APPWRITE_PROJECT_ID: z.string().min(1),
 });
 
-const parsed = envSchema.safeParse(process.env);
+const parsed = envSchema.safeParse({
+    NEXT_PUBLIC_APPWRITE_ENDPOINT: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT,
+    NEXT_PUBLIC_APPWRITE_PROJECT_ID: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID,
+});
 
 if (!parsed.success) {
     const missing = parsed.error.issues
