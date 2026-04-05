@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {useRef, useState} from "react";
 import {motion, AnimatePresence} from "motion/react";
 
 import Stepper, {Step} from "@/components/ui/Stepper";

@@ -123,6 +123,10 @@ export const useSettingsStore = create<SettingsStoreState>()(
                     try {
                         window.localStorage?.removeItem(PERSIST_KEY);
                         window.localStorage?.removeItem(API_KEY_STORE_PERSIST_KEY);
+                        // TODO: import persist keys from UserStore/MapStore once circular dep is resolved
+                        window.localStorage?.removeItem("user-store");
+                        window.localStorage?.removeItem("mapStore");
+                        document.cookie = "onboarding_complete=false; path=/; SameSite=Lax; max-age=31536000";
                     } catch (error) {
                         console.warn("[SettingsStore] Failed to remove localStorage keys on opt-out:", error);
                     }
