@@ -180,11 +180,6 @@ export function SettingsView() {
                                                                         } catch (error) {
                                                                             console.log("[SettingsDialog] Error setting display mode store:", error);
                                                                         }
-                                                                        try {
-                                                                            setDisplayMode(value);
-                                                                        } catch (error) {
-                                                                            console.log("[SettingsDialog] Error toggling to stored display mode:", error);
-                                                                        }
                                                                     }
                                                                 }}
                                                                 className="flex flex-col space-y-1 pt-px" // pt-px to align baseline better if needed
@@ -453,14 +448,14 @@ export function SettingsView() {
                                                                 onClick={() => {
                                                                     if(!requireLocalStorageNotification()) return;
 
-                                                                    const provider = detectProvider(newAPIKey) as LLMProvider;
+                                                                    const provider = detectProvider(newAPIKey);
                                                                     if(provider !== null) {
                                                                         const saved = setAPIKey(provider, newAPIKey);
 
                                                                         if(saved) {
                                                                             settingSavedNotification("Saved successfully.")
                                                                         } else {
-                                                                            errorNotification("failed", "pelase asdasd");
+                                                                            errorNotification("Failed to save API key — storage permission was denied.");
                                                                         }
                                                                         setNewAPIKey("");
                                                                     }

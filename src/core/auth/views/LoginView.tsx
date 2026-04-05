@@ -15,12 +15,12 @@ import { BGPattern } from "@/components/ui/bg-pattern";
 
 const formSchema = z.object({
     email: z.string()
-        .min(0, { message: "Please enter a email address."})
+        .min(1, { message: "Please enter a email address."})
         .min(6, { message: "Please enter a valid email address." })
         .max(50, { message: "Please enter a valid email address." })
         .email({ message: "Please enter a valid email address." }),
     password: z.string()
-        .min(0, { message: "Please enter a password."})
+        .min(1, { message: "Please enter a password."})
         .min(12, { message: "Password must be at least 12 characters." })
         .max(50, { message: "Password cannot exceed 50 characters." }),
 });
@@ -42,8 +42,8 @@ export default function LoginView() {
         try {
             if (isSignUp) { await register(email, password); }
             else { await loginWithPassword(email, password); }
-        } catch (err: any) {
-            setServerError(err.message);
+        } catch (error: unknown) {
+            setServerError(error instanceof Error ? error.message : "An unexpected error occurred.");
         }
     };
 

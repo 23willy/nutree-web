@@ -15,7 +15,8 @@ export async function GET(request: NextRequest) {
             name: user.name,
             email: user.email,
         });
-    } catch {
+    } catch (error) {
+        console.warn("[auth/me] Session validation failed:", error);
         return NextResponse.json(null, { status: 401 });
     }
 }
