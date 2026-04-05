@@ -39,6 +39,7 @@ interface MapStoreState {
     toggleSavedSupermarket: (supermarket: SuperMarket) => void;
     clearSupermarkets: () => void;
     clearSavedSupermarkets: () => void;
+    reset: () => void;
 }
 
 const PERSIST_KEY = "mapStore";
@@ -126,6 +127,17 @@ export const useMapStore = create<MapStoreState>()(
                 }),
             clearSupermarkets: () => set({ supermarkets: [] }),
             clearSavedSupermarkets: () => set({ savedSupermarkets: [] }),
+            reset: () => set({
+                preferredCity: null,
+                preferredRadius: 5,
+                preferredSupermarketChains: [],
+                supermarkets: [],
+                lastBbox: null,
+                userLocation: null,
+                savedSupermarkets: [],
+                selectedSupermarket: null,
+                activeFilters: {},
+            }),
         }),
         {
             name: PERSIST_KEY,

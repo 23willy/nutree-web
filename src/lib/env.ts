@@ -1,20 +1,20 @@
 import { z } from "zod";
 
-const envSchema = z.object({
+const publicEnvSchema = z.object({
     NEXT_PUBLIC_APPWRITE_ENDPOINT: z.string().min(1),
     NEXT_PUBLIC_APPWRITE_PROJECT_ID: z.string().min(1),
 });
 
-const parsed = envSchema.safeParse({
+const publicParsed = publicEnvSchema.safeParse({
     NEXT_PUBLIC_APPWRITE_ENDPOINT: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT,
     NEXT_PUBLIC_APPWRITE_PROJECT_ID: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID,
 });
 
-if (!parsed.success) {
-    const missing = parsed.error.issues
+if (!publicParsed.success) {
+    const missing = publicParsed.error.issues
         .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
         .join("\n");
     throw new Error(`Missing required environment variables:\n${missing}`);
 }
 
-export const env = parsed.data;
+export const env = publicParsed.data;

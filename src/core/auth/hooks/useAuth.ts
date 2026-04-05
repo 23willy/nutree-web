@@ -2,6 +2,8 @@ import { account } from "@/lib/appwrite";
 import { OAuthProvider } from "appwrite";
 import { useAuthStore, type AuthUser } from "@/core/auth/stores/AuthStore";
 import { useUserStore } from "@/user/stores/UserStore";
+import { useMapStore } from "@/core/maps/stores/MapStore";
+import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -52,6 +54,11 @@ export function useAuth() {
     const logout = async (): Promise<void> => {
         await fetch("/api/auth/logout", { method: "POST" });
         useUserStore.getState().resetProfile();
+        useUserStore.persist.clearStorage();
+        useMapStore.getState().reset();
+        useMapStore.persist.clearStorage();
+        useAPIKeyStore.getState().clearAllAPIKeys();
+        useAPIKeyStore.persist.clearStorage();
         setCurrent(null);
         router.push("/login");
     };

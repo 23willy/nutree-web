@@ -1,5 +1,6 @@
 import { Client, Account } from "node-appwrite";
 import { env } from "@/lib/env";
+import { serverEnv } from "@/lib/env.server";
 import { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE } from "@/lib/auth.constants";
 
 export { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE };
@@ -18,9 +19,9 @@ function base(): Client {
         .setProject(env.NEXT_PUBLIC_APPWRITE_PROJECT_ID);
 }
 
-/** Unauthenticated — for login, register, OAuth token exchange. */
+/** API-key authenticated — for login, register, OAuth token exchange. */
 export function createPublicAccount(): Account {
-    return new Account(base());
+    return new Account(base().setKey(serverEnv.APPWRITE_API_KEY));
 }
 
 /** Scoped to a specific user session — for me, logout, etc. */
