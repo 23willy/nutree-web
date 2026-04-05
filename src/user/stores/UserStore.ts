@@ -108,7 +108,7 @@ export const useUserStore = create<UserStoreState>()(
             resetProfile: () => set({...initialState}),
             setOnboardingComplete: (value) => {
                 if (typeof document !== "undefined") {
-                    document.cookie = `onboarding_complete=${value}; path=/; SameSite=Lax; max-age=31536000`;
+                    document.cookie = `onboarding_complete=${value}; path=/; SameSite=Lax; Secure; max-age=31536000`;
                 }
             },
         }),

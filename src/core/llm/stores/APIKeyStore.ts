@@ -4,8 +4,8 @@ import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import type { LLMProvider } from "@/core/llm/types/providers";
 import React from "react";
 import {create} from "zustand";
+import { API_KEY_STORE_PERSIST_KEY } from "@/core/llm/constants";
 
-export const API_KEY_STORE_PERSIST_KEY = "apikey-store";
 const SETTINGS_STORE_PERSIST_KEY = "settings-store";
 
 // Note: ai-spaghetticodeslob included, since this hydration race condition otherwise would have ended me lol

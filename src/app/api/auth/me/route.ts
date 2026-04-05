@@ -1,0 +1,21 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createSessionAccount, AUTH_COOKIE } from "@/lib/appwrite.server";
+
+export async function GET(request: NextRequest) {
+    const secret = request.cookies.get(AUTH_COOKIE)?.value;
+
+    if (!secret) {
+        return NextResponse.json(null, { status: 401 });
+    }
+
+    try {
+        const user = await createSessionAccount(secret).get();
+        return NextResponse.json({
+            $id: user.$id,
+            name: user.name,
+            email: user.email,
+        });
+    } catch {
+        return NextResponse.json(null, { status: 401 });
+    }
+}

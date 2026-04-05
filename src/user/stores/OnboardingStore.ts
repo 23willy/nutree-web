@@ -12,7 +12,7 @@ interface OnboardingSpecificData {
     llmProvider: LLMProvider | null,
 }
 
-type OnboardingData = Partial<UserProfile> & OnboardingSpecificData;
+export type OnboardingData = Partial<UserProfile> & OnboardingSpecificData;
 
 interface OnboardingActions {
     set: (data: Partial<OnboardingData>) => void
