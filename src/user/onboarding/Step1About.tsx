@@ -65,7 +65,13 @@ export default function Step1About({ validateRef }: Props) {
                             placeholder={t?.name.placeholder}
                             {...form.register("name")}
                         />
-                        <FieldError errors={[form.formState.errors.name]} />
+                        <FieldError errors={[
+                            form.formState.errors.name && {
+                                message: form.formState.errors.name.type === 'invalid_string'
+                                    ? t?.name.errorInvalid
+                                    : t?.name.error
+                            }
+                        ]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
@@ -80,7 +86,15 @@ export default function Step1About({ validateRef }: Props) {
                             placeholder={t?.age.placeholder}
                             {...form.register("age")}
                         />
-                        <FieldError errors={[form.formState.errors.age]} />
+                        <FieldError errors={[
+                            form.formState.errors.age && {
+                                message: ({
+                                    [s.age.errorRequired]: t?.age.errorRequired,
+                                    [s.age.errorMin]: t?.age.errorMin,
+                                    [s.age.errorMax]: t?.age.errorMax,
+                                } as Record<string, string | undefined>)[form.formState.errors.age.message ?? ''] ?? form.formState.errors.age.message
+                            }
+                        ]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -117,7 +131,7 @@ export default function Step1About({ validateRef }: Props) {
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.gender]} />
+                        <FieldError errors={[form.formState.errors.gender && { message: t?.gender.error }]} />
                     </Field>
                 </div>
             </div>

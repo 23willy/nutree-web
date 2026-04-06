@@ -71,7 +71,7 @@ export default function Step4City({validateRef}: Props) {
                         </button>
                     ))}
                 </div>
-                <FieldError errors={[form.formState.errors.cityId]} />
+                <FieldError errors={[form.formState.errors.cityId && { message: t?.city.error }]} />
             </Field>
 
             <LocationPicker

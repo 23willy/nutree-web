@@ -65,7 +65,14 @@ export default function Step2Body({validateRef}: Props) {
                             placeholder={t?.weight.placeholder}
                             {...form.register("weight")}
                         />
-                        <FieldError errors={[form.formState.errors.weight]} />
+                        <FieldError errors={[
+                            form.formState.errors.weight && {
+                                message: ({
+                                    [s.weight.errorMin]: t?.weight.errorMin,
+                                    [s.weight.errorMax]: t?.weight.errorMax,
+                                } as Record<string, string | undefined>)[form.formState.errors.weight.message ?? ''] ?? form.formState.errors.weight.message
+                            }
+                        ]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
@@ -80,7 +87,14 @@ export default function Step2Body({validateRef}: Props) {
                             placeholder={t?.height.placeholder}
                             {...form.register("height")}
                         />
-                        <FieldError errors={[form.formState.errors.height]} />
+                        <FieldError errors={[
+                            form.formState.errors.height && {
+                                message: ({
+                                    [s.height.errorMin]: t?.height.errorMin,
+                                    [s.height.errorMax]: t?.height.errorMax,
+                                } as Record<string, string | undefined>)[form.formState.errors.height.message ?? ''] ?? form.formState.errors.height.message
+                            }
+                        ]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-2">
@@ -102,7 +116,7 @@ export default function Step2Body({validateRef}: Props) {
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.activityLevel]} />
+                        <FieldError errors={[form.formState.errors.activityLevel && { message: t?.activityLevel.error }]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2">

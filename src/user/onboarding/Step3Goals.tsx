@@ -78,7 +78,7 @@ export default function Step3Goals({validateRef}: Props) {
                                 </button>
                             ))}
                         </div>
-                        <FieldError errors={[form.formState.errors.nutritionGoals]} />
+                        <FieldError errors={[form.formState.errors.nutritionGoals && { message: t?.nutritionGoals.error }]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-2">
@@ -121,7 +121,14 @@ export default function Step3Goals({validateRef}: Props) {
                             placeholder={t?.weeklyBudget.placeholder}
                             {...form.register("weeklyBudget")}
                         />
-                        <FieldError errors={[form.formState.errors.weeklyBudget]} />
+                        <FieldError errors={[
+                            form.formState.errors.weeklyBudget && {
+                                message: ({
+                                    [s.weeklyBudget.errorMin]: t?.weeklyBudget.errorMin,
+                                    [s.weeklyBudget.errorMax]: t?.weeklyBudget.errorMax,
+                                } as Record<string, string | undefined>)[form.formState.errors.weeklyBudget.message ?? ''] ?? form.formState.errors.weeklyBudget.message
+                            }
+                        ]} />
                     </Field>
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
@@ -136,7 +143,14 @@ export default function Step3Goals({validateRef}: Props) {
                             placeholder={t?.householdSize.placeholder}
                             {...form.register("householdSize")}
                         />
-                        <FieldError errors={[form.formState.errors.householdSize]} />
+                        <FieldError errors={[
+                            form.formState.errors.householdSize && {
+                                message: ({
+                                    [s.householdSize.errorMin]: t?.householdSize.errorMin,
+                                    [s.householdSize.errorMax]: t?.householdSize.errorMax,
+                                } as Record<string, string | undefined>)[form.formState.errors.householdSize.message ?? ''] ?? form.formState.errors.householdSize.message
+                            }
+                        ]} />
                     </Field>
                 </div>
             </div>
