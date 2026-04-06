@@ -57,7 +57,7 @@ export default function OnboardingView() {
                             transition={{ repeat: Infinity, duration: 0.9, ease: "linear" }}
                         />
                         <GradientText className="text-3xl font-semibold">
-                            All set!
+                            {translations.onboarding.completedLabel}
                         </GradientText>
                     </motion.div>
                 )}
@@ -68,8 +68,8 @@ export default function OnboardingView() {
                     initialStep={1}
                     onBeforeNext={handleBeforeNext}
                     onFinalStepCompleted={handleComplete}
-                    backButtonText="Go Back"
-                    nextButtonText="Next Step"
+                    backButtonText={translations.onboarding?.previousStepButtonLabel}
+                    nextButtonText={translations.onboarding?.nextStepButtonLabel}
                 >
                     <Step title={steps?.["1"]}>
                         <Step1About validateRef={validateRef}></Step1About>

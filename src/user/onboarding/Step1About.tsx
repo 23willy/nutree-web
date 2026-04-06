@@ -113,7 +113,7 @@ export default function Step1About({ validateRef }: Props) {
                                             : "border-border text-muted-foreground hover:border-primary"
                                     }`}
                                 >
-                                    {g.label}
+                                    {t?.gender.options?.[g.value] ?? g.label}
                                 </button>
                             ))}
                         </div>

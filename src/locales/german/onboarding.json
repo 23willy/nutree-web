@@ -1,5 +1,8 @@
 {
   "onboarding": {
+    "previousStepButtonLabel": "Zurück",
+    "nextStepButtonLabel": "Weiter",
+    "completedLabel": "Perfekt!",
     "steps": {
       "1": "Über dich",
       "2": "Körpermaße",
@@ -24,7 +27,11 @@
       "gender": {
         "label": "Geschlecht",
         "placeholder": "Geschlecht auswählen...",
-        "error": "Bitte wähle dein Geschlecht aus."
+        "error": "Bitte wähle dein Geschlecht aus.",
+        "options": {
+          "male": "Männlich",
+          "female": "Weiblich"
+        }
       }
     },
     "step2Body": {
@@ -110,13 +117,13 @@
     },
     "step5LLM": {
       "title": "API-Keys hinzufügen",
-      "description": "Optional einen KI-Anbieter verbinden. Wir unterstützen Google Gemini, Anthropic und OpenAI.",
+      "description": "Optional mit einem KI-Anbieter verbinden. Wir unterstützen Google Gemini, Anthropic und OpenAI.",
       "input": {
-        "placeholder": "Schlüssel hier eingeben...",
+        "placeholder": "Key hier eingeben...",
         "label": "API-Keys-Eingabe"
       },
       "detectedProvider": "Erkannter Anbieter:",
-      "unknownProvider": "Unbekannter Anbieter — Schlüssel nicht erkannt",
+      "unknownProvider": "Unbekannter Anbieter — Key nicht erkannt",
       "keepTyping": "Unbekannter Anbieter — weiter tippen",
       "addButton": "Hinzufügen",
       "savedKeys": "Gespeicherte Keys"
