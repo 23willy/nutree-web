@@ -23,6 +23,10 @@ function isLocalStorageAllowed() {
         return true;
     }
 
+    if (typeof window === "undefined") {
+        return false;
+    }
+
     try {
         const raw = localStorage.getItem(SETTINGS_STORE_PERSIST_KEY);
 

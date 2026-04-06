@@ -2,6 +2,7 @@ import React, { useState, Children, useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useTransform, MotionValue } from 'motion/react';
 const BREATH_COLORS = ['#16DB65', '#16DB65', '#15c780'];
 import GradientText from "@/components/ui/GradientText";
+import { useTranslation } from "@/settings/hooks/useTranslation";
 
 interface StepperProps {
     children: React.ReactNode;
@@ -56,11 +57,14 @@ export default function Stepper({
     footerClassName = '',
     backButtonProps = {},
     nextButtonProps = {},
-    backButtonText = 'Back',
-    nextButtonText = 'Continue',
+    backButtonText,
+    nextButtonText,
     disableStepIndicators = false,
     renderStepIndicator,
 }: StepperProps) {
+    const { translations } = useTranslation("common");
+    const st = translations.stepper;
+
     const [currentStep, setCurrentStep] = useState(initialStep);
     const [direction, setDirection] = useState(0);
     const [highestReachedStep, setHighestReachedStep] = useState(initialStep);
@@ -68,6 +72,13 @@ export default function Stepper({
     const totalSteps = stepsArray.length;
     const isCompleted = currentStep > totalSteps;
     const isLastStep = currentStep === totalSteps;
+
+    const backLabel = backButtonText ?? st?.back ?? 'Back';
+    const nextLabel = nextButtonText ?? st?.continue ?? 'Continue';
+    const completeLabel = st?.complete ?? 'Complete';
+    const stepOfLabel = (st?.stepOf ?? 'Step {current} of {total}')
+        .replace('{current}', String(currentStep))
+        .replace('{total}', String(totalSteps));
 
     const currentStepEl = stepsArray[currentStep - 1] as React.ReactElement<StepProps>;
     const stepTitle = currentStepEl?.props?.title;
@@ -183,7 +194,7 @@ export default function Stepper({
                 <div className="px-8 py-3">
                     <GradientText>
                         <p className="text-xs font-medium text-muted-foreground tracking-wide">
-                            Step {currentStep} of {totalSteps}
+                            {stepOfLabel}
                             {stepTitle && <span className="text-foreground/50"> · {stepTitle}</span>}
                         </p>
                     </GradientText>
@@ -219,7 +230,7 @@ export default function Stepper({
                                     className="rounded px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                                     {...backButtonProps}
                                 >
-                                    {backButtonText}
+                                    {backLabel}
                                 </button>
                             )}
                             <button
@@ -227,7 +238,7 @@ export default function Stepper({
                                 className="flex items-center justify-center rounded-full bg-primary px-5 py-1.5 text-sm font-medium tracking-tight text-primary-foreground transition-opacity hover:opacity-90 active:opacity-75"
                                 {...nextButtonProps}
                             >
-                                {isLastStep ? 'Complete' : nextButtonText}
+                                {isLastStep ? completeLabel : nextLabel}
                             </button>
                         </div>
                     </div>

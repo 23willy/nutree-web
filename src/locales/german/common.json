@@ -1,0 +1,10 @@
+{
+  "closeWindow": "Schließen",
+  "openSettings": "Einstellungen öffnen",
+  "stepper": {
+    "back": "Zurück",
+    "continue": "Weiter",
+    "complete": "Abschließen",
+    "stepOf": "Schritt {current} von {total}"
+  }
+}

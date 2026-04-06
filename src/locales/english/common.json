@@ -1,4 +1,10 @@
 {
   "closeWindow": "Close Window",
-  "openSettings": "Open Settings"
+  "openSettings": "Open Settings",
+  "stepper": {
+    "back": "Back",
+    "continue": "Continue",
+    "complete": "Complete",
+    "stepOf": "Step {current} of {total}"
+  }
 }

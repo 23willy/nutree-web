@@ -1,5 +1,8 @@
 {
   "onboarding": {
+    "previousStepButtonLabel": "Go Back",
+    "nextStepButtonLabel": "Next Step",
+    "completedLabel": "All done!",
     "steps": {
       "1": "About You",
       "2": "Body Measurements",
@@ -24,7 +27,11 @@
       "gender": {
         "label": "Gender",
         "placeholder": "Select your gender...",
-        "error": "Please select your gender."
+        "error": "Please select your gender.",
+        "options": {
+          "male": "Male",
+          "female": "Female"
+        }
       }
     },
     "step2Body": {
