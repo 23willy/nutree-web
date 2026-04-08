@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/core/auth/hooks/useAuth";
 import MapView from "@/core/maps/views/MapView";
+import {TodoList} from "@/components/TodoList";
 
 export default function DashboardPage() {
 
@@ -18,6 +19,11 @@ export default function DashboardPage() {
             <div>
                 <MapView>
                 </MapView>
+            </div>
+            <div>
+                <TodoList>
+
+                </TodoList>
             </div>
         </div>
     )
