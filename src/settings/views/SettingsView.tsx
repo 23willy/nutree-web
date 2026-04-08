@@ -28,8 +28,6 @@ import {
     ChartNoAxesColumnIncreasing,
     ArchiveX,
     ArchiveRestore,
-    ServerOff,
-    Server,
     MoonStar,
     ExternalLink,
     Sun,
@@ -58,6 +56,7 @@ import {useNotification} from "@/hooks/useNotification";
 import {validateApiKey} from "@/core/llm/utils/validateApiKey";
 import { cn } from "@/lib/utils";
 import ShinyText from "@/components/ui/ShinyText";
+import {useTranslation} from "@/settings/hooks/useTranslation";
 
 type Language = (typeof LANGUAGES)[number]['value'];
 
@@ -72,15 +71,12 @@ function SettingsIconBox({
     active?: boolean;
     className?: string;
 }) {
-    const isDark = useSettingsStore((s) => s.selectedDisplayMode) === "dark";
     return (
         <div
             className={cn(
                 "flex size-8 shrink-0 items-center justify-center rounded-md border transition-colors duration-200 [&_svg]:text-inherit!",
                 active
-                    ? isDark
-                        ? "border-primary/20 bg-primary/10 text-primary"
-                        : "border-[#16DB65]/30 bg-[#16DB65]/10 text-[#16DB65]"
+                    ? "border-primary/20 bg-primary/10 text-primary"
                     : "border-border/60 bg-muted text-foreground/50",
                 className
             )}
@@ -120,6 +116,7 @@ interface SettingsToggleRowProps {
     active: boolean;
     disabled?: boolean;
     disabledHint?: string;
+    learnMoreLabel?: string;
     onSelect: () => void;
     privacyHref?: string;
 }
@@ -131,6 +128,7 @@ function SettingsToggleRow({
     active,
     disabled = false,
     disabledHint,
+    learnMoreLabel = "Learn more",
     onSelect,
     privacyHref,
 }: SettingsToggleRowProps) {
@@ -158,7 +156,7 @@ function SettingsToggleRow({
                 <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-center gap-2">
                         {isActive
-                            ? <ShinyText text={label} speed={4} pauseOnHover color={isDark ? "#b5b5b5" : "#16DB65"} shineColor={isDark ? "#ffffff" : "#00ffc4"} className="text-sm font-medium leading-snug" />
+                            ? <ShinyText text={label} speed={4} pauseOnHover color={isDark ? "#b5b5b5" : "#374151"} shineColor={isDark ? "#ffffff" : "#94a3b8"} className="text-sm font-medium leading-snug" />
                             : <SettingsRowLabel>{label}</SettingsRowLabel>
                         }
                         {disabled && disabledHint && (
@@ -176,7 +174,7 @@ function SettingsToggleRow({
                                 className="ml-1.5 inline-flex items-center gap-0.5 underline underline-offset-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 hover:text-foreground"
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                Learn more
+                                {learnMoreLabel}
                                 <ExternalLink size={9} strokeWidth={1.5} />
                             </a>
                         )}
@@ -230,17 +228,19 @@ function APIKeyItem({
     apiKey,
     validationState,
     onValidate,
+    labels,
 }: {
     provider: LLMProvider;
     apiKey: string;
     validationState: "idle" | "loading" | "valid" | "invalid" | undefined;
     onValidate: () => void;
+    labels: { validating: string; valid: string; invalid: string; validate: string };
 }) {
     const stateLabel =
-        validationState === "loading" ? "Validating…"
-        : validationState === "valid" ? "✓ Valid"
-        : validationState === "invalid" ? "✗ Invalid"
-        : "Validate";
+        validationState === "loading" ? labels.validating
+        : validationState === "valid" ? labels.valid
+        : validationState === "invalid" ? labels.invalid
+        : labels.validate;
 
     return (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5">
@@ -285,8 +285,8 @@ export function SettingsView() {
     const allowLocalStorageStartIcon = ArchiveX;
     const allowLocalStorageEndIcon = ArchiveRestore;
 
-    const allowServerSyncStartIcon = ServerOff;
-    const allowServerSyncEndIcon = Server;
+    const allowServerSyncStartIcon = getIconElementType("server-off");
+    const allowServerSyncEndIcon = getIconElementType("server");
 
     const hideAPIKeyEntryStartIcon = EyeOff;
     const hideAPIKeyEntryEndIcon = Eye;
@@ -326,6 +326,11 @@ export function SettingsView() {
 
     useAPIKeySyncWithPermissions();
 
+    const { translations } = useTranslation("settings");
+    const tAppearance = translations.appearance;
+    const tPrivacy = translations.privacy;
+    const tApiKeys = translations.apiKeys;
+
     // TODO: allow user to access all data stored locally. -> visual interface to view and delete stored data (local storage, cookies, indexedDB, etc.) and provided API keys.
 
     return (
@@ -341,17 +346,17 @@ export function SettingsView() {
                     aria-describedby="settings-dialog-description"
                 >
                     <DialogHeader>
-                        <DialogTitle>Settings</DialogTitle>
+                        <DialogTitle>{translations.title}</DialogTitle>
                     </DialogHeader>
 
                     <div className="mb-5">
                         <Command>
-                            <CommandInput placeholder="Search settings…" />
+                            <CommandInput placeholder={translations.search} />
                             <CommandList className="max-h-[min(30rem,calc(100svh-14rem))] py-1">
                                 <CommandEmpty />
 
                                 {/* ── Appearance ── */}
-                                <CommandGroup heading="Appearance">
+                                <CommandGroup heading={tAppearance?.title}>
                                     <SettingsControlRow
                                         icon={
                                             <InteractiveIcon
@@ -360,8 +365,8 @@ export function SettingsView() {
                                                 displayedState={getEffectiveDisplayModeBool(selectedDisplayMode)}
                                             />
                                         }
-                                        label="Display Mode"
-                                        description="Choose how the application handles light and dark modes."
+                                        label={tAppearance?.displayMode?.title ?? ""}
+                                        description={tAppearance?.displayMode?.description ?? ""}
                                     >
                                         <RadioGroup
                                             value={selectedDisplayMode}
@@ -378,11 +383,11 @@ export function SettingsView() {
                                         >
                                             <div className="flex items-center gap-1.5">
                                                 <RadioGroupItem value="light" id="displaymode_light" />
-                                                <Label htmlFor="displaymode_light" className="cursor-pointer font-normal text-sm">Light</Label>
+                                                <Label htmlFor="displaymode_light" className="cursor-pointer font-normal text-sm">{tAppearance?.displayMode?.light}</Label>
                                             </div>
                                             <div className="flex items-center gap-1.5">
                                                 <RadioGroupItem value="dark" id="displaymode_dark" />
-                                                <Label htmlFor="displaymode_dark" className="cursor-pointer font-normal text-sm">Dark</Label>
+                                                <Label htmlFor="displaymode_dark" className="cursor-pointer font-normal text-sm">{tAppearance?.displayMode?.dark}</Label>
                                             </div>
                                         </RadioGroup>
                                     </SettingsControlRow>
@@ -396,8 +401,8 @@ export function SettingsView() {
                                                 displayedState={languageSelectOpen}
                                             />
                                         }
-                                        label="Language"
-                                        description="Select your preferred language for the application interface."
+                                        label={tAppearance?.language?.title ?? ""}
+                                        description={tAppearance?.language?.description ?? ""}
                                     >
                                         <Select
                                             value={selectedLanguage}
@@ -407,12 +412,12 @@ export function SettingsView() {
                                         >
                                             <SelectTrigger className="h-8 text-sm">
                                                 <SelectValue>
-                                                    {LANGUAGES.find((l) => l.value === selectedLanguage)?.label || "Select Language"}
+                                                    {LANGUAGES.find((l) => l.value === selectedLanguage)?.label || tAppearance?.language?.placeholder}
                                                 </SelectValue>
                                             </SelectTrigger>
                                             <SelectContent position="popper">
                                                 <SelectGroup>
-                                                    <SelectLabel>Languages</SelectLabel>
+                                                    <SelectLabel>{tAppearance?.language?.menuTitle}</SelectLabel>
                                                     {LANGUAGES.map((option) => (
                                                         <SelectItem key={option.value} value={option.value}>
                                                             {option.label}
@@ -425,7 +430,7 @@ export function SettingsView() {
                                 </CommandGroup>
 
                                 {/* ── Privacy ── */}
-                                <CommandGroup heading="Privacy">
+                                <CommandGroup heading={tPrivacy?.title}>
                                     <SettingsToggleRow
                                         icon={
                                             <InteractiveIcon
@@ -435,8 +440,9 @@ export function SettingsView() {
                                                 displayedState={allowOptionalCookies}
                                             />
                                         }
-                                        label="Optional Cookies"
-                                        description="Opt in to optional cookies. Every collection follows strict guidelines and is done only if necessary for functionality or research. Your data is anonymized."
+                                        label={tPrivacy?.optionalCookies?.title ?? ""}
+                                        description={tPrivacy?.optionalCookies?.description}
+                                        learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowOptionalCookies}
                                         onSelect={() => setAllowOptionalCookies(!allowOptionalCookies)}
                                         privacyHref="/privacy"
@@ -451,8 +457,9 @@ export function SettingsView() {
                                                 displayedState={allowAnalytics}
                                             />
                                         }
-                                        label="Analytics"
-                                        description="Allow analytics to help us research and improve your experience. Your data is anonymized."
+                                        label={tPrivacy?.analytics?.title ?? ""}
+                                        description={tPrivacy?.analytics?.description}
+                                        learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowAnalytics}
                                         onSelect={() => setAllowAnalytics(!allowAnalytics)}
                                         privacyHref="/privacy#analytics"
@@ -467,8 +474,9 @@ export function SettingsView() {
                                                 displayedState={allowLocalStorage}
                                             />
                                         }
-                                        label="Local Storage"
-                                        description="Allow use of your browser's local storage to maintain state across sessions and enable customization."
+                                        label={tPrivacy?.localStorage?.title ?? ""}
+                                        description={tPrivacy?.localStorage?.description}
+                                        learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowLocalStorage}
                                         onSelect={() => setAllowLocalStorage(!allowLocalStorage)}
                                         privacyHref="/privacy"
@@ -483,22 +491,23 @@ export function SettingsView() {
                                                 displayedState={allowServerSync}
                                             />
                                         }
-                                        label="Server Sync"
+                                        label={tPrivacy?.serverSync?.title ?? ""}
                                         description={
                                             allowLocalStorage
-                                                ? "Your data is stored on our servers in Frankfurt, Germany — ISAE, ISO and TÜV certified, powered by renewable energy, under German and European law."
-                                                : "Sync your data across devices via our secure servers."
+                                                ? tPrivacy?.serverSync?.description
+                                                : tPrivacy?.serverSync?.descriptionStorageOff
                                         }
+                                        learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowServerSync}
                                         disabled={!allowLocalStorage}
-                                        disabledHint="Requires Local Storage"
+                                        disabledHint={tPrivacy?.serverSync?.disabledHint}
                                         onSelect={() => setAllowServerSync(!allowServerSync)}
                                         privacyHref="/privacy"
                                     />
                                 </CommandGroup>
 
                                 {/* ── API Keys ── */}
-                                <CommandGroup heading="API Keys">
+                                <CommandGroup heading={tApiKeys?.title}>
                                     {apiKeysItems.length > 0 && (
                                         <CommandItem className="cursor-default">
                                             <div className="flex w-full flex-col gap-2 py-1">
@@ -509,6 +518,12 @@ export function SettingsView() {
                                                         apiKey={apiKey}
                                                         validationState={validationStates[provider]}
                                                         onValidate={() => handleValidate(apiKey, provider)}
+                                                        labels={{
+                                                            validating: tApiKeys?.validation?.validating ?? "",
+                                                            valid: tApiKeys?.validation?.valid ?? "",
+                                                            invalid: tApiKeys?.validation?.invalid ?? "",
+                                                            validate: tApiKeys?.validation?.validate ?? "",
+                                                        }}
                                                     />
                                                 ))}
                                             </div>
@@ -520,10 +535,12 @@ export function SettingsView() {
                                             <Empty>
                                                 <EmptyHeader>
                                                     <EmptyMedia />
-                                                    <EmptyTitle>No API Keys provided…</EmptyTitle>
+                                                    <EmptyTitle>{tApiKeys?.empty?.title}</EmptyTitle>
                                                     <EmptyDescription>
-                                                        To learn more about why you would need an API Key and how to add one, please click{" "}
-                                                        <a href="/blog/api-key" className="underline">here</a>.
+                                                        {(() => {
+                                                            const [before, after] = (tApiKeys?.empty?.description ?? "").split("%link%");
+                                                            return <>{before}<a href="/blog/api-key" className="underline">{tApiKeys?.empty?.linkLabel}</a>{after}</>;
+                                                        })()}
                                                     </EmptyDescription>
                                                 </EmptyHeader>
                                                 <EmptyContent>
@@ -533,7 +550,7 @@ export function SettingsView() {
                                                                 <Input
                                                                     id="add-new-api-key"
                                                                     aria-label="API key"
-                                                                    placeholder="Enter your key here…"
+                                                                    placeholder={tApiKeys?.input?.placeholder}
                                                                     className="flex-1"
                                                                     type={showAPIKey ? "text" : "password"}
                                                                     value={newAPIKey}
@@ -542,7 +559,7 @@ export function SettingsView() {
                                                                 <Button
                                                                     variant="outline"
                                                                     size="icon"
-                                                                    aria-label="Show Input"
+                                                                    aria-label={tApiKeys?.input?.showAriaLabel}
                                                                     onClick={() => setShowAPIKey(!showAPIKey)}
                                                                 >
                                                                     <InteractiveIcon
@@ -570,17 +587,17 @@ export function SettingsView() {
                                                                     }
                                                                 }}
                                                             >
-                                                                Add
+                                                                {tApiKeys?.addButton}
                                                             </Button>
                                                         </div>
                                                         <FieldDescription>
                                                             {newAPIKey.length > 6
                                                                 ? detectProvider(newAPIKey) !== null
-                                                                    ? <>Detected provider: <strong>{detectProvider(newAPIKey)}</strong></>
-                                                                    : "Unknown provider — key not recognized"
+                                                                    ? <>{tApiKeys?.provider?.detected} <strong>{detectProvider(newAPIKey)}</strong></>
+                                                                    : tApiKeys?.provider?.unknown
                                                                 : newAPIKey.length > 0
-                                                                    ? "Unknown provider — keep typing"
-                                                                    : "Currently we support API keys from Google Gemini, Anthropic and OpenAI."
+                                                                    ? tApiKeys?.provider?.keepTyping
+                                                                    : tApiKeys?.provider?.supportedProviders
                                                             }
                                                         </FieldDescription>
                                                     </Field>

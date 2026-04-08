@@ -1,49 +1,76 @@
 {
   "title": "Einstellungen",
-  "search": "Suche nach...",
+  "search": "Einstellungen suchen…",
 
-  "Appearance": {
+  "appearance": {
     "title": "Erscheinungsbild",
     "displayMode": {
-      "title": "Display Mode",
-      "description": "Wähle, ob die Anwendung im dunklen oder hellen Modus angezeigt werden soll.",
+      "title": "Anzeigemodus",
+      "description": "Wähle aus, ob die Anwendung im hellen oder dunklen Modus angezeigt werden soll.",
       "light": "Hell",
       "dark": "Dunkel"
     },
     "language": {
       "title": "Sprache",
-      "description": "Wähle deine Sprache.",
+      "description": "Wähle in welcher Sprache die Benutzeroberfläche und die darin enthaltenen Informationen angezeigt werden sollen.",
+      "placeholder": "Sprache auswählen",
       "menuTitle": "Sprachen"
     }
   },
 
-  "Privacy": {
+  "privacy": {
     "title": "Datenschutz",
+    "learnMore": "Mehr erfahren",
     "optionalCookies": {
       "title": "Optionale Cookies",
-      "description": "Opt in to all optional cookies. Every collection or disclosure of data follows strict guidelines and is only done if necessary for functionality or for academic research. Your data is anonymized.",
-      "disclaimer": "We will never share your data if not necessary for functionality or for academic research. To learn more, read our %link%."
+      "description": "Stimme optionalen Cookies zu. Jede Erhebung erfolgt unter Einhaltung strengen Richtlinien gemäß deutscher und europäischer Rechtsordnung. Deine Daten werden anonymisiert."
     },
     "analytics": {
-      "title": "Analytics",
-      "description": "Allow us to use analytics to enable us to research and improve your experience. Deine Daten werden anonymisiert.",
-      "disclaimer": "To learn more about how we treat your privacy and how analytics enable us, please visit our %link%."
+      "title": "Analyse",
+      "description": "Erlaube Analyse, um uns bei der Verbesserung deiner Erfahrung zu unterstützen. Deine Daten werden anonymisiert."
     },
     "localStorage": {
       "title": "Lokaler Speicher",
-      "description": "Allow us to use your browsers local storage to maintain states beyond sessions and allow customization.",
-      "disclaimer": "To learn more about what is stored and about our view on how we handle your data or do not even collect it in the first place, please visit our %link%."
+      "description": "Erlaube die Nutzung des lokalen Speichers deines Browsers, um Zustände sitzungsübergreifend zu erhalten und persönliche Anpassungen zu ermöglichen."
+    },
+    "serverSync": {
+      "title": "Server-Synchronisierung",
+      "description": "Deine Daten werden auf unseren Servern in Frankfurt gespeichert — ISAE-, ISO- und TÜV-zertifiziert, betrieben mit erneuerbarer Energie und unterliegen deutschem und europäischem Recht.",
+      "descriptionStorageOff": "Synchronisiere deine Daten geräteübergreifend über unsere gesicherten Server.",
+      "disabledHint": "Benötigt Zugriff auf lokalen Speicher"
     }
   },
 
-  "API-Keys": {
-    "title": "API Keys"
+  "apiKeys": {
+    "title": "API-Keys",
+    "validation": {
+      "validating": "Wird geprüft…",
+      "valid": "✓ Gültig",
+      "invalid": "✗ Ungültig",
+      "validate": "Validieren"
+    },
+    "empty": {
+      "title": "Keine API-Keys hinterlegt…",
+      "description": "Mit einem API-Key kannst du Premium-Funktionen kostenlos nutzen. Wie das geht, erfährst du %link%.",
+      "linkLabel": "hier"
+    },
+    "input": {
+      "placeholder": "Key hier eingeben…",
+      "showAriaLabel": "Eingabe anzeigen"
+    },
+    "addButton": "Hinzufügen",
+    "provider": {
+      "detected": "Erkannter Anbieter:",
+      "unknown": "Unbekannter Anbieter — Key nicht erkannt",
+      "keepTyping": "Unbekannter Anbieter — weiter tippen",
+      "supportedProviders": "Derzeit unterstützen wir API-Keys von Google Gemini, Anthropic und OpenAI."
+    }
   },
 
   "status": {
     "settingSaved": {
-      "title": "Einstellungen gespeichert",
-      "description": "Die veränderte Einstellungen wurden gespeichert."
+      "title": "Einstellung gespeichert",
+      "description": "Deine Einstellung wurde gespeichert."
     }
   }
 }
