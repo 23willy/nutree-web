@@ -1,43 +1,70 @@
 {
   "title": "Settings",
-  "search": "Search...",
+  "search": "Search settings…",
 
-  "Appearance": {
+  "appearance": {
     "title": "Appearance",
     "displayMode": {
       "title": "Display Mode",
-      "description": "Choose how the application should handle light and dark modes.",
+      "description": "Select whether the app should be displayed in light or dark mode.",
       "light": "Light",
       "dark": "Dark"
     },
     "language": {
       "title": "Language",
-      "description": "Select your preferred language for the application interface.",
+      "description": "Select the language in which the user interface and the information it contains should be displayed.",
+      "placeholder": "Select Language",
       "menuTitle": "Languages"
     }
   },
 
-  "Privacy": {
+  "privacy": {
     "title": "Privacy",
+    "learnMore": "Learn more",
     "optionalCookies": {
       "title": "Optional Cookies",
-      "description": "Opt in to all optional cookies. Every collection or disclosure of data follows strict guidelines and is only done if necessary for functionality or for academic research. Your data is anonymized.",
-      "disclaimer": "We will never share your data if not necessary for functionality or for academic research. To learn more, read our %link%."
+      "description": "Opt in to optional cookies. Every collection follows strict guidelines under german and european jurisdiction. Your data is anonymized."
     },
     "analytics": {
       "title": "Analytics",
-      "description": "Allow us to use analytics to enable us to research and improve your experience. Your data is anonymized.",
-      "disclaimer": "To learn more about how we treat your privacy and how analytics enable us, please visit our %link%."
+      "description": "Allow analytics to help us research and improve your experience. Your data is anonymized."
     },
     "localStorage": {
-      "title": "Local storage",
-      "description": "Allow us to use your browsers local storage to maintain states beyond sessions and allow customization.",
-      "disclaimer": "To learn more about what is stored and about our view on how we handle your data or do not even collect it in the first place, please visit our %link%."
+      "title": "Local Storage",
+      "description": "Allow use of your browser's local storage to maintain state across sessions and enable customization."
+    },
+    "serverSync": {
+      "title": "Server Sync",
+      "description": "Your data is stored on our servers in Frankfurt (Germany) — ISAE, ISO and TÜV certified, powered by renewable energy, under German and European jurisdiction.",
+      "descriptionStorageOff": "Sync your data across devices via our secure servers.",
+      "disabledHint": "Requires Access to Local Storage"
     }
   },
 
-  "API-Keys": {
-    "title": "API Keys"
+  "apiKeys": {
+    "title": "API Keys",
+    "validation": {
+      "validating": "Validating…",
+      "valid": "✓ Valid",
+      "invalid": "✗ Invalid",
+      "validate": "Validate"
+    },
+    "empty": {
+      "title": "No API Keys provided…",
+      "description": "To find out more about how you can use premium features for free when using an LLM via an API key, and how to add one, please click %link%.",
+      "linkLabel": "here"
+    },
+    "input": {
+      "placeholder": "Enter your key here…",
+      "showAriaLabel": "Show Input"
+    },
+    "addButton": "Add",
+    "provider": {
+      "detected": "Detected provider:",
+      "unknown": "Unknown provider — key not recognized",
+      "keepTyping": "Unknown provider — keep typing",
+      "supportedProviders": "Currently we support API keys from Google Gemini, Anthropic and OpenAI."
+    }
   },
 
   "status": {
