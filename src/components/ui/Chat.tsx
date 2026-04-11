@@ -104,7 +104,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             )}>
         <textarea
             className={cn(
-                "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm",
+                "flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm",
                 "transition-all duration-200 ease-in-out",
                 "placeholder:text-muted-foreground",
                 "disabled:cursor-not-allowed disabled:opacity-50",
@@ -166,46 +166,55 @@ function ModelPicker({
     ];
 
     return (
-        <div className="py-1 bg-black/95">
+        <div className="bg-black/95">
             {availableModels.length === 0 ? (
                 <p className="px-3 py-2 text-xs text-white/40">No API keys configured — add one in Settings.</p>
             ) : (
-                availableModels.map((model, index) => {
-                    const unavailable = modelUnavailableCookie(model.id);
-                    return (
-                        <motion.div
-                            key={model.id}
-                            className={cn(
-                                "flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors",
-                                unavailable
-                                    ? "opacity-40 cursor-not-allowed"
-                                    : "cursor-pointer",
-                                !unavailable && selectedModelId === model.id
-                                    ? "bg-white/10 text-white"
-                                    : !unavailable
-                                    ? "text-white/70 hover:bg-white/5"
-                                    : "text-white/40"
-                            )}
-                            onClick={() => !unavailable && onSelect(model.id)}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: unavailable ? 0.4 : 1 }}
-                            transition={{ delay: index * 0.03 }}
-                        >
-                            <div className="flex flex-col gap-0.5">
-                                <span className="font-medium">{model.label}</span>
-                                <span className="text-white/30">{model.provider}</span>
-                            </div>
-                            {unavailable ? (
-                                <div className="flex items-center gap-1 text-amber-400/70">
-                                    <Clock className="w-3 h-3 shrink-0" />
-                                    <span className="text-[10px]">24h</span>
+                <div className="overflow-y-auto max-h-56 py-1 scrollbar-thin-dark">
+                    {availableModels.map((model, index) => {
+                        const unavailable = modelUnavailableCookie(model.id);
+                        return (
+                            <motion.div
+                                key={model.id}
+                                className={cn(
+                                    "flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors",
+                                    unavailable
+                                        ? "opacity-40 cursor-not-allowed"
+                                        : "cursor-pointer",
+                                    !unavailable && selectedModelId === model.id
+                                        ? "bg-white/10 text-white"
+                                        : !unavailable
+                                        ? "text-white/70 hover:bg-white/5"
+                                        : "text-white/40"
+                                )}
+                                onClick={() => !unavailable && onSelect(model.id)}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: unavailable ? 0.4 : 1 }}
+                                transition={{ delay: index * 0.03 }}
+                            >
+                                <div className="flex flex-col gap-0.5">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="font-medium">{model.label}</span>
+                                        {model.recommended && (
+                                            <span className="px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide rounded bg-green-500/15 text-green-400/90 border border-green-500/20 leading-none">
+                                                Recommended
+                                            </span>
+                                        )}
+                                    </div>
+                                    <span className="text-white/30">{model.provider}</span>
                                 </div>
-                            ) : selectedModelId === model.id ? (
-                                <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
-                            ) : null}
-                        </motion.div>
-                    );
-                })
+                                {unavailable ? (
+                                    <div className="flex items-center gap-1 text-amber-400/70">
+                                        <Clock className="w-3 h-3 shrink-0" />
+                                        <span className="text-[10px]">24h</span>
+                                    </div>
+                                ) : selectedModelId === model.id ? (
+                                    <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                                ) : null}
+                            </motion.div>
+                        );
+                    })}
+                </div>
             )}
         </div>
     );
@@ -428,7 +437,7 @@ export function AIChat() {
                                                 </div>
                                             </div>
                                         ) : msg.role === "user" ? (
-                                            <div className="max-w-[72%] px-4 py-2.5 rounded-2xl rounded-br-sm backdrop-blur-sm bg-white/[0.06] border border-white/[0.08] text-white/90 text-sm leading-relaxed">
+                                            <div className="max-w-[72%] px-4 py-2.5 rounded-2xl rounded-br-sm backdrop-blur-sm bg-white/6 border border-white/8 text-white/90 text-sm leading-relaxed">
                                                 {msg.content}
                                             </div>
                                         ) : (
@@ -457,7 +466,7 @@ export function AIChat() {
                                                         code: ({ children, className }) => {
                                                             const isBlock = className?.includes("language-");
                                                             return isBlock ? (
-                                                                <code className="block bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 my-2 text-xs font-mono text-green-300/90 whitespace-pre overflow-x-auto">{children}</code>
+                                                                <code className="block bg-white/5 border border-white/10 rounded-lg px-3 py-2 my-2 text-xs font-mono text-green-300/90 whitespace-pre overflow-x-auto">{children}</code>
                                                             ) : (
                                                                 <code className="bg-white/[0.07] border border-white/10 rounded px-1.5 py-0.5 text-xs font-mono text-green-300/90">{children}</code>
                                                             );
@@ -467,7 +476,7 @@ export function AIChat() {
                                                         hr: () => <hr className="my-3 border-white/10" />,
                                                         a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className="text-green-400/80 hover:text-green-300 underline underline-offset-2">{children}</a>,
                                                         table: ({ children }) => <div className="overflow-x-auto my-2"><table className="text-xs border-collapse w-full">{children}</table></div>,
-                                                        th: ({ children }) => <th className="border border-white/15 px-2 py-1 text-left font-semibold text-white/85 bg-white/[0.04]">{children}</th>,
+                                                        th: ({ children }) => <th className="border border-white/15 px-2 py-1 text-left font-semibold text-white/85 bg-white/4">{children}</th>,
                                                         td: ({ children }) => <td className="border border-white/10 px-2 py-1 text-white/70">{children}</td>,
                                                     }}
                                                 >
@@ -485,15 +494,15 @@ export function AIChat() {
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0 }}
                                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                                        className="flex flex-col gap-1"
+                                        className="flex flex-col gap-1 self-start"
                                     >
                                         <GradientText
                                             colors={["#4ade80", "#34d399", "#4ade80"]}
                                             animationSpeed={4}
                                             pauseOnHover={false}
-                                            className="text-lg font-semibold tracking-wide !ml-0 !mr-auto"
+                                            className="text-sm font-semibold tracking-wide"
                                         >
-                                            Nutri
+                                            Nutri is thinking...
                                         </GradientText>
                                         <TypingDots />
                                     </motion.div>
@@ -537,7 +546,7 @@ export function AIChat() {
                                     />
                                 </h1>
                                 <motion.div
-                                    className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                                    className="h-px bg-linear-to-r from-transparent via-white/20 to-transparent"
                                     initial={{ width: 0, opacity: 0 }}
                                     animate={{ width: "100%", opacity: 1 }}
                                     transition={{ delay: 0.5, duration: 0.8 }}
@@ -557,7 +566,7 @@ export function AIChat() {
 
                 <div className={cn("w-full max-w-2xl mx-auto", !hasMessages && "mt-12")}>
                     <motion.div
-                        className="relative backdrop-blur-2xl bg-white/[0.02] rounded-2xl border border-white/[0.05] shadow-2xl"
+                        className="relative backdrop-blur-2xl bg-white/2 rounded-2xl border border-white/5 shadow-2xl"
                         initial={{ scale: 0.98 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.1 }}
@@ -636,6 +645,7 @@ export function AIChat() {
                                 onFocus={() => setInputFocused(true)}
                                 onBlur={() => setInputFocused(false)}
                                 placeholder="Ask about nutrition, meals, recipes…"
+                                aria-label="Chat input"
                                 containerClassName="w-full"
                                 className={cn(
                                     "w-full px-4 py-3",
@@ -645,7 +655,7 @@ export function AIChat() {
                                     "text-white/90 text-sm",
                                     "focus:outline-none",
                                     "placeholder:text-white/20",
-                                    "min-h-[60px]"
+                                    "min-h-15"
                                 )}
                                 style={{
                                     overflow: "hidden",
@@ -665,7 +675,7 @@ export function AIChat() {
                                     {attachments.map((file, index) => (
                                         <motion.div
                                             key={index}
-                                            className="flex items-center gap-2 text-xs bg-white/[0.03] py-1.5 px-3 rounded-lg text-white/70"
+                                            className="flex items-center gap-2 text-xs bg-white/3 py-1.5 px-3 rounded-lg text-white/70"
                                             initial={{ opacity: 0, scale: 0.9 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             exit={{ opacity: 0, scale: 0.9 }}
@@ -683,7 +693,7 @@ export function AIChat() {
                             )}
                         </AnimatePresence>
 
-                        <div className="p-4 border-t border-white/[0.05] flex items-center justify-between gap-4">
+                        <div className="p-4 border-t border-white/5 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3">
                                 {/* Model switcher */}
                                 <motion.button
@@ -703,7 +713,7 @@ export function AIChat() {
                                 >
                                     <Bot className="w-4 h-4" />
                                     <motion.span
-                                        className="absolute inset-0 bg-white/[0.05] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                                        className="absolute inset-0 bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                                         layoutId="button-highlight-model"
                                     />
                                 </motion.button>
@@ -725,7 +735,7 @@ export function AIChat() {
                                 >
                                     <Command className="w-4 h-4" />
                                     <motion.span
-                                        className="absolute inset-0 bg-white/[0.05] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                                        className="absolute inset-0 bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                                         layoutId="button-highlight-cmd"
                                     />
                                 </motion.button>
@@ -740,7 +750,7 @@ export function AIChat() {
                                 >
                                     <Settings className="w-4 h-4" />
                                     <motion.span
-                                        className="absolute inset-0 bg-white/[0.05] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                                        className="absolute inset-0 bg-white/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                                         layoutId="button-highlight-settings"
                                     />
                                 </motion.button>
@@ -769,7 +779,7 @@ export function AIChat() {
                                     "flex items-center gap-2",
                                     value.trim()
                                         ? "bg-white text-[#0A0A0B] shadow-lg shadow-white/10"
-                                        : "bg-white/[0.05] text-white/40"
+                                        : "bg-white/5 text-white/40"
                                 )}
                             >
                                 {isTyping ? (
@@ -788,7 +798,7 @@ export function AIChat() {
                                 <motion.button
                                     key={suggestion.prefix}
                                     onClick={() => selectCommandSuggestion(index)}
-                                    className="flex items-center gap-2 px-3 py-2 bg-white/[0.02] hover:bg-white/[0.05] rounded-lg text-sm text-white/60 hover:text-white/90 transition-all relative group"
+                                    className="flex items-center gap-2 px-3 py-2 bg-white/2 hover:bg-white/5 rounded-lg text-sm text-white/60 hover:text-white/90 transition-all relative group"
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: index * 0.1 }}
@@ -796,7 +806,7 @@ export function AIChat() {
                                     {suggestion.icon}
                                     <span>{suggestion.label}</span>
                                     <motion.div
-                                        className="absolute inset-0 border border-white/[0.05] rounded-lg"
+                                        className="absolute inset-0 border border-white/5 rounded-lg"
                                         initial={false}
                                         animate={{
                                             opacity: [0, 1],
@@ -817,7 +827,7 @@ export function AIChat() {
             {/* Mouse glow */}
             {inputFocused && (
                 <motion.div
-                    className="fixed w-[50rem] h-[50rem] rounded-full pointer-events-none z-0 opacity-[0.02] bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 blur-[96px]"
+                    className="fixed w-200 h-200 rounded-full pointer-events-none z-0 opacity-[0.02] bg-linear-to-r from-green-500 via-emerald-500 to-teal-500 blur-[96px]"
                     animate={{
                         x: mousePosition.x - 400,
                         y: mousePosition.y - 400,
@@ -841,27 +851,19 @@ export function AIChat() {
 
 function TypingDots() {
     return (
-        <div className="flex items-center ml-1">
-            {[1, 2, 3].map((dot) => (
-                <motion.div
-                    key={dot}
-                    className="w-1.5 h-1.5 bg-white/90 rounded-full mx-0.5"
-                    initial={{ opacity: 0.3 }}
-                    animate={{
-                        opacity: [0.3, 0.9, 0.3],
-                        scale: [0.85, 1.1, 0.85]
-                    }}
-                    transition={{
-                        duration: 1.2,
-                        repeat: Infinity,
-                        delay: dot * 0.15,
-                        ease: "easeInOut",
-                    }}
-                    style={{
-                        boxShadow: "0 0 4px rgba(255, 255, 255, 0.3)"
-                    }}
-                />
-            ))}
+        <div className="w-full h-0.5 rounded-full bg-white/10 overflow-hidden">
+            <motion.div
+                className="h-full w-7 rounded-full"
+                style={{
+                    background: "linear-gradient(90deg, transparent, #4ade80, #34d399, transparent)",
+                }}
+                animate={{ x: [-28, 28, -28] }}
+                transition={{
+                    duration: 1.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+            />
         </div>
     );
 }
