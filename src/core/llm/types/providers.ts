@@ -2,7 +2,8 @@ export type LLMProvider = "anthropic" | "googleGemini" | "openAI";
 
 export type LLMModel = {
     id: string,
-    label: string
+    label: string,
+    recommended?: boolean,
 }
 
 export const PROVIDER_CONFIG: Record<LLMProvider, {label: string}> = {
