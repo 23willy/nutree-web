@@ -28,7 +28,7 @@ function cookieKey(modelId: string) {
 
 export function markModelUnavailable(modelId: string): void {
     if (typeof document === "undefined") return;
-    document.cookie = `${cookieKey(modelId)}=1; path=/; max-age=86400; SameSite=Lax`;
+    document.cookie = `${cookieKey(modelId)}=1; path=/; max-age=3600; SameSite=Lax`;
 }
 
 export function isModelUnavailable(modelId: string): boolean {
@@ -58,7 +58,7 @@ function classifyError(err: unknown, modelId: string): string {
 
     if (status === 429 || msg.includes("429") || msg.includes("quota") || msg.includes("too many requests") || msg.includes("rate limit")) {
         markModelUnavailable(modelId);
-        return `**${modelId}** is unavailable — your API key doesn't have access to this model or you've hit your quota (429). It has been blocked for 24h. Switch models using the toolbar.`;
+        return `**${modelId}** is unavailable — your API key doesn't have access to this model or you've hit your quota (429). It has been blocked for 1h. Switch models using the toolbar.`;
     }
 
     if (status === 401 || msg.includes("401") || msg.includes("api key") || msg.includes("unauthorized")) {
@@ -127,7 +127,7 @@ export function useNutritionChat(): NutritionChatState {
 
             if (isModelUnavailable(selectedModel)) {
                 setMessages((prev) => [...prev, errorMessage(
-                    `**${selectedModel}** is blocked for 24h due to a previous access/quota error (429). Switch to a different model using the toolbar.`
+                    `**${selectedModel}** is blocked for 1h due to a previous access/quota error (429). Switch to a different model using the toolbar.`
                 )]);
                 return;
             }

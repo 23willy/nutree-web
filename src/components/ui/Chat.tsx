@@ -164,7 +164,7 @@ function ModelPicker({
                                 {unavailable ? (
                                     <div className="flex items-center gap-1 text-amber-400/70">
                                         <Clock className="w-3 h-3 shrink-0" />
-                                        <span className="text-[10px]">24h</span>
+                                        <span className="text-[10px]">1h</span>
                                     </div>
                                 ) : selectedModelId === model.id ? (
                                     <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
@@ -322,8 +322,9 @@ export function AIChat() {
             )}
         >
             <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/[0.06] rounded-full blur-[128px] animate-pulse" />
-                <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/[0.06] rounded-full blur-[128px] animate-pulse delay-700" />
+                <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/10 rounded-full mix-blend-normal filter blur-[128px] animate-pulse" />
+                <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full mix-blend-normal filter blur-[128px] animate-pulse delay-700" />
+                <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-teal-500/10 rounded-full mix-blend-normal filter blur-[96px] animate-pulse delay-1000" />
             </div>
 
             {/* ── Messages ──────────────────────────────────── */}
@@ -341,9 +342,13 @@ export function AIChat() {
                                 {messages.map((msg) => (
                                     <motion.div
                                         key={msg.id}
-                                        initial={{ opacity: 0, y: 8 }}
+                                        initial={{ opacity: 0, y: msg.role === "user" ? 6 : 10 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                                        transition={
+                                            msg.role === "user"
+                                                ? { type: "spring", stiffness: 380, damping: 30 }
+                                                : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
+                                        }
                                         className={cn(
                                             "flex",
                                             msg.role === "user" ? "justify-end" : "flex-col gap-1"
@@ -372,11 +377,16 @@ export function AIChat() {
                                                 </div>
                                             </div>
                                         ) : msg.role === "user" ? (
-                                            <div className="max-w-[72%] px-4 py-2.5 rounded-2xl rounded-br-sm backdrop-blur-sm bg-foreground/[0.06] border border-foreground/[0.08] text-foreground/90 text-sm leading-relaxed">
+                                            <div className="max-w-[72%] px-4 py-2.5 rounded-2xl rounded-br-sm backdrop-blur-sm bg-foreground/6 border border-foreground/8 text-foreground/90 text-sm leading-relaxed">
                                                 {msg.content}
                                             </div>
                                         ) : (
-                                            <div className="text-foreground/80 max-w-[85%] text-sm leading-relaxed prose-chat">
+                                            <motion.div
+                                                className="text-foreground/80 max-w-[85%] text-sm leading-relaxed prose-chat"
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: 1 }}
+                                                transition={{ duration: 0.3, delay: 0.1 }}
+                                            >
                                                 <ReactMarkdown
                                                     remarkPlugins={[remarkGfm]}
                                                     components={{
@@ -411,13 +421,13 @@ export function AIChat() {
                                                         hr: () => <hr className="my-3 border-foreground/10" />,
                                                         a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className="text-green-600 dark:text-green-400/80 hover:text-green-500 dark:hover:text-green-300 underline underline-offset-2">{children}</a>,
                                                         table: ({ children }) => <div className="overflow-x-auto my-2"><table className="text-xs border-collapse w-full">{children}</table></div>,
-                                                        th: ({ children }) => <th className="border border-foreground/15 px-2 py-1 text-left font-semibold text-foreground/85 bg-foreground/[0.04]">{children}</th>,
+                                                        th: ({ children }) => <th className="border border-foreground/15 px-2 py-1 text-left font-semibold text-foreground/85 bg-foreground/4">{children}</th>,
                                                         td: ({ children }) => <td className="border border-foreground/10 px-2 py-1 text-foreground/70">{children}</td>,
                                                     }}
                                                 >
                                                     {msg.content}
                                                 </ReactMarkdown>
-                                            </div>
+                                            </motion.div>
                                         )}
                                     </motion.div>
                                 ))}
@@ -488,7 +498,7 @@ export function AIChat() {
 
                 <div className={cn("w-full max-w-2xl mx-auto", !hasMessages && "mt-12")}>
                     <motion.div
-                        className="relative backdrop-blur-2xl bg-foreground/[0.02] rounded-2xl border border-border shadow-2xl"
+                        className="relative backdrop-blur-2xl bg-foreground/2 rounded-2xl border border-border shadow-2xl"
                         initial={{ scale: 0.98 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.1 }}
@@ -690,7 +700,7 @@ export function AIChat() {
                                 <motion.button
                                     key={cmd.prefix}
                                     onClick={() => selectCommandSuggestion(index)}
-                                    className="flex items-center gap-2 px-3 py-2 bg-foreground/[0.02] hover:bg-foreground/5 rounded-lg text-sm text-foreground/60 hover:text-foreground/90 transition-all relative group"
+                                    className="flex items-center gap-2 px-3 py-2 bg-foreground/2 hover:bg-foreground/5 rounded-lg text-sm text-foreground/60 hover:text-foreground/90 transition-all relative group"
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: index * 0.1 }}
