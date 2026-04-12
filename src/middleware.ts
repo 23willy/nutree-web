@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE } from "@/lib/auth.constants";
 
-const DASHBOARD_ROUTES = ["/dashboard", "/assistant"];
+const DASHBOARD_ROUTES = ["/dashboard", "/chat"];
 const ONBOARDING_ROUTES = ["/onboarding"];
 const AUTH_ROUTES = ["/login"];
 
