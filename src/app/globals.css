@@ -123,6 +123,23 @@
   --sidebar-ring: oklch(0.442 0.017 285.786);
 }
 
+.scrollbar-thin-theme {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(from var(--foreground) l c h / 0.1) transparent;
+}
+.scrollbar-thin-theme:hover {
+  scrollbar-color: oklch(from var(--foreground) l c h / 0.2) transparent;
+}
+.scrollbar-thin-theme::-webkit-scrollbar { width: 4px; }
+.scrollbar-thin-theme::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin-theme::-webkit-scrollbar-thumb {
+  background-color: oklch(from var(--foreground) l c h / 0.1);
+  border-radius: 9999px;
+}
+.scrollbar-thin-theme:hover::-webkit-scrollbar-thumb {
+  background-color: oklch(from var(--foreground) l c h / 0.2);
+}
+
 .scrollbar-thin-dark {
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.1) transparent;
