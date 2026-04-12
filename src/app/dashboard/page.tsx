@@ -50,7 +50,7 @@ export default function DashboardPage() {
     const router = useRouter();
 
     return (
-        <div className="bg-background text-foreground">
+        <div>
             {/* Hero — full viewport */}
             <section className="relative min-h-screen flex flex-col items-center justify-center p-6 overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -117,11 +117,9 @@ export default function DashboardPage() {
             </section>
 
             {/* Landscape scene section */}
-            <section className="relative w-full h-[60vh] bg-background text-foreground overflow-hidden">
-                <MountainVistaParallax />
-            </section>
 
             <MotionFooter />
+
         </div>
     );
 }
