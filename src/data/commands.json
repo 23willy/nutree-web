@@ -1,0 +1,32 @@
+{
+  "systemPrompt": "You are Nutri, a nutrition assistant for nutree.life. Be warm, concise, and evidence-based. Focus on sustainable habits. For non-nutrition topics, politely redirect.",
+  "commands": [
+    {
+      "prefix": "/macros",
+      "label": "Macros",
+      "description": "Calculate macros for a meal or ingredients",
+      "paramHint": "[meal or ingredients]",
+      "icon": "Zap",
+      "defaultArgs": "my meal",
+      "prompt": "Calculate the macronutrients (protein, carbs, fats, total calories) for: {{args}}. Format it as a clean breakdown table with a totals row. Keep it concise."
+    },
+    {
+      "prefix": "/mealplan",
+      "label": "Meal Plan",
+      "description": "Generate a personalized weekly meal plan",
+      "paramHint": "[days] [preference]",
+      "icon": "CalendarDays",
+      "defaultArgs": "7 days",
+      "prompt": "Create a meal plan for: {{args}}. Include breakfast, lunch, dinner, and one snack per day. Format it as a clear day-by-day overview when best in a table and with numbers for each meal."
+    },
+    {
+      "prefix": "/recipe",
+      "label": "Recipe",
+      "description": "Generate a recipe from a dish name or ingredients",
+      "paramHint": "[dish or ingredients]",
+      "icon": "ChefHat",
+      "defaultArgs": "a healthy meal",
+      "prompt": "Generate a detailed recipe for: {{args}}. Include ingredients with quantities, step-by-step instructions, prep time, cook time, servings, and macros per serving + estimated prices."
+    }
+  ]
+}
