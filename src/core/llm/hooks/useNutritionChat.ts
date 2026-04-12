@@ -4,6 +4,8 @@ import { useState, useCallback, useRef } from "react";
 import { GoogleGenAI } from "@google/genai";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useUserStore } from "@/user/stores/UserStore";
+import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
+import commandsConfig from "@/data/commands.json";
 
 export type ChatMessage = {
     id: string;
@@ -41,7 +43,7 @@ function getStatusCode(err: unknown): number | null {
     if (!(err instanceof Error)) return null;
     const status = (err as { status?: number; httpStatus?: number }).status
         ?? (err as { httpStatus?: number }).httpStatus;
-    if (typeof status === "number") return status;
+    if (status !== undefined) return status;
     const match = err.message.match(/\[(\d{3})\s/);
     return match ? parseInt(match[1], 10) : null;
 }
@@ -78,25 +80,12 @@ function buildSystemPrompt(profile: {
     selectedWeightGoal: string | null;
     nutritionGoals: string[];
 }): string {
-    const ctx: string[] = [
-        "You are Nutri, a knowledgeable and warm nutrition assistant for nutree.life — a personal nutrition companion app.",
-    ];
+    const ctx: string[] = [commandsConfig.systemPrompt];
 
     if (profile.name) ctx.push(`The user's name is ${profile.name}.`);
     if (profile.selectedWeightGoal) ctx.push(`Their weight goal is to ${profile.selectedWeightGoal} weight.`);
     if (profile.nutritionPreferences.length) ctx.push(`Dietary preferences: ${profile.nutritionPreferences.join(", ")}.`);
     if (profile.nutritionGoals.length) ctx.push(`Nutrition goals: ${profile.nutritionGoals.join(", ")}.`);
-
-    ctx.push(`
-Your expertise: macronutrients, meal planning, calorie guidance, dietary frameworks, food allergies, grocery tips, and nutritional science.
-
-Guidelines:
-- Be warm, concise, and evidence-based
-- Use plain language; avoid clinical jargon unless asked
-- When uncertain, recommend consulting a registered dietitian
-- Focus on sustainable habits, not fad diets
-- Format lists with dashes when helpful
-- If asked about anything unrelated to nutrition or health, politely redirect`);
 
     return ctx.join("\n");
 }
@@ -110,7 +99,12 @@ function errorMessage(content: string): ChatMessage {
 export interface NutritionChatState {
     messages: ChatMessage[];
     isLoading: boolean;
-    sendMessage: (content: string) => Promise<void>;
+    /**
+     * @param prompt  The text sent to the LLM (may be an expanded command prompt).
+     * @param display Optional shorter label shown in the user bubble (e.g. "/mealplan 5 days").
+     *                Falls back to `prompt` when omitted.
+     */
+    sendMessage: (prompt: string, display?: string) => Promise<void>;
     clearChat: () => void;
     hasApiKey: boolean;
     selectedModel: string;
@@ -120,15 +114,16 @@ export interface NutritionChatState {
 export function useNutritionChat(): NutritionChatState {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-    const [selectedModel, setSelectedModel] = useState("gemini-2.5-flash");
+    const isLoadingRef = useRef(false);
+    const [selectedModel, setSelectedModel] = useState(GEMINI_MODELS[0].id);
     const historyRef = useRef<GeminiContent[]>([]);
 
     const getAPIKey = useAPIKeyStore((state) => state.getAPIKey);
     const { name, nutritionPreferences, selectedWeightGoal, nutritionGoals } = useUserStore();
 
     const sendMessage = useCallback(
-        async (content: string) => {
-            if (!content.trim() || isLoading) return;
+        async (content: string, display?: string) => {
+            if (!content.trim() || isLoadingRef.current) return;
 
             if (isModelUnavailable(selectedModel)) {
                 setMessages((prev) => [...prev, errorMessage(
@@ -148,16 +143,18 @@ export function useNutritionChat(): NutritionChatState {
             const userMsg: ChatMessage = {
                 id: crypto.randomUUID(),
                 role: "user",
-                content: content.trim(),
+                content: display ?? content.trim(),
             };
 
             setMessages((prev) => [...prev, userMsg]);
+            isLoadingRef.current = true;
             setIsLoading(true);
 
+            const MAX_HISTORY = 20;
             historyRef.current = [
                 ...historyRef.current,
-                { role: "user", parts: [{ text: content.trim() }] },
-            ];
+                { role: "user" as const, parts: [{ text: content.trim() }] },
+            ].slice(-MAX_HISTORY);
 
             try {
                 const client = new GoogleGenAI({ apiKey });
@@ -176,10 +173,16 @@ export function useNutritionChat(): NutritionChatState {
 
                 const text = response.text ?? "";
 
+                if (!text.trim()) {
+                    historyRef.current = historyRef.current.slice(0, -1);
+                    setMessages((prev) => [...prev, errorMessage("No response received. Please try again.")]);
+                    return;
+                }
+
                 historyRef.current = [
                     ...historyRef.current,
-                    { role: "model", parts: [{ text }] },
-                ];
+                    { role: "model" as const, parts: [{ text }] },
+                ].slice(-MAX_HISTORY);
 
                 setMessages((prev) => [
                     ...prev,
@@ -189,10 +192,11 @@ export function useNutritionChat(): NutritionChatState {
                 historyRef.current = historyRef.current.slice(0, -1);
                 setMessages((prev) => [...prev, errorMessage(classifyError(err, selectedModel))]);
             } finally {
+                isLoadingRef.current = false;
                 setIsLoading(false);
             }
         },
-        [isLoading, getAPIKey, selectedModel, name, nutritionPreferences, selectedWeightGoal, nutritionGoals]
+        [getAPIKey, selectedModel, name, nutritionPreferences, selectedWeightGoal, nutritionGoals]
     );
 
     const clearChat = useCallback(() => {
