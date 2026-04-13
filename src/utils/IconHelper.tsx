@@ -18,8 +18,6 @@ const IconDefSchema = z.object({
 });
 
 type IconDef = z.infer<typeof IconDefSchema>;
-type IconPath = z.infer<typeof IconPathSchema>;
-
 const ICONS: Record<string, IconDef> = z.record(z.string(), IconDefSchema).parse(icons);
 
 // todo: fix stroke width for icons that have it defined in the svg, or add a prop to disable it
@@ -76,8 +74,8 @@ export function Icon({
 // Function for receiving an icon as an element type
 export function getIconElementType(
     name: string): React.ElementType<React.SVGProps<SVGSVGElement>> {
-    const Component: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
-        <Icon name={name} {...(props as any)}></Icon>);
+    const Component: React.FC<React.SVGProps<SVGSVGElement>> = ({ children: _children, ...props }) => (
+        <Icon name={name} {...props} />);
     return Component;
 }
 

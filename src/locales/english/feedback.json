@@ -1,0 +1,12 @@
+{
+  "error_title": "Error",
+  "permission_localStorage_title": "Local Storage Permission Required",
+  "permission_localStorage_description": "Please enable local storage to use this.",
+  "auth": {
+    "invalid_credentials": "Invalid email or password.",
+    "email_already_exists": "An account with this email already exists.",
+    "invalid_email": "Invalid email address.",
+    "rate_limit": "Too many requests. Please try again later.",
+    "unknown": "Something went wrong. Please try again."
+  }
+}
