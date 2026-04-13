@@ -1,0 +1,12 @@
+{
+  "error_title": "Fehler",
+  "permission_localStorage_title": "Lokaler Speicher erforderlich",
+  "permission_localStorage_description": "Bitte aktiviere den lokalen Speicher, um dies zu verwenden.",
+  "auth": {
+    "invalid_credentials": "E-Mail oder Passwort ungültig.",
+    "email_already_exists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
+    "invalid_email": "Ungültige E-Mail-Adresse.",
+    "rate_limit": "Zu viele Anfragen. Bitte versuche es später erneut.",
+    "unknown": "Ein Fehler ist aufgetreten. Bitte versuche es erneut."
+  }
+}

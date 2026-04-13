@@ -1,4 +1,4 @@
-import { Client, Account } from "node-appwrite";
+import { Client, Account, AppwriteException } from "node-appwrite";
 import { env } from "@/lib/env";
 import { serverEnv } from "@/lib/env.server";
 import { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE } from "@/lib/auth.constants";
@@ -27,4 +27,15 @@ export function createPublicAccount(): Account {
 /** Scoped to a specific user session — for me, logout, etc. */
 export function createSessionAccount(secret: string): Account {
     return new Account(base().setSession(secret));
+}
+
+export function appwriteErrorKey(error: AppwriteException): string {
+    switch (error.type) {
+        case "user_invalid_credentials":    return "auth.invalid_credentials";
+        case "user_already_exists":         return "auth.email_already_exists";
+        case "user_email_already_exists":   return "auth.email_already_exists";
+        case "user_invalid_email":          return "auth.invalid_email";
+        case "general_rate_limit_exceeded": return "auth.rate_limit";
+        default:                            return "auth.unknown";
+    }
 }

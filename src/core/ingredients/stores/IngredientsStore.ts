@@ -7,6 +7,28 @@ export interface Ingredient {
     defaultUnit: string,
 }
 
+// ─── Seed data ────────────────────────────────────────────────────────────────
+
+const SEED_INGREDIENTS: Ingredient[] = [
+    { id: "ing-1",  name: "Tomatoes",       ecoRating: 4, defaultUnit: "g"     },
+    { id: "ing-2",  name: "Butter",         ecoRating: 2, defaultUnit: "g"     },
+    { id: "ing-3",  name: "Olive Oil",      ecoRating: 3, defaultUnit: "tbsp"  },
+    { id: "ing-4",  name: "Garlic",         ecoRating: 5, defaultUnit: "clove" },
+    { id: "ing-5",  name: "Pecorino",       ecoRating: 3, defaultUnit: "g"     },
+    { id: "ing-6",  name: "Pasta",          ecoRating: 3, defaultUnit: "g"     },
+    { id: "ing-7",  name: "Eggs",           ecoRating: 3, defaultUnit: "piece" },
+    { id: "ing-8",  name: "Pancetta",       ecoRating: 1, defaultUnit: "g"     },
+    { id: "ing-9",  name: "Onion",          ecoRating: 5, defaultUnit: "piece" },
+    { id: "ing-10", name: "Chicken Breast", ecoRating: 2, defaultUnit: "g"     },
+    { id: "ing-11", name: "Flour",          ecoRating: 4, defaultUnit: "g"     },
+    { id: "ing-12", name: "Milk",           ecoRating: 2, defaultUnit: "ml"    },
+    { id: "ing-13", name: "Salt",           ecoRating: 5, defaultUnit: "pinch" },
+    { id: "ing-14", name: "Black Pepper",   ecoRating: 5, defaultUnit: "pinch" },
+    { id: "ing-15", name: "Lemon",          ecoRating: 4, defaultUnit: "piece" },
+];
+
+// ─── Store ────────────────────────────────────────────────────────────────────
+
 interface IngredientsStoreState {
     ingredients: Ingredient[],
     selectedIngredient: Ingredient | null,
@@ -20,7 +42,7 @@ interface IngredientsStoreState {
 }
 
 export const useIngredientsStore = create<IngredientsStoreState>()((set) => ({
-    ingredients: [],
+    ingredients: SEED_INGREDIENTS,
     selectedIngredient: null,
 
     setIngredients: (ingredients) => set({ ingredients }),
@@ -37,5 +59,5 @@ export const useIngredientsStore = create<IngredientsStoreState>()((set) => ({
             ingredients: state.ingredients.filter((i) => i.id !== id),
         })),
     setSelectedIngredient: (ingredient) => set({ selectedIngredient: ingredient }),
-    reset: () => set({ ingredients: [], selectedIngredient: null }),
+    reset: () => set({ ingredients: SEED_INGREDIENTS, selectedIngredient: null }),
 }))

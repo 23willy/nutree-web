@@ -8,7 +8,7 @@ import { ValidationResult } from "@/core/llm/utils/validateApiKey";
 
 export function useNotification() {
 
-    const { t } = useTranslation("messages");
+    const { t } = useTranslation("feedback");
     const { t: tSettings } = useTranslation("settings");
     const { allowLocalStorage } = useSettingsStore();
 

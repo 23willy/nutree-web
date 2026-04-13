@@ -1,14 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AppwriteException, ID } from "node-appwrite";
+import { z } from "zod";
 import {
     createPublicAccount,
     createSessionAccount,
+    appwriteErrorKey,
     AUTH_COOKIE,
     AUTH_COOKIE_OPTIONS,
 } from "@/lib/appwrite.server";
 
+const registerSchema = z.object({
+    email: z.string().email(),
+    password: z.string().min(8).max(256),
+});
+
 export async function POST(request: NextRequest) {
-    const { email, password } = await request.json();
+    const body = await request.json();
+    const parsed = registerSchema.safeParse(body);
+    if (!parsed.success) {
+        return NextResponse.json({ error: "Invalid email or password." }, { status: 400 });
+    }
+    const { email, password } = parsed.data;
 
     try {
         const account = createPublicAccount();
@@ -26,7 +38,8 @@ export async function POST(request: NextRequest) {
         return response;
     } catch (error) {
         if (error instanceof AppwriteException) {
-            return NextResponse.json({ error: error.message }, { status: error.code ?? 400 });
+            console.error("[auth/register]", error.type, error.message);
+            return NextResponse.json({ error: appwriteErrorKey(error) }, { status: error.code ?? 400 });
         }
         console.error("[auth/register]", error);
         return NextResponse.json({ error: "Registration failed" }, { status: 500 });

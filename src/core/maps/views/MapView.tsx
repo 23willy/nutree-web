@@ -74,7 +74,7 @@ export default function MapView() {
     const circleCenter = userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center;
 
     return (
-        <Card className="overflow-hidden" style={{ height: "600px" }}>
+        <Card className="overflow-hidden h-[400px] md:h-[550px] lg:h-[600px]">
             <Map
                 viewport={viewport}
                 onViewportChange={handleViewportChange}

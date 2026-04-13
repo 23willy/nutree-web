@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/core/auth/hooks/useAuth";
+import { useTranslation } from "@/settings/hooks/useTranslation";
 
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginView() {
     const { loginWithPassword, register } = useAuth();
+    const { rt } = useTranslation("feedback");
     const [serverError, setServerError] = useState<string | null>(null);
     const [isSignUp, setIsSignUp] = useState(false);
 
@@ -43,7 +45,7 @@ export default function LoginView() {
             if (isSignUp) { await register(email, password); }
             else { await loginWithPassword(email, password); }
         } catch (error: unknown) {
-            setServerError(error instanceof Error ? error.message : "An unexpected error occurred.");
+            setServerError(error instanceof Error ? error.message : "auth.unknown");
         }
     };
 
@@ -98,7 +100,7 @@ export default function LoginView() {
                                 <div className="px-8 pt-6 flex flex-col gap-4">
                                     {serverError && (
                                         <Alert variant="destructive">
-                                            <AlertDescription>{serverError}</AlertDescription>
+                                            <AlertDescription>{rt(serverError ?? "")}</AlertDescription>
                                         </Alert>
                                     )}
 

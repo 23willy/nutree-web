@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import englishCommon from "@/locales/english/common.json";
 import englishSettings from "@/locales/english/settings.json";
 import englishLegal from "@/locales/english/legal.json";
-import englishMessages from "@/locales/english/messages.json";
+import englishFeedback from "@/locales/english/feedback.json";
 import englishImprint from "@/locales/english/imprint.json";
 import englishOnboarding from "@/locales/english/onboarding.json";
 import englishMap from "@/locales/english/map.json";
 
 // Types for Namespaces and Languages
-type Namespace = "settings" | "legal" | "common" | "messages" | "imprint" | "onboarding" | "map";
+type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map";
 type Language = "english" | "german";
 
 type Translations = Record<string, unknown>;
@@ -20,7 +20,7 @@ type TranslationsByNamespace = {
     common: typeof englishCommon;
     settings: typeof englishSettings;
     legal: typeof englishLegal;
-    messages: typeof englishMessages;
+    feedback: typeof englishFeedback;
     imprint: typeof englishImprint;
     onboarding: typeof englishOnboarding;
     map: typeof englishMap;
