@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { MessageCircle, Map, ShoppingBasket, ChefHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/ui/MotionFooter";
-import MountainVistaParallax from "@/components/ui/LandscapeScene";
 
 const tiles = [
     {
