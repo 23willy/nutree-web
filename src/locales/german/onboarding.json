@@ -117,7 +117,7 @@
     },
     "step5LLM": {
       "title": "API-Keys hinzufügen",
-      "description": "Optional mit einem KI-Anbieter verbinden. Wir unterstützen Google Gemini, Anthropic und OpenAI.",
+      "description": "Optional mit einem KI-Anbieter verbinden. Wir unterstützen Google Gemini und Anthropic.",
       "input": {
         "placeholder": "Key hier eingeben...",
         "label": "API-Keys-Eingabe"

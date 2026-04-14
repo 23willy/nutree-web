@@ -1,4 +1,4 @@
-export type LLMProvider = "anthropic" | "googleGemini" | "openAI";
+export type LLMProvider = "anthropic" | "googleGemini";
 
 export type LLMModel = {
     id: string,
@@ -9,6 +9,5 @@ export type LLMModel = {
 export const PROVIDER_CONFIG: Record<LLMProvider, {label: string}> = {
     anthropic: {label: "Anthropic"},
     googleGemini: {label: "Google Gemini"},
-    openAI: {label: "OpenAI"}
 }
 
