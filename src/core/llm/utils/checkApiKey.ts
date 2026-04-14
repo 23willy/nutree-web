@@ -8,13 +8,11 @@ type APIKeyResult = {
 
 const MIN_LENGTHS: Record<string, number> = {
     "Anthropic": 40,
-    "OpenAI": 40,
     "Google Gemini": 30,
 }
 
 const MAX_LENGTHS: Record<string, number> = {
     "Anthropic": 55,
-    "OpenAI": 55,
     "Google Gemini": 55,
 }
 

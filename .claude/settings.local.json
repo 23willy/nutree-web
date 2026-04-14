@@ -7,7 +7,9 @@
       "WebFetch(domain:s3-us-west-2.amazonaws.com)",
       "WebFetch(domain:cdpn.io)",
       "WebFetch(domain:webcache.googleusercontent.com)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\" \"https://s.cdpn.io/24650/1.png\")"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" \"https://s.cdpn.io/24650/1.png\")",
+      "WebFetch(domain:liveblocks.io)",
+      "WebFetch(domain:github.com)"
     ]
   }
 }

@@ -44,8 +44,6 @@ export async function validateApiKey(apiKey: string): Promise<ValidationResult> 
                 message: msg
             }
         }
-    } else if (provider === "openAI") {
-        return { valid: false, provider, formatValid, error: "OpenAI not yet implemented" };
     } else if (provider === "anthropic") {
         return { valid: false, provider, formatValid, error: "Anthropic not yet implemented" };
     }

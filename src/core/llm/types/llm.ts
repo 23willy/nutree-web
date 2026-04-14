@@ -1,5 +1,3 @@
-export type LLMRole = "researcher" | "journalist";
-
 export interface LLMMessage {
     content: string;
 }

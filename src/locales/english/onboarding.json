@@ -117,7 +117,7 @@
     },
     "step5LLM": {
       "title": "Add an API Key",
-      "description": "Optionally connect an AI provider. We support Google Gemini, Anthropic, and OpenAI.",
+      "description": "Optionally connect an AI provider. We support Google Gemini and Anthropic.",
       "input": {
         "placeholder": "Enter your key here...",
         "label": "API Key Input"
