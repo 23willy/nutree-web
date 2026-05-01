@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { Reorder, useDragControls } from "motion/react";
 import { Search, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 // ─── Public config types ───────────────────────────────────────────────────────
 
@@ -48,18 +50,20 @@ function nextSortDir(dir: SortDir): SortDir | null {
 function SortButton({ label, dir, onClick }: { label: string; dir: SortDir | null; onClick: () => void }) {
     const Icon = dir === "asc" ? ArrowUp : dir === "desc" ? ArrowDown : ArrowUpDown;
     return (
-        <button
+        <Button
+            variant="outline"
+            size="sm"
             onClick={onClick}
             className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors",
+                "rounded-full px-2.5 py-0.5 h-auto text-xs gap-1",
                 dir !== null
                     ? "border-foreground/40 bg-foreground/5 text-foreground font-medium"
-                    : "border-border bg-background text-foreground/70 hover:border-foreground/30 hover:text-foreground"
+                    : "border-border text-foreground/70 hover:border-foreground/30 hover:text-foreground"
             )}
         >
             <Icon className="size-3" strokeWidth={2} />
             {label}
-        </button>
+        </Button>
     );
 }
 
@@ -159,11 +163,11 @@ export function ItemList<T extends { id: string }>({
             {searchFn && (
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" strokeWidth={1.5} />
-                    <input
+                    <Input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder={searchPlaceholder}
-                        className="w-full rounded-md border border-input bg-background py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 transition-shadow"
+                        className="pl-9"
                     />
                 </div>
             )}
@@ -175,18 +179,20 @@ export function ItemList<T extends { id: string }>({
                         <>
                             <span className="shrink-0 text-xs text-muted-foreground">Filter:</span>
                             {filters.map((f) => (
-                                <button
+                                <Button
                                     key={f.key}
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => toggleFilter(f.key)}
                                     className={cn(
-                                        "rounded-full border px-2.5 py-0.5 text-xs transition-colors",
+                                        "rounded-full px-2.5 py-0.5 h-auto text-xs",
                                         activeFilters.includes(f.key)
                                             ? "border-foreground/40 bg-foreground/5 text-foreground font-medium"
-                                            : "border-border bg-background text-foreground/70 hover:border-foreground/30 hover:text-foreground"
+                                            : "border-border text-foreground/70 hover:border-foreground/30 hover:text-foreground"
                                     )}
                                 >
                                     {f.label}
-                                </button>
+                                </Button>
                             ))}
                         </>
                     )}

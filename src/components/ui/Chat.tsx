@@ -14,7 +14,6 @@ import {
     Clock,
 } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
-import * as React from "react"
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useNutritionChat, isModelUnavailable } from "@/core/llm/hooks/useNutritionChat";
@@ -23,6 +22,7 @@ import { useUserStore } from "@/user/stores/UserStore";
 import type { UserProfile } from "@/user/stores/UserStore";
 import { useShallow } from "zustand/react/shallow";
 import GradientText from "@/components/ui/GradientText";
+import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
@@ -78,33 +78,6 @@ function useAutoResizeTextarea({
 
     return { textareaRef, adjustHeight };
 }
-
-interface TextareaProps
-    extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-    containerClassName?: string;
-}
-
-const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-    ({ className, containerClassName, ...props }, ref) => {
-        return (
-            <div className={cn("relative", containerClassName)}>
-                <textarea
-                    className={cn(
-                        "flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm",
-                        "transition-all duration-200 ease-in-out",
-                        "placeholder:text-muted-foreground",
-                        "disabled:cursor-not-allowed disabled:opacity-50",
-                        "focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
-                        className
-                    )}
-                    ref={ref}
-                    {...props}
-                />
-            </div>
-        );
-    }
-)
-Textarea.displayName = "Textarea"
 
 // ─── Model Picker ─────────────────────────────────────────────────────────────
 
@@ -578,14 +551,13 @@ export function AIChat() {
                                 onBlur={() => setInputFocused(false)}
                                 placeholder="Ask about nutrition, meals, recipes…"
                                 aria-label="Chat input"
-                                containerClassName="w-full"
                                 className={cn(
                                     "w-full px-4 py-3",
                                     "resize-none",
                                     "bg-transparent",
                                     "border-none",
                                     "text-foreground/90 text-sm",
-                                    "focus:outline-none",
+                                    "focus-visible:ring-0 focus-visible:ring-offset-0",
                                     "placeholder:text-muted-foreground",
                                     "min-h-15"
                                 )}

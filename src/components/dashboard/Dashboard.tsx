@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { MessageCircle, Map, ShoppingBasket, ChefHat } from "lucide-react";
+import { MessageCircle, Map, NotebookPen, ChefHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/ui/MotionFooter";
 
@@ -26,10 +26,10 @@ const tiles = [
         glow: "group-hover:shadow-teal-500/10",
     },
     {
-        href: "/ingredients",
-        icon: ShoppingBasket,
-        label: "Ingredients",
-        description: "Manage your shopping list and track what you have",
+        href: "/board",
+        icon: NotebookPen,
+        label: "Board",
+        description: "Collaborate and write with your team in real time",
         accent: "from-emerald-500/20 to-green-400/10",
         iconColor: "text-emerald-500",
         glow: "group-hover:shadow-emerald-500/10",
