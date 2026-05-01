@@ -36,6 +36,8 @@ const csp = [
         "https://generativelanguage.googleapis.com",
         "https://*.cartocdn.com",
         "https://*.openstreetmap.org",
+        "https://api.liveblocks.io",
+        "wss://api.liveblocks.io",
     ].filter(Boolean).join(" "),
     "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
     "worker-src blob:",

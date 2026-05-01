@@ -9,7 +9,10 @@
       "WebFetch(domain:webcache.googleusercontent.com)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" \"https://s.cdpn.io/24650/1.png\")",
       "WebFetch(domain:liveblocks.io)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(xargs grep *)",
+      "Bash(xargs cat *)"
     ]
   }
 }
