@@ -12,7 +12,9 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "Bash(xargs grep *)",
-      "Bash(xargs cat *)"
+      "Bash(xargs cat *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\" -Recurse -Directory)",
+      "Bash(Select-Object FullName)"
     ]
   }
 }
