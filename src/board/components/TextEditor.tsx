@@ -24,7 +24,6 @@ import { CustomTaskItem } from "./CustomTaskItem";
 import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
 import { StaticToolbar, SelectionToolbar } from "./Toolbars";
 import styles from "./TextEditor.module.css";
-import "./text-editor.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";

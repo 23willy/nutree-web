@@ -25,7 +25,7 @@
 
 .editorPanel {
   flex: 1 1;
-  overflow-y: scroll;
+  overflow-y: auto;
 }
 
 .editor {
