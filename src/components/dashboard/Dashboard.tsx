@@ -6,39 +6,40 @@ import { MessageCircle, Map, NotebookPen, ChefHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/ui/MotionFooter";
 import { useTranslation } from "@/settings/hooks/useTranslation";
+import { ContentSlider } from "@/components/dashboard/ContentSlider";
+
+import recipesData from "@/data/dashboard/recipesOfTheDay.json";
+import offersData from "@/data/dashboard/bestOffers.json";
+import seasonalData from "@/data/dashboard/seasonal.json";
 
 const TILES = [
     {
         key: "chat" as const,
         href: "/chat",
         icon: MessageCircle,
-        accent: "from-green-500/20 to-emerald-500/10",
-        iconColor: "text-green-500",
-        glow: "group-hover:shadow-green-500/10",
+        accent: "from-foreground/5 to-foreground/[0.02]",
+        glow: "group-hover:shadow-foreground/5",
     },
     {
         key: "map" as const,
         href: "/map",
         icon: Map,
-        accent: "from-teal-500/20 to-cyan-500/10",
-        iconColor: "text-teal-500",
-        glow: "group-hover:shadow-teal-500/10",
+        accent: "from-foreground/5 to-foreground/[0.02]",
+        glow: "group-hover:shadow-foreground/5",
     },
     {
         key: "board" as const,
         href: "/board",
         icon: NotebookPen,
-        accent: "from-emerald-500/20 to-green-400/10",
-        iconColor: "text-emerald-500",
-        glow: "group-hover:shadow-emerald-500/10",
+        accent: "from-foreground/5 to-foreground/[0.02]",
+        glow: "group-hover:shadow-foreground/5",
     },
     {
         key: "recipes" as const,
         href: "/recipes",
         icon: ChefHat,
-        accent: "from-lime-500/20 to-green-500/10",
-        iconColor: "text-lime-500",
-        glow: "group-hover:shadow-lime-500/10",
+        accent: "from-foreground/5 to-foreground/[0.02]",
+        glow: "group-hover:shadow-foreground/5",
     },
 ] as const;
 
@@ -48,7 +49,7 @@ export function DashboardView() {
 
     return (
         <div>
-            <section className="relative min-h-screen flex flex-col items-center justify-center p-6 overflow-hidden">
+            <section className="relative min-h-[92vh] flex flex-col items-center justify-center p-6 overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none overflow-hidden">
                     <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/10 rounded-full mix-blend-normal filter blur-[128px] animate-pulse" />
                     <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full mix-blend-normal filter blur-[128px] animate-pulse delay-700" />
@@ -94,11 +95,7 @@ export function DashboardView() {
                                         tile.accent
                                     )} />
 
-                                    <div className={cn(
-                                        "w-10 h-10 rounded-xl flex items-center justify-center",
-                                        "bg-foreground/5 border border-border",
-                                        tile.iconColor
-                                    )}>
+                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-foreground/5 border border-border text-foreground/40">
                                         <Icon className="w-5 h-5" />
                                     </div>
 
@@ -111,6 +108,17 @@ export function DashboardView() {
                         })}
                     </div>
                 </motion.div>
+            </section>
+
+            <div className="w-full border-t border-border/60" />
+
+            <section className="px-[5%] pt-8 pb-16">
+                <h2 className="text-lg font-semibold text-foreground/70 mb-6">Placeholder Title</h2>
+                <div className="grid grid-cols-3 gap-4">
+                    <ContentSlider title={recipesData.title} items={recipesData.items} interval={8000} />
+                    <ContentSlider title={offersData.title} items={offersData.items} interval={8000} />
+                    <ContentSlider title={seasonalData.title} items={seasonalData.items} interval={8000} />
+                </div>
             </section>
 
             <MotionFooter />
