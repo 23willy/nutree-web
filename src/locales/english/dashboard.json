@@ -1,0 +1,9 @@
+{
+  "subtitle": "What's on the menu today?",
+  "tiles": {
+    "chat":    { "label": "Nutrition Chat", "description": "Ask Nutri anything about food, macros, and your nutrition" },
+    "map":     { "label": "Store Map",      "description": "Find supermarkets and independent stores near you" },
+    "board":   { "label": "Board",          "description": "Collaborate and write with your team in real time" },
+    "recipes": { "label": "Recipes",        "description": "Find, save and contribute the best recipes from the community" }
+  }
+}

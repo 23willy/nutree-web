@@ -14,19 +14,23 @@ import {
     Clock,
 } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
+
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
 import { useNutritionChat, isModelUnavailable } from "@/core/llm/hooks/useNutritionChat";
 import { commands, resolveCommand } from "@/core/llm/commands";
 import { useUserStore } from "@/user/stores/UserStore";
 import type { UserProfile } from "@/user/stores/UserStore";
-import { useShallow } from "zustand/react/shallow";
+
 import GradientText from "@/components/ui/GradientText";
 import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
 import { SettingsView } from "@/settings/views/SettingsView";
+
+import { useShallow } from "zustand/react/shallow";
 
 interface UseAutoResizeTextareaProps {
     minHeight: number;

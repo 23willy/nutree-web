@@ -35,6 +35,10 @@ import {
     EyeOff,
     Settings,
     Lock,
+    CheckCircle2,
+    XCircle,
+    Loader2,
+    Trash2,
 } from 'lucide-react';
 
 import {getIconElementType} from "@/utils/IconHelper";
@@ -228,37 +232,60 @@ function APIKeyItem({
     apiKey,
     validationState,
     onValidate,
-    labels,
+    onRemove,
+    validateLabel,
 }: {
     provider: LLMProvider;
     apiKey: string;
     validationState: "idle" | "loading" | "valid" | "invalid" | undefined;
     onValidate: () => void;
-    labels: { validating: string; valid: string; invalid: string; validate: string };
+    onRemove: () => void;
+    validateLabel: string;
 }) {
-    const stateLabel =
-        validationState === "loading" ? labels.validating
-        : validationState === "valid" ? labels.valid
-        : validationState === "invalid" ? labels.invalid
-        : labels.validate;
-
     return (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5">
-            <div className="flex min-w-0 flex-col">
-                <span className="text-xs font-medium text-foreground">{provider}</span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-foreground">{provider}</span>
+                    {validationState === "valid" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-1.5 py-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
+                            <CheckCircle2 className="size-2.5 text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                            Valid
+                        </span>
+                    )}
+                    {validationState === "invalid" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-600 dark:text-red-400">
+                            <XCircle className="size-2.5 text-red-600 dark:text-red-400" strokeWidth={2.5} />
+                            Invalid
+                        </span>
+                    )}
+                </div>
                 <span className="font-mono text-[11px] text-muted-foreground/70 tracking-wide">
                     {apiKey.slice(0, 8)}••••••••
                 </span>
             </div>
-            <Button
-                size="sm"
-                variant="outline"
-                className="h-7 shrink-0 px-2.5 text-xs"
-                disabled={validationState === "loading"}
-                onClick={onValidate}
-            >
-                {stateLabel}
-            </Button>
+            <div className="flex shrink-0 items-center gap-1.5">
+                <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 px-2.5 text-xs"
+                    disabled={validationState === "loading"}
+                    onClick={onValidate}
+                >
+                    {validationState === "loading"
+                        ? <Loader2 className="size-3 animate-spin" />
+                        : validateLabel
+                    }
+                </Button>
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-7 text-muted-foreground/50 hover:text-destructive"
+                    onClick={onRemove}
+                >
+                    <Trash2 className="size-3.5" />
+                </Button>
+            </div>
         </div>
     );
 }
@@ -310,7 +337,7 @@ export function SettingsView() {
     const [newAPIKey, setNewAPIKey] = useState("");
     const [showAPIKey, setShowAPIKey] = useState(false);
 
-    const { setAPIKey, apiKeys} = useAPIKey();
+    const { setAPIKey, apiKeys, removeAPIKey } = useAPIKey();
     const apiKeysItems = Object.entries(apiKeys) as [LLMProvider, string][];
 
     const [validationStates, setValidationStates] = useState<Record<string, "idle" | "loading" | "valid" | "invalid">>({});
@@ -319,7 +346,7 @@ export function SettingsView() {
         setValidationStates(prev => ({ ...prev, [provider]: "loading" }));
         const result = await validateApiKey(apiKey);
         apiKeyValidationNotification(result);
-        setValidationStates(prev => ({ ...prev, [provider]: result ? "valid" : "invalid" }));
+        setValidationStates(prev => ({ ...prev, [provider]: result.valid ? "valid" : "invalid" }));
     };
 
     const { requireLocalStorageNotification, settingSavedNotification, errorNotification, apiKeyValidationNotification } = useNotification();
@@ -518,12 +545,11 @@ export function SettingsView() {
                                                         apiKey={apiKey}
                                                         validationState={validationStates[provider]}
                                                         onValidate={() => handleValidate(apiKey, provider)}
-                                                        labels={{
-                                                            validating: tApiKeys?.validation?.validating ?? "",
-                                                            valid: tApiKeys?.validation?.valid ?? "",
-                                                            invalid: tApiKeys?.validation?.invalid ?? "",
-                                                            validate: tApiKeys?.validation?.validate ?? "",
+                                                        onRemove={() => {
+                                                            removeAPIKey(provider);
+                                                            setValidationStates(prev => { const s = { ...prev }; delete s[provider]; return s; });
                                                         }}
+                                                        validateLabel={tApiKeys?.validation?.validate ?? "Check"}
                                                     />
                                                 ))}
                                             </div>
@@ -577,6 +603,7 @@ export function SettingsView() {
                                                                     if (!requireLocalStorageNotification()) return;
                                                                     const provider = detectProvider(newAPIKey);
                                                                     if (provider !== null) {
+                                                                        setValidationStates(prev => { const s = { ...prev }; delete s[provider]; return s; });
                                                                         const saved = setAPIKey(provider, newAPIKey);
                                                                         if (saved) {
                                                                             settingSavedNotification("Saved successfully.");

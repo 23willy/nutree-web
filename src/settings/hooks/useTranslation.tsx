@@ -8,9 +8,10 @@ import englishFeedback from "@/locales/english/feedback.json";
 import englishImprint from "@/locales/english/imprint.json";
 import englishOnboarding from "@/locales/english/onboarding.json";
 import englishMap from "@/locales/english/map.json";
+import englishDashboard from "@/locales/english/dashboard.json";
 
 // Types for Namespaces and Languages
-type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map";
+type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map" | "dashboard";
 type Language = "english" | "german";
 
 type Translations = Record<string, unknown>;
@@ -24,6 +25,7 @@ type TranslationsByNamespace = {
     imprint: typeof englishImprint;
     onboarding: typeof englishOnboarding;
     map: typeof englishMap;
+    dashboard: typeof englishDashboard;
 }
 
 // Normalization of either default or direct object into Translations format
