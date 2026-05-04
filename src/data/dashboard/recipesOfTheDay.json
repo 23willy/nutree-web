@@ -1,0 +1,26 @@
+{
+  "title": "Recipes of the Day",
+  "items": [
+    {
+      "id": "1",
+      "icon": "🥑",
+      "label": "Avocado Toast",
+      "description": "Sourdough with smashed avocado, cherry tomatoes and chili flakes",
+      "meta": "320 kcal · 10 min"
+    },
+    {
+      "id": "2",
+      "icon": "🍗",
+      "label": "Greek Chicken Bowl",
+      "description": "Grilled chicken, tzatziki, cucumber and olives over brown rice",
+      "meta": "540 kcal · 25 min"
+    },
+    {
+      "id": "3",
+      "icon": "🍲",
+      "label": "Lentil Soup",
+      "description": "Red lentils with cumin, turmeric and a squeeze of lemon",
+      "meta": "380 kcal · 30 min"
+    }
+  ]
+}
