@@ -58,7 +58,7 @@ export function MotionFooter() {
 
             <div
                 ref={wrapperRef}
-                className="relative h-[60vh] w-full"
+                className="relative h-[48vh] w-full"
                 style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
             >
                 <footer className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-end overflow-hidden bg-background text-foreground">

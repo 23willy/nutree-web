@@ -95,7 +95,7 @@ export function DashboardView() {
                                         tile.accent
                                     )} />
 
-                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-foreground/5 border border-border text-foreground/40">
+                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-foreground/5 border border-border text-foreground/80">
                                         <Icon className="w-5 h-5" />
                                     </div>
 
@@ -113,7 +113,7 @@ export function DashboardView() {
             <div className="w-full border-t border-border/60" />
 
             <section className="px-[5%] pt-8 pb-16">
-                <h2 className="text-lg font-semibold text-foreground/70 mb-6">Placeholder Title</h2>
+                <h2 className="text-lg font-semibold text-foreground/70 mb-6">Quick finds</h2>
                 <div className="grid grid-cols-3 gap-4">
                     <ContentSlider title={recipesData.title} items={recipesData.items} interval={8000} />
                     <ContentSlider title={offersData.title} items={offersData.items} interval={8000} />
