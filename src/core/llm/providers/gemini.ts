@@ -52,13 +52,13 @@ export class GeminiProvider implements LLMProviderClient {
 
     async validateApiKey(apiKey: string): Promise<boolean> {
         try {
-            await sendGeminiRequest(apiKey, this.model, "test");
+            await sendGeminiRequest(apiKey, this.model, "hi");
             return true;
         } catch (error: unknown) {
-            const message = error instanceof Error ? error.message.toLowerCase() : "";
             const status = typeof error === "object" && error !== null && "status" in error
                 ? (error as { status: unknown }).status
                 : undefined;
+            const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
 
             if (status === 429 || message.includes("429") || message.includes("quota") || message.includes("too many requests")) {
                 throw error;
