@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -19,53 +19,63 @@ interface ContentSliderProps {
     className?: string;
 }
 
+const variants = {
+    enter: (dir: number) => ({ opacity: 0, x: dir * 48 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir: number) => ({ opacity: 0, x: dir * -48 }),
+};
+
 export function ContentSlider({ title, items, interval = 4000, className }: ContentSliderProps) {
     const [current, setCurrent] = useState(0);
-    const [paused, setPaused] = useState(false);
-    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const [direction, setDirection] = useState(1);
+    const [hovered, setHovered] = useState(false);
+    // bumped on manual dot-clicks so the interval cadence resets after navigation
+    const [version, setVersion] = useState(0);
 
-    const startTimer = () => {
-        if (timerRef.current) clearInterval(timerRef.current);
-        timerRef.current = setInterval(() => {
+    // Interval stays alive while not hovered — never paused by tab state, which could
+    // get stuck if visibilitychange fires without a matching reset (DevTools, prompts, etc.).
+    // document.hidden is checked inside the callback to skip advances in background tabs
+    // without ever stopping the interval itself.
+    useEffect(() => {
+        if (hovered) return;
+        const id = setInterval(() => {
+            if (document.hidden) return;
+            setDirection(1);
             setCurrent(prev => (prev + 1) % items.length);
         }, interval);
-    };
-
-    useEffect(() => {
-        if (paused) {
-            if (timerRef.current) clearInterval(timerRef.current);
-        } else {
-            startTimer();
-        }
-        return () => { if (timerRef.current) clearInterval(timerRef.current); };
-    }, [paused, items.length, interval]);
+        return () => clearInterval(id);
+    }, [version, hovered, items.length, interval]);
 
     const goTo = (index: number) => {
+        setDirection(index > current ? 1 : -1);
         setCurrent(index);
-        if (!paused) startTimer();
+        setVersion(v => v + 1);
     };
 
     const item = items[current];
 
     return (
         <div
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
             className={cn(
-            "rounded-2xl border border-border bg-muted/30 flex flex-col justify-between p-5 h-48 overflow-hidden",
-            className
-        )}>
+                "rounded-2xl border border-border bg-muted/30 flex flex-col justify-between p-5 h-48 overflow-hidden",
+                className
+            )}
+        >
             <div>
                 <p className="text-[10px] font-medium uppercase tracking-widest text-foreground/35 mb-2.5">
                     {title}
                 </p>
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" custom={direction}>
                     <motion.div
                         key={current}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        custom={direction}
+                        variants={variants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={{ duration: 0.22, ease: "easeOut" }}
                         className="flex items-start gap-3"
                     >
                         {item.icon && (
@@ -84,14 +94,14 @@ export function ContentSlider({ title, items, interval = 4000, className }: Cont
                 </AnimatePresence>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-5">
                 <div className="flex items-center justify-center gap-1.5">
                     {items.map((_, i) => (
                         <button
                             key={i}
                             onClick={() => goTo(i)}
                             className={cn(
-                                "rounded-full transition-all duration-200",
+                                "rounded-full transition-all duration-200 hover:scale-125",
                                 i === current
                                     ? "w-3 h-1.5 bg-foreground/50"
                                     : "w-1.5 h-1.5 bg-foreground/20 hover:bg-foreground/35"
@@ -106,7 +116,7 @@ export function ContentSlider({ title, items, interval = 4000, className }: Cont
                         className="h-full bg-foreground/30 rounded-full origin-left"
                         style={{
                             animation: `scaleX ${interval}ms linear forwards`,
-                            animationPlayState: paused ? "paused" : "running",
+                            animationPlayState: hovered ? "paused" : "running",
                         }}
                     />
                 </div>
