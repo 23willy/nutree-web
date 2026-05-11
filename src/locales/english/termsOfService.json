@@ -1,0 +1,19 @@
+{
+  "legal": {
+    "termsOfService": {
+      "breadcrumb": {
+        "home": "Home",
+        "currentPage": "Terms of Service"
+      },
+      "sidebar": {
+        "groupLabel": "Legal",
+        "sectionLabel": "Terms of Service",
+        "items": {
+          "general-information": "General information",
+          "providers": "Providers",
+          "your-rights": "Your rights"
+        }
+      }
+    }
+  }
+}

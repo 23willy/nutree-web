@@ -6,31 +6,11 @@
       "items": [
         {
           "label": "Responsible for content",
-          "id": "#responsible-for-content",
-          "subItems": [
-            {
-              "label": "Angaben gemäß § 5 TMG",
-              "id": "#imprint-tmg"
-            },
-            {
-              "label": "Kontakt",
-              "id": "#imprint-contact"
-            }
-          ]
+          "id": "#responsible-for-content"
         },
         {
           "label": "Contact",
-          "id": "#privacy",
-          "subItems": [
-            {
-              "label": "Allgemeine Hinweise",
-              "id": "#privacy-general"
-            },
-            {
-              "label": "Ihre Rechte",
-              "id": "#privacy-rights"
-            }
-          ]
+          "id": "#privacy"
         },
         {
           "label": "Hosting provider",
