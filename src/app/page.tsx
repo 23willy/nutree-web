@@ -78,7 +78,7 @@ export default function Home() {
                 <div className="mt-4 flex items-center justify-between px-1">
                     <div className="flex gap-4 text-xs text-muted-foreground">
                         <Link href="/imprint" className="hover:text-foreground transition-colors">Imprint</Link>
-                        <Link href="/tos" className="hover:text-foreground transition-colors">Terms of Service</Link>
+                        <Link href="/terms-of-service" className="hover:text-foreground transition-colors">Terms of Service</Link>
                     </div>
                     <SettingsView />
                 </div>

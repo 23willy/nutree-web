@@ -4,7 +4,7 @@
       "title": "Imprint",
       "subTitle": "(According to §5 TMG)",
       "general": {
-        "title": "Responsible for content:",
+        "title": "Responsible:",
         "address": "Willem Kunze\nClemensstraße 8\n 30169 Hannover\nGermany",
         "firstHeading": "general.firstHeading",
         "firstLinkText": "general.firstLinkText"
@@ -12,6 +12,19 @@
       "contact": {
         "title": "Contact:",
         "mail": "hey@nutree.life"
+      },
+      "breadcrumb": {
+        "home": "Home",
+        "currentPage": "Legal Notice"
+      },
+      "sidebar": {
+        "groupLabel": "Legal",
+        "sectionLabel": "Imprint",
+        "items": {
+          "responsible-for-content": "Responsible for content",
+          "privacy": "Contact",
+          "hosting-provider": "Hosting provider"
+        }
       }
     }
 

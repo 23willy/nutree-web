@@ -1,0 +1,22 @@
+{
+  "label": "Legal",
+  "sections": [
+    {
+      "label": "Terms of Service",
+      "items": [
+        {
+          "label": "General information",
+          "id": "#general-information"
+        },
+        {
+          "label": "Providers",
+          "id": "#providers"
+        },
+        {
+          "label": "Your rights",
+          "id": "#your-rights"
+        }
+      ]
+    }
+  ]
+}

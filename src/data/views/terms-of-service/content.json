@@ -1,0 +1,19 @@
+{
+  "sections": [
+    {
+      "id": "terms-of-service",
+      "header":{
+        "title": "legal.termsOfService.title",
+        "subTitle": "legal.termsOfService.subTitle"
+      },
+      "footer": "",
+      "subSections": [
+        {
+          "id": "general-information",
+          "title": "",
+          "content": []
+        }
+      ]
+    }
+  ]
+}

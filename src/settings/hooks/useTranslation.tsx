@@ -9,12 +9,25 @@ import englishImprint from "@/locales/english/imprint.json";
 import englishOnboarding from "@/locales/english/onboarding.json";
 import englishMap from "@/locales/english/map.json";
 import englishDashboard from "@/locales/english/dashboard.json";
+import englishTermsOfService from "@/locales/english/termsOfService.json";
 
 // Types for Namespaces and Languages
-type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map" | "dashboard";
+type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map" | "dashboard" | "termsOfService";
 type Language = "english" | "german";
 
 type Translations = Record<string, unknown>;
+
+const englishDefaults: Record<Namespace, Translations> = {
+    common: englishCommon,
+    settings: englishSettings,
+    legal: englishLegal,
+    feedback: englishFeedback,
+    imprint: englishImprint,
+    onboarding: englishOnboarding,
+    map: englishMap,
+    dashboard: englishDashboard,
+    termsOfService: englishTermsOfService,
+};
 
 // Mapping of Namespaces to their types -> allows type safe access
 type TranslationsByNamespace = {
@@ -26,6 +39,7 @@ type TranslationsByNamespace = {
     onboarding: typeof englishOnboarding;
     map: typeof englishMap;
     dashboard: typeof englishDashboard;
+    termsOfService: typeof englishTermsOfService;
 }
 
 // Normalization of either default or direct object into Translations format
@@ -63,7 +77,7 @@ async function loadTranslations(
 export function useTranslation<T extends Namespace>(namespace: T) {
     const { language } = useLanguage();
 
-    const [translations, setTranslations] = useState<Translations>({});
+    const [translations, setTranslations] = useState<Translations>(() => englishDefaults[namespace] ?? {});
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {

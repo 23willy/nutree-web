@@ -35,12 +35,11 @@ export default function ImprintContent() {
 
     return (
         <div className="flex-1 min-w-0 space-y-8">
-            {sections.map((section, sIndex) => (
+            {sections.map((section) => (
                 <Card key={section.id} id={section.id} className="flex-1 overflow-y-auto p-6 mx-auto">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            {/* Sidebar trigger only for the first section and also only on mobile */}
-                            {isMobile && sIndex === 0 && <SidebarTrigger />}
+                        <CardTitle className="flex items-center">
+                            {isMobile && <SidebarTrigger className="mr-2" />}
                             {isLoading ? (
                                 <Skeleton className="h-6 w-48 rounded-md"></Skeleton>
                             ): (
@@ -75,5 +74,5 @@ export default function ImprintContent() {
                 </Card>
             ))}
         </div>
-    );
+    )
 }
