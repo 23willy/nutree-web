@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ShinyText from "@/components/ui/ShinyText";
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
@@ -23,10 +24,54 @@ const STYLES = `
 `;
 
 const links = ["About", "Our Mission", "Privacy Policy", "Terms of Service"];
+const quickLinks = ["Get the mobile app", "Send us feedback", "nutree for Businesses"];
+const SHINE_SPEED = 1.0;
+
+function FooterLink({ label }: { label: string }) {
+    const [playing, setPlaying] = useState(false);
+    const textRef = useRef<HTMLSpanElement>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const handleMouseEnter = () => {
+        gsap.to(textRef.current, { opacity: 1, duration: 0.15, ease: "power2.out" });
+        if (playing) return;
+        setPlaying(true);
+        timerRef.current = setTimeout(() => setPlaying(false), SHINE_SPEED * 1000);
+    };
+
+    const handleMouseLeave = () => {
+        gsap.to(textRef.current, { opacity: 0.35, duration: 0.15, ease: "power2.inOut" });
+    };
+
+    useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+
+    return (
+        <a
+            href="#"
+            className="flex items-center gap-2.5 w-fit group"
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+        >
+            <span className="text-foreground/20 group-hover:text-foreground/40 transition-colors duration-200 text-xs select-none">–</span>
+            <span ref={textRef} style={{ opacity: 0.35 }}>
+                <ShinyText
+                    text={label}
+                    disabled={!playing}
+                    speed={SHINE_SPEED}
+                    color="color-mix(in oklch, var(--foreground) 90%, transparent)"
+                    shineColor="color-mix(in oklch, var(--foreground) 40%, transparent)"
+                    className="text-sm"
+                />
+            </span>
+        </a>
+    );
+}
 
 export function MotionFooter() {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const giantTextRef = useRef<HTMLDivElement>(null);
+    const topSectionRef = useRef<HTMLDivElement>(null);
+    const bottomBarRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (typeof window === "undefined" || !wrapperRef.current) return;
@@ -45,6 +90,16 @@ export function MotionFooter() {
                     },
                 }
             );
+
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: wrapperRef.current,
+                    start: "top bottom",
+                    once: true,
+                },
+            })
+            .fromTo(topSectionRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out" })
+            .fromTo(bottomBarRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.4");
         }, wrapperRef);
 
         return () => ctx.revert();
@@ -63,6 +118,20 @@ export function MotionFooter() {
             >
                 <footer className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-end overflow-hidden bg-background text-foreground">
 
+                    {/* Top section — pinned to top of visible 48vh area */}
+                    <div ref={topSectionRef} className="absolute z-10 left-0 w-full px-6 md:px-12 flex flex-col gap-5" style={{ bottom: "calc(48vh - 11rem)", opacity: 0 }}>
+                        <div className="flex items-baseline">
+                            <p className="text-base font-semibold text-foreground/80 tracking-tight">nutree</p>
+                            <span className="text-base text-green-400 mr-4">.</span>
+                            <p className="text-xs text-foreground/30">mindful nutrition made easy</p>
+                        </div>
+                        <div className="flex flex-col gap-2.5">
+                            {quickLinks.map((label) => (
+                                <FooterLink key={label} label={label} />
+                            ))}
+                        </div>
+                    </div>
+
                     {/* Giant background text */}
                     <div
                         ref={giantTextRef}
@@ -72,7 +141,7 @@ export function MotionFooter() {
                     </div>
 
                     {/* Bottom bar */}
-                    <div className="relative z-10 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div ref={bottomBarRef} className="relative z-10 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4" style={{ opacity: 0 }}>
                         <p className="text-[10px] text-foreground/30 font-medium tracking-widest uppercase order-2 md:order-1">
                             © 2026 nutree
                         </p>
