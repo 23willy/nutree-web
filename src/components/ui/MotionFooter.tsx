@@ -98,8 +98,8 @@ export function MotionFooter() {
                     once: true,
                 },
             })
-            .fromTo(topSectionRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out" })
-            .fromTo(bottomBarRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.4");
+                .fromTo(topSectionRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out" })
+                .fromTo(bottomBarRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.4");
         }, wrapperRef);
 
         return () => ctx.revert();

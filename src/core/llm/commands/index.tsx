@@ -1,5 +1,5 @@
 import commandsConfig from "@/data/commands.json";
-import { Zap, CalendarDays, ChefHat, type LucideProps } from "lucide-react";
+import { Zap, CalendarDays, ChefHat, ShoppingCart, type LucideProps } from "lucide-react";
 import type { FC } from "react";
 import type { CommandDefinition, CommandContext } from "./types";
 
@@ -9,6 +9,7 @@ const iconMap: Record<string, FC<LucideProps>> = {
     Zap,
     CalendarDays,
     ChefHat,
+    ShoppingCart,
 };
 
 // ─── Assembled command list ───────────────────────────────────────────────────
@@ -18,7 +19,8 @@ export const commands: CommandDefinition[] = commandsConfig.commands.map((cfg) =
         prefix: cfg.prefix,
         label: cfg.label,
         description: cfg.description,
-        paramHint: cfg.paramHint,
+        paramHint: cfg.paramHint ?? undefined,
+        hidden: (cfg as { hidden?: boolean }).hidden ?? false,
         icon: Icon ? <Icon className="w-4 h-4" /> : null,
         buildPrompt: ({ args }: CommandContext) =>
             cfg.prompt.replace("{{args}}", args || cfg.defaultArgs),

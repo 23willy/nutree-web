@@ -12,5 +12,6 @@ export interface CommandDefinition {
     description: string;
     icon: ReactNode;
     paramHint?: string;
+    hidden?: boolean;
     buildPrompt: (ctx: CommandContext) => string;
 }

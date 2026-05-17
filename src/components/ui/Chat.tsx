@@ -12,6 +12,7 @@ import {
     Command,
     Check,
     Clock,
+    ShoppingCart,
 } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 
@@ -24,6 +25,7 @@ import { useUserStore } from "@/user/stores/UserStore";
 import type { UserProfile } from "@/user/stores/UserStore";
 
 import GradientText from "@/components/ui/GradientText";
+import { RecipeExportCard } from "@/components/chat/RecipeExportCard";
 import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
@@ -157,7 +159,7 @@ function ModelPicker({
 
 export function AIChat() {
     const [value, setValue] = useState("");
-    const { sendMessage, isLoading: isTyping, messages, clearChat, selectedModel, setSelectedModel } = useNutritionChat();
+    const { sendMessage, isLoading: isTyping, isExporting, messages, clearChat, selectedModel, setSelectedModel, pendingRecipe, clearPendingRecipe, canExport, disableExport, resolveExport } = useNutritionChat();
     const [activeSuggestion, setActiveSuggestion] = useState<number>(-1);
     const [showCommandPalette, setShowCommandPalette] = useState(false);
     const [showModelPicker, setShowModelPicker] = useState(false);
@@ -264,7 +266,10 @@ export function AIChat() {
             const resolved = resolveCommand(raw);
             if (resolved) {
                 const prompt = resolved.command.buildPrompt({ args: resolved.args, profile: userProfile });
-                sendMessage(prompt, raw);
+                sendMessage(prompt, raw, {
+                    parseAsRecipe: resolved.command.prefix === "/export",
+                    setsRecipeContext: resolved.command.prefix === "/recipe",
+                });
             } else {
                 sendMessage(raw);
             }
@@ -285,7 +290,7 @@ export function AIChat() {
         }
 
         const prompt = cmd.buildPrompt({ args: "", profile: userProfile });
-        sendMessage(prompt, cmd.prefix);
+        sendMessage(prompt, cmd.prefix, { setsRecipeContext: cmd.prefix === "/recipe" });
         setShowCommandPalette(false);
     };
 
@@ -424,7 +429,7 @@ export function AIChat() {
                                             pauseOnHover={false}
                                             className="text-sm font-semibold tracking-wide"
                                         >
-                                            Nutri is thinking...
+                                            {isExporting ? "Trying to export your recipe..." : "Nutri is thinking..."}
                                         </GradientText>
                                         <TypingDots />
                                     </motion.div>
@@ -433,6 +438,30 @@ export function AIChat() {
                             <div ref={bottomRef} />
                         </div>
                     </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* ── Recipe export card ───────────────────────── */}
+            <AnimatePresence>
+                {pendingRecipe && (
+                    <div className="relative z-10 shrink-0">
+                        <div className="absolute -top-14 inset-x-0 h-14 pointer-events-none bg-linear-to-b from-transparent to-background/90" />
+                        <div className="pb-2">
+                            <RecipeExportCard
+                                recipe={pendingRecipe}
+                                onConfirm={(recipe, _board) => {
+                                    clearPendingRecipe();
+                                    disableExport();
+                                    // TODO: Liveblocks write to _board — call resolveExport(false) on write failure
+                                    resolveExport(true, recipe.recipeTitle);
+                                }}
+                                onSkip={() => {
+                                    clearPendingRecipe();
+                                    resolveExport(false);
+                                }}
+                            />
+                        </div>
+                    </div>
                 )}
             </AnimatePresence>
 
@@ -492,7 +521,7 @@ export function AIChat() {
                                     transition={{ duration: 0.15 }}
                                 >
                                     <div className="py-1">
-                                        {commands.map((cmd, index) => (
+                                        {commands.filter(c => !c.hidden).map((cmd, index) => (
                                             <motion.div
                                                 key={cmd.prefix}
                                                 className={cn(
@@ -644,35 +673,60 @@ export function AIChat() {
                                         <XIcon className="w-4 h-4" />
                                     </motion.button>
                                 )}
+
                             </div>
 
-                            <motion.button
-                                type="button"
-                                onClick={handleSendMessage}
-                                whileHover={{ scale: 1.01 }}
-                                whileTap={{ scale: 0.98 }}
-                                disabled={isTyping || !value.trim()}
-                                className={cn(
-                                    "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                                    "flex items-center gap-2",
-                                    value.trim()
-                                        ? "bg-foreground text-background shadow-lg"
-                                        : "bg-foreground/5 text-muted-foreground"
-                                )}
-                            >
-                                {isTyping ? (
-                                    <LoaderIcon className="w-4 h-4 animate-[spin_2s_linear_infinite]" />
-                                ) : (
-                                    <SendIcon className="w-4 h-4" />
-                                )}
-                                <span>Send</span>
-                            </motion.button>
+                            <div className="flex items-center gap-2">
+                                <AnimatePresence>
+                                    {canExport && !pendingRecipe && !isTyping && (
+                                        <motion.button
+                                            key="export-btn"
+                                            type="button"
+                                            initial={{ opacity: 0, x: 6 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 6 }}
+                                            whileTap={{ scale: 0.94 }}
+                                            onClick={() => {
+                                                const cmd = commands.find(c => c.prefix === "/export")!;
+                                                const prompt = cmd.buildPrompt({ args: "", profile: userProfile });
+                                                sendMessage(prompt, "Please export the recipe to my board.", { parseAsRecipe: true });
+                                            }}
+                                            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-green-400 hover:text-green-300 bg-green-400/10 hover:bg-green-400/15 rounded-lg transition-colors"
+                                        >
+                                            <ShoppingCart className="w-3.5 h-3.5" />
+                                            Export
+                                        </motion.button>
+                                    )}
+                                </AnimatePresence>
+
+                                <motion.button
+                                    type="button"
+                                    onClick={handleSendMessage}
+                                    whileHover={{ scale: 1.01 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    disabled={isTyping || !value.trim()}
+                                    className={cn(
+                                        "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                                        "flex items-center gap-2",
+                                        value.trim()
+                                            ? "bg-foreground text-background shadow-lg"
+                                            : "bg-foreground/5 text-muted-foreground"
+                                    )}
+                                >
+                                    {isTyping ? (
+                                        <LoaderIcon className="w-4 h-4 animate-[spin_2s_linear_infinite]" />
+                                    ) : (
+                                        <SendIcon className="w-4 h-4" />
+                                    )}
+                                    <span>Send</span>
+                                </motion.button>
+                            </div>
                         </div>
                     </motion.div>
 
                     {!hasMessages && (
                         <div className="flex flex-wrap items-center justify-center gap-2 mt-12">
-                            {commands.map((cmd, index) => (
+                            {commands.filter(c => !c.hidden).map((cmd, index) => (
                                 <motion.button
                                     key={cmd.prefix}
                                     onClick={() => selectCommandSuggestion(index)}

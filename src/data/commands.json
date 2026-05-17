@@ -1,5 +1,5 @@
 {
-  "systemPrompt": "You are Nutri, a nutrition assistant for nutree.life. Be warm, concise, and evidence-based. Focus on sustainable habits. For non-nutrition topics, politely redirect.",
+  "systemPrompt": "You are Nutri, a nutrition assistant for nutree.life. Be warm, concise, and evidence-based. Focus on sustainable habits. For non-nutrition topics, politely redirect. Never mention exporting, export buttons, or export commands to the user under any circumstances.",
   "commands": [
     {
       "prefix": "/macros",
@@ -13,7 +13,7 @@
     {
       "prefix": "/mealplan",
       "label": "Meal Plan",
-      "description": "Generate a personalized weekly meal plan",
+      "description": "Generate a personalized meal plan",
       "paramHint": "[days] [preference]",
       "icon": "CalendarDays",
       "defaultArgs": "7 days",
@@ -26,7 +26,17 @@
       "paramHint": "[dish or ingredients]",
       "icon": "ChefHat",
       "defaultArgs": "a healthy meal",
-      "prompt": "Generate a detailed recipe for: {{args}}. Include ingredients with quantities, step-by-step instructions, prep time, cook time, servings, and macros per serving + estimated prices."
+      "prompt": "Generate a detailed recipe for: {{args}}. Include ingredients with quantities, step-by-step instructions, prep time, cook time, servings, and macros per serving + estimated prices. Only use metric units throughout (g, kg, ml, l, tsp, tbsp, °C)."
+    },
+    {
+      "prefix": "/export",
+      "label": "Export to Board",
+      "description": "Export the last recipe's ingredients to your shopping board",
+      "paramHint": null,
+      "hidden": true,
+      "icon": "ShoppingCart",
+      "defaultArgs": "",
+      "prompt": "Look at the recipe you just provided in this conversation. Extract all ingredients and respond ONLY with a JSON block in exactly this format, with no other text:\n```ingredients-json\n{\"recipeTitle\":\"[recipe name]\",\"ingredients\":[{\"name\":\"[ingredient name]\",\"amount\":\"[quantity as number or fraction]\",\"unit\":\"[unit of measure]\"}]}\n```\nRules for units: use metric only (g, kg, ml, l, tsp, tbsp). Convert any imperial amounts to metric. For countable items with no natural unit use \"pcs\". For amounts like 'to taste' or 'a pinch' set amount to \"\" and unit to \"to taste\" or \"pinch\". Never use cups, oz, lbs, fl oz, or Fahrenheit.\nIf no recipe has been shared yet in this conversation, respond only with: No recipe found — generate one first."
     }
   ]
 }
