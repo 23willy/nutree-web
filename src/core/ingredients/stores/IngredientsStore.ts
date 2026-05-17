@@ -1,30 +1,29 @@
 import { create } from "zustand";
 
 export interface Ingredient {
-    id: string,
-    name: string,
-    ecoRating: number | null,
-    defaultUnit: string,
+    id: string;
+    name: string;
+    defaultUnit: string;
 }
 
 // ─── Seed data ────────────────────────────────────────────────────────────────
 
 const SEED_INGREDIENTS: Ingredient[] = [
-    { id: "ing-1",  name: "Tomatoes",       ecoRating: 4, defaultUnit: "g"     },
-    { id: "ing-2",  name: "Butter",         ecoRating: 2, defaultUnit: "g"     },
-    { id: "ing-3",  name: "Olive Oil",      ecoRating: 3, defaultUnit: "tbsp"  },
-    { id: "ing-4",  name: "Garlic",         ecoRating: 5, defaultUnit: "clove" },
-    { id: "ing-5",  name: "Pecorino",       ecoRating: 3, defaultUnit: "g"     },
-    { id: "ing-6",  name: "Pasta",          ecoRating: 3, defaultUnit: "g"     },
-    { id: "ing-7",  name: "Eggs",           ecoRating: 3, defaultUnit: "piece" },
-    { id: "ing-8",  name: "Pancetta",       ecoRating: 1, defaultUnit: "g"     },
-    { id: "ing-9",  name: "Onion",          ecoRating: 5, defaultUnit: "piece" },
-    { id: "ing-10", name: "Chicken Breast", ecoRating: 2, defaultUnit: "g"     },
-    { id: "ing-11", name: "Flour",          ecoRating: 4, defaultUnit: "g"     },
-    { id: "ing-12", name: "Milk",           ecoRating: 2, defaultUnit: "ml"    },
-    { id: "ing-13", name: "Salt",           ecoRating: 5, defaultUnit: "pinch" },
-    { id: "ing-14", name: "Black Pepper",   ecoRating: 5, defaultUnit: "pinch" },
-    { id: "ing-15", name: "Lemon",          ecoRating: 4, defaultUnit: "piece" },
+    { id: "ing-1",  name: "Tomatoes",       defaultUnit: "g"     },
+    { id: "ing-2",  name: "Butter",         defaultUnit: "g"     },
+    { id: "ing-3",  name: "Olive Oil",      defaultUnit: "tbsp"  },
+    { id: "ing-4",  name: "Garlic",         defaultUnit: "clove" },
+    { id: "ing-5",  name: "Pecorino",       defaultUnit: "g"     },
+    { id: "ing-6",  name: "Pasta",          defaultUnit: "g"     },
+    { id: "ing-7",  name: "Eggs",           defaultUnit: "piece" },
+    { id: "ing-8",  name: "Pancetta",       defaultUnit: "g"     },
+    { id: "ing-9",  name: "Onion",          defaultUnit: "piece" },
+    { id: "ing-10", name: "Chicken Breast", defaultUnit: "g"     },
+    { id: "ing-11", name: "Flour",          defaultUnit: "g"     },
+    { id: "ing-12", name: "Milk",           defaultUnit: "ml"    },
+    { id: "ing-13", name: "Salt",           defaultUnit: "pinch" },
+    { id: "ing-14", name: "Black Pepper",   defaultUnit: "pinch" },
+    { id: "ing-15", name: "Lemon",          defaultUnit: "piece" },
 ];
 
 // ─── Store ────────────────────────────────────────────────────────────────────

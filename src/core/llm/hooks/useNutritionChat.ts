@@ -6,6 +6,8 @@ import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useUserStore } from "@/user/stores/UserStore";
 import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
 import commandsConfig from "@/data/commands.json";
+import { parseRecipeResponse } from "@/lib/parseRecipeResponse";
+import type { ParsedRecipe } from "@/lib/recipeExport";
 
 export type ChatMessage = {
     id: string;
@@ -90,21 +92,28 @@ function buildSystemPrompt(profile: {
     return ctx.join("\n");
 }
 
-function errorMessage(content: string): ChatMessage {
-    return { id: crypto.randomUUID(), role: "error", content };
+function makeMessage(role: ChatMessage["role"], content: string): ChatMessage {
+    return { id: crypto.randomUUID(), role, content };
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
+export interface SendMessageOpts {
+    parseAsRecipe?: boolean;
+    setsRecipeContext?: boolean;
+}
+
 export interface NutritionChatState {
     messages: ChatMessage[];
     isLoading: boolean;
-    /**
-     * @param prompt  The text sent to the LLM (may be an expanded command prompt).
-     * @param display Optional shorter label shown in the user bubble (e.g. "/mealplan 5 days").
-     *                Falls back to `prompt` when omitted.
-     */
-    sendMessage: (prompt: string, display?: string) => Promise<void>;
+    isExporting: boolean;
+    pendingRecipe: ParsedRecipe | null;
+    clearPendingRecipe: () => void;
+    canExport: boolean;
+    disableExport: () => void;
+    /** Call after a successful Liveblocks write — pushes the success message. Silent on skip (success=false). */
+    resolveExport: (success: boolean, recipeTitle?: string) => void;
+    sendMessage: (prompt: string, display?: string, opts?: SendMessageOpts) => Promise<void>;
     clearChat: () => void;
     hasApiKey: boolean;
     selectedModel: string;
@@ -114,6 +123,9 @@ export interface NutritionChatState {
 export function useNutritionChat(): NutritionChatState {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
+    const [pendingRecipe, setPendingRecipe] = useState<ParsedRecipe | null>(null);
+    const [canExport, setCanExport] = useState(false);
     const isLoadingRef = useRef(false);
     const [selectedModel, setSelectedModel] = useState(GEMINI_MODELS[0].id);
     const historyRef = useRef<GeminiContent[]>([]);
@@ -121,12 +133,26 @@ export function useNutritionChat(): NutritionChatState {
     const getAPIKey = useAPIKeyStore((state) => state.getAPIKey);
     const { name, nutritionPreferences, selectedWeightGoal, nutritionGoals } = useUserStore();
 
+    const clearPendingRecipe = useCallback(() => setPendingRecipe(null), []);
+    const disableExport = useCallback(() => setCanExport(false), []);
+
+    const resolveExport = useCallback((success: boolean, recipeTitle?: string) => {
+        if (success) {
+            setMessages((prev) => [
+                ...prev,
+                makeMessage("assistant", `✓ **${recipeTitle ?? "Recipe"}** exported to your board.`),
+            ]);
+        }
+        // silent on skip — no message added
+    }, []);
+
     const sendMessage = useCallback(
-        async (content: string, display?: string) => {
+        async (content: string, display?: string, opts?: SendMessageOpts) => {
+            const { parseAsRecipe = false, setsRecipeContext = false } = opts ?? {};
             if (!content.trim() || isLoadingRef.current) return;
 
             if (isModelUnavailable(selectedModel)) {
-                setMessages((prev) => [...prev, errorMessage(
+                setMessages((prev) => [...prev, makeMessage("error",
                     `**${selectedModel}** is blocked for 1h due to a previous access/quota error (429). Switch to a different model using the toolbar.`
                 )]);
                 return;
@@ -134,21 +160,18 @@ export function useNutritionChat(): NutritionChatState {
 
             const apiKey = getAPIKey("googleGemini");
             if (!apiKey) {
-                setMessages((prev) => [...prev, errorMessage(
+                setMessages((prev) => [...prev, makeMessage("error",
                     "No Gemini API key found. Add one in **Settings → AI**."
                 )]);
                 return;
             }
 
-            const userMsg: ChatMessage = {
-                id: crypto.randomUUID(),
-                role: "user",
-                content: display ?? content.trim(),
-            };
-
+            const userMsg = makeMessage("user", display ?? content.trim());
             setMessages((prev) => [...prev, userMsg]);
+
             isLoadingRef.current = true;
             setIsLoading(true);
+            if (parseAsRecipe) setIsExporting(true);
 
             const MAX_HISTORY = 20;
             historyRef.current = [
@@ -175,7 +198,7 @@ export function useNutritionChat(): NutritionChatState {
 
                 if (!text.trim()) {
                     historyRef.current = historyRef.current.slice(0, -1);
-                    setMessages((prev) => [...prev, errorMessage("No response received. Please try again.")]);
+                    setMessages((prev) => [...prev, makeMessage("error", "No response received. Please try again.")]);
                     return;
                 }
 
@@ -184,16 +207,25 @@ export function useNutritionChat(): NutritionChatState {
                     { role: "model" as const, parts: [{ text }] },
                 ].slice(-MAX_HISTORY);
 
-                setMessages((prev) => [
-                    ...prev,
-                    { id: crypto.randomUUID(), role: "assistant", content: text },
-                ]);
+                if (parseAsRecipe) {
+                    const { recipe } = parseRecipeResponse(text);
+                    if (recipe) {
+                        setPendingRecipe(recipe);
+                    } else {
+                        setMessages((prev) => [...prev, makeMessage("error", "Couldn't export — no valid recipe was found in this conversation.")]);
+                    }
+                } else {
+                    const looksLikeRecipe = /\b(ingredients?:|instructions?:|step \d|prep time|cook time|servings?)\b/i.test(text);
+                    if (setsRecipeContext || looksLikeRecipe) setCanExport(true);
+                    setMessages((prev) => [...prev, makeMessage("assistant", text)]);
+                }
             } catch (err) {
                 historyRef.current = historyRef.current.slice(0, -1);
-                setMessages((prev) => [...prev, errorMessage(classifyError(err, selectedModel))]);
+                setMessages((prev) => [...prev, makeMessage("error", classifyError(err, selectedModel))]);
             } finally {
                 isLoadingRef.current = false;
                 setIsLoading(false);
+                setIsExporting(false);
             }
         },
         [getAPIKey, selectedModel, name, nutritionPreferences, selectedWeightGoal, nutritionGoals]
@@ -201,12 +233,21 @@ export function useNutritionChat(): NutritionChatState {
 
     const clearChat = useCallback(() => {
         setMessages([]);
+        setPendingRecipe(null);
+        setCanExport(false);
+        setIsExporting(false);
         historyRef.current = [];
     }, []);
 
     return {
         messages,
         isLoading,
+        isExporting,
+        pendingRecipe,
+        clearPendingRecipe,
+        canExport,
+        disableExport,
+        resolveExport,
         sendMessage,
         clearChat,
         hasApiKey: !!getAPIKey("googleGemini"),
