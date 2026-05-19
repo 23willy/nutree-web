@@ -29,7 +29,7 @@ const TILES = [
     },
     {
         key: "board" as const,
-        href: "/board",
+        href: "/boards",
         icon: NotebookPen,
         accent: "from-foreground/5 to-foreground/[0.02]",
         glow: "group-hover:shadow-foreground/5",

@@ -14,7 +14,10 @@
       "Bash(xargs grep *)",
       "Bash(xargs cat *)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\" -Recurse -Directory)",
-      "Bash(Select-Object FullName)"
+      "Bash(Select-Object FullName)",
+      "WebFetch(domain:www.fancycomponents.dev)",
+      "Bash(Get-ChildItem -Recurse -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\\\\src\" -Directory)",
+      "Bash(Select-Object -First 30)"
     ]
   }
 }
