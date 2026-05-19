@@ -3,11 +3,20 @@ import { Providers } from "./Providers";
 import { Room } from "@/board/components/Room";
 import { TextEditor } from "@/board/components/TextEditor";
 
-export default function Home() {
+type Props = {
+  searchParams: Promise<{ room?: string }>;
+};
+
+export default async function Home({ searchParams }: Props) {
+  const { room } = await searchParams;
+  const roomId = room
+    ? `nutree:board:${room}`
+    : "liveblocks:examples:nextjs-tiptap-advanced";
+
   return (
     <Providers>
       <main>
-        <Room roomId="liveblocks:examples:nextjs-tiptap-advanced">
+        <Room roomId={roomId}>
           <TextEditor />
         </Room>
       </main>
