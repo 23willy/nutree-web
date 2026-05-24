@@ -26,6 +26,7 @@ import type { UserProfile } from "@/user/stores/UserStore";
 
 import GradientText from "@/components/ui/GradientText";
 import { RecipeExportCard } from "@/components/chat/RecipeExportCard";
+import { writePendingImport } from "@/lib/liveblocksImport";
 import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
@@ -449,11 +450,15 @@ export function AIChat() {
                         <div className="pb-2">
                             <RecipeExportCard
                                 recipe={pendingRecipe}
-                                onConfirm={(recipe, _board) => {
+                                onConfirm={async (recipe, roomId) => {
                                     clearPendingRecipe();
                                     disableExport();
-                                    // TODO: Liveblocks write to _board — call resolveExport(false) on write failure
-                                    resolveExport(true, recipe.recipeTitle);
+                                    try {
+                                        await writePendingImport(roomId, recipe);
+                                        resolveExport(true, recipe.recipeTitle);
+                                    } catch {
+                                        resolveExport(false);
+                                    }
                                 }}
                                 onSkip={() => {
                                     clearPendingRecipe();
