@@ -9,12 +9,11 @@ import { Separator } from "@/components/ui/separator";
 import ShinyText from "@/components/ui/ShinyText";
 import { cn } from "@/lib/utils";
 import type { ParsedRecipe, ExportIngredient } from "@/lib/recipeExport";
-
-const DUMMY_BOARDS = ["Weekly Groceries", "Meal Prep", "Snacks"];
+import { BOARDS, type Board } from "@/data/boards";
 
 interface Props {
     recipe: ParsedRecipe;
-    onConfirm: (recipe: ParsedRecipe, board: string) => void;
+    onConfirm: (recipe: ParsedRecipe, roomId: string) => void;
     onSkip: () => void;
 }
 
@@ -25,11 +24,11 @@ function formatIngredient(i: ExportIngredient): string {
 
 export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
     const [isExporting, setIsExporting] = useState(false);
-    const [selectedBoard, setSelectedBoard] = useState(DUMMY_BOARDS[0]);
+    const [selectedBoard, setSelectedBoard] = useState<Board>(BOARDS[0]);
 
     const handleConfirm = () => {
         setIsExporting(true);
-        setTimeout(() => onConfirm(recipe, selectedBoard), 700);
+        setTimeout(() => onConfirm(recipe, `nutree:board:${selectedBoard.slug}`), 700);
     };
 
     return (
@@ -69,19 +68,19 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
                 <div className="px-4 py-2.5 flex items-center gap-3">
                     <span className="text-[11px] text-foreground/35 shrink-0">Board</span>
                     <div className="flex gap-1.5 flex-wrap">
-                        {DUMMY_BOARDS.map((board) => (
+                        {BOARDS.map((board) => (
                             <button
-                                key={board}
+                                key={board.slug}
                                 type="button"
                                 onClick={() => setSelectedBoard(board)}
                                 className={cn(
                                     "px-2.5 py-1 rounded-md text-[11px] transition-colors border",
-                                    selectedBoard === board
+                                    selectedBoard.slug === board.slug
                                         ? "bg-green-400/15 text-green-400 border-green-400/30"
                                         : "bg-foreground/5 text-foreground/45 border-transparent hover:bg-foreground/8 hover:text-foreground/60"
                                 )}
                             >
-                                {board}
+                                {board.title}
                             </button>
                         ))}
                     </div>

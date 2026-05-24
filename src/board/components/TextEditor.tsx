@@ -1,11 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
 import { ClientSideSuspense, useThreads } from "@liveblocks/react/suspense";
+import { useStorage, useMutation } from "@liveblocks/react";
 import {
   FloatingComposer,
   FloatingThreads,
   useLiveblocksExtension,
 } from "@liveblocks/react-tiptap";
+import { buildIngredientNodes } from "@/lib/tiptap/buildIngredientNodes";
+import type { ParsedRecipe } from "@/lib/recipeExport";
 import { Color } from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
 import { Image } from "@tiptap/extension-image";
@@ -40,8 +44,11 @@ export function TextEditor() {
 // Collaborative text editor with simple rich text and live cursors
 export function Editor() {
   const liveblocks = useLiveblocksExtension();
+  const pendingImport = useStorage((root) => root.pendingImport);
+  const clearPendingImport = useMutation(({ storage }) => {
+    storage.set("pendingImport", null);
+  }, []);
 
-  // Set up editor with plugins, and place user info into Yjs awareness and cursors
   const editor = useEditor({
     immediatelyRender: false,
     editorProps: {
@@ -125,6 +132,14 @@ export function Editor() {
       Underline,
     ],
   });
+
+  useEffect(() => {
+    if (!pendingImport || !editor || editor.isDestroyed) return;
+    const payload = JSON.parse(pendingImport as string) as ParsedRecipe & { timestamp: number };
+    const nodes = buildIngredientNodes(payload);
+    editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
+    clearPendingImport();
+  }, [pendingImport, editor]);
 
   const { threads } = useThreads();
 

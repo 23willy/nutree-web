@@ -14,6 +14,10 @@ declare global {
         avatar: string;
       };
     };
+    Storage: {
+      // JSON-encoded { recipeTitle, ingredients, timestamp } — string avoids LiveObject nesting
+      pendingImport: string | null;
+    };
   }
 }
 
