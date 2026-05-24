@@ -8,6 +8,7 @@ const client = createClient({
 export async function writePendingImport(roomId: string, recipe: ParsedRecipe): Promise<void> {
   const { room, leave } = client.enterRoom(roomId, {
     initialPresence: { cursor: null },
+    initialStorage: { pendingImport: null },
   });
 
   try {
