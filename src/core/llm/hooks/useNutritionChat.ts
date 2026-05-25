@@ -215,8 +215,7 @@ export function useNutritionChat(): NutritionChatState {
                         setMessages((prev) => [...prev, makeMessage("error", "Couldn't export — no valid recipe was found in this conversation.")]);
                     }
                 } else {
-                    const looksLikeRecipe = /\b(ingredients?:|instructions?:|step \d|prep time|cook time|servings?)\b/i.test(text);
-                    if (setsRecipeContext || looksLikeRecipe) setCanExport(true);
+                    if (setsRecipeContext) setCanExport(true);
                     setMessages((prev) => [...prev, makeMessage("assistant", text)]);
                 }
             } catch (err) {

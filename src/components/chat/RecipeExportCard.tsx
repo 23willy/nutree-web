@@ -13,7 +13,7 @@ import { BOARDS, type Board } from "@/data/boards";
 
 interface Props {
     recipe: ParsedRecipe;
-    onConfirm: (recipe: ParsedRecipe, roomId: string) => void;
+    onConfirm: (recipe: ParsedRecipe, roomId: string, boardTitle: string) => void;
     onSkip: () => void;
 }
 
@@ -28,7 +28,7 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
 
     const handleConfirm = () => {
         setIsExporting(true);
-        setTimeout(() => onConfirm(recipe, `nutree:board:${selectedBoard.slug}`), 700);
+        setTimeout(() => onConfirm(recipe, `nutree:board:${selectedBoard.slug}`, selectedBoard.title), 700);
     };
 
     return (

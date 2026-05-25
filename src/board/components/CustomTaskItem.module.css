@@ -13,3 +13,8 @@
 .tiptipTaskItemContent {
   flex: 1 1 auto;
 }
+
+.tiptapTaskItem[data-checked="true"] .tiptipTaskItemContent {
+  text-decoration: line-through;
+  opacity: 0.45;
+}
