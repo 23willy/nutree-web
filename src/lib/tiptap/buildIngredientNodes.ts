@@ -2,8 +2,10 @@ import type { JSONContent } from "@tiptap/core";
 import type { ParsedRecipe, ExportIngredient } from "@/lib/recipeExport";
 
 function formatIngredient(ing: ExportIngredient): string {
-  const base = [ing.amount, ing.unit, ing.name].filter(Boolean).join(" ");
-  return ing.extra ? `${base} (${ing.extra})` : base;
+  const quantity = [ing.amount, ing.unit].filter(Boolean).join(" ");
+  if (!quantity) return ing.name;
+  const right = ing.extra ? `${quantity} (${ing.extra})` : quantity;
+  return `${ing.name} — ${right}`;
 }
 
 export function buildIngredientNodes(recipe: ParsedRecipe): JSONContent[] {
@@ -14,9 +16,10 @@ export function buildIngredientNodes(recipe: ParsedRecipe): JSONContent[] {
       content: [{ type: "text", text: recipe.recipeTitle }],
     },
     {
-      type: "bulletList",
+      type: "taskList",
       content: recipe.ingredients.map((ing) => ({
-        type: "listItem",
+        type: "taskItem",
+        attrs: { checked: false },
         content: [
           {
             type: "paragraph",

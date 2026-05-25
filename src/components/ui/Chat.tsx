@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
     Bot,
@@ -159,6 +161,7 @@ function ModelPicker({
 }
 
 export function AIChat() {
+    const router = useRouter();
     const [value, setValue] = useState("");
     const { sendMessage, isLoading: isTyping, isExporting, messages, clearChat, selectedModel, setSelectedModel, pendingRecipe, clearPendingRecipe, canExport, disableExport, resolveExport } = useNutritionChat();
     const [activeSuggestion, setActiveSuggestion] = useState<number>(-1);
@@ -450,14 +453,22 @@ export function AIChat() {
                         <div className="pb-2">
                             <RecipeExportCard
                                 recipe={pendingRecipe}
-                                onConfirm={async (recipe, roomId) => {
+                                onConfirm={async (recipe, roomId, boardTitle) => {
                                     clearPendingRecipe();
                                     disableExport();
                                     try {
                                         await writePendingImport(roomId, recipe);
                                         resolveExport(true, recipe.recipeTitle);
+                                        const slug = roomId.replace("nutree:board:", "");
+                                        toast.success(`Added to ${boardTitle}`, {
+                                            action: {
+                                                label: "Open board →",
+                                                onClick: () => router.push(`/board?room=${slug}`),
+                                            },
+                                        });
                                     } catch {
                                         resolveExport(false);
+                                        toast.error("Export failed — try again");
                                     }
                                 }}
                                 onSkip={() => {
