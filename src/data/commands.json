@@ -29,6 +29,15 @@
       "prompt": "Generate a detailed recipe for: {{args}}. Include ingredients with quantities, step-by-step instructions, prep time, cook time, servings, and macros per serving + estimated prices. Only use metric units throughout (g, kg, ml, l, tsp, tbsp, °C)."
     },
     {
+      "prefix": "/leftovers",
+      "label": "Leftovers",
+      "description": "Find recipes for what you have",
+      "paramHint": "[ingredients you have]",
+      "icon": "Refrigerator",
+      "defaultArgs": "whatever I have",
+      "prompt": "Suggest 3–5 recipes I can make with: {{args}}. Infer whether items are raw or already cooked from context. Only suggest recipes where the listed ingredients cover at least 70% of what's needed. Prioritise ingredients that spoil fastest. Respond ONLY with:\n```suggestions-json\n{\"suggestions\":[{\"name\":\"Recipe Name\",\"why\":\"one-line reason\",\"missing\":[\"item1\"]}]}\n```\nMax 2 missing items per recipe. Use [] if none are missing."
+    },
+    {
       "prefix": "/export",
       "label": "Export to Board",
       "description": "Export the last recipe's ingredients to your shopping board",

@@ -1,5 +1,5 @@
 import commandsConfig from "@/data/commands.json";
-import { Zap, CalendarDays, ChefHat, ShoppingCart, type LucideProps } from "lucide-react";
+import { Zap, CalendarDays, ChefHat, ShoppingCart, Refrigerator, type LucideProps } from "lucide-react";
 import type { FC } from "react";
 import type { CommandDefinition, CommandContext } from "./types";
 
@@ -10,6 +10,7 @@ const iconMap: Record<string, FC<LucideProps>> = {
     CalendarDays,
     ChefHat,
     ShoppingCart,
+    Refrigerator,
 };
 
 // ─── Assembled command list ───────────────────────────────────────────────────

@@ -28,6 +28,7 @@ import type { UserProfile } from "@/user/stores/UserStore";
 
 import GradientText from "@/components/ui/GradientText";
 import { RecipeExportCard } from "@/components/chat/RecipeExportCard";
+import { RecipeSuggestionCards } from "@/components/chat/RecipeSuggestionCards";
 import { writePendingImport } from "@/lib/liveblocksImport";
 import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
@@ -264,6 +265,12 @@ export function AIChat() {
         }
     };
 
+    const handleSuggestionSelect = useCallback((name: string) => {
+        const cmd = commands.find(c => c.prefix === "/recipe")!;
+        const prompt = cmd.buildPrompt({ args: name, profile: userProfile });
+        sendMessage(prompt, `/recipe ${name}`, { setsRecipeContext: true });
+    }, [sendMessage, userProfile]);
+
     const handleSendMessage = () => {
         if (value.trim()) {
             const raw = value.trim();
@@ -273,6 +280,7 @@ export function AIChat() {
                 sendMessage(prompt, raw, {
                     parseAsRecipe: resolved.command.prefix === "/export",
                     setsRecipeContext: resolved.command.prefix === "/recipe",
+                    parseAsSuggestions: resolved.command.prefix === "/leftovers",
                 });
             } else {
                 sendMessage(raw);
@@ -340,7 +348,7 @@ export function AIChat() {
                                             msg.role === "user" ? "justify-end" : "flex-col gap-1"
                                         )}
                                     >
-                                        {msg.role === "assistant" && (
+                                        {(msg.role === "assistant" || msg.role === "suggestions") && (
                                             <GradientText
                                                 colors={["#4ade80", "#34d399", "#4ade80"]}
                                                 animationSpeed={4}
@@ -366,6 +374,11 @@ export function AIChat() {
                                             <div className="max-w-[72%] px-4 py-2.5 rounded-2xl rounded-br-sm backdrop-blur-sm bg-foreground/6 border border-foreground/8 text-foreground/90 text-sm leading-relaxed">
                                                 {msg.content}
                                             </div>
+                                        ) : msg.role === "suggestions" ? (
+                                            <RecipeSuggestionCards
+                                                suggestions={msg.suggestions ?? []}
+                                                onSelect={handleSuggestionSelect}
+                                            />
                                         ) : (
                                             <motion.div
                                                 className="text-foreground/80 max-w-[85%] text-sm leading-relaxed prose-chat"

@@ -7,12 +7,16 @@ import { useUserStore } from "@/user/stores/UserStore";
 import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
 import commandsConfig from "@/data/commands.json";
 import { parseRecipeResponse } from "@/lib/parseRecipeResponse";
+import { parseSuggestionsResponse } from "@/lib/parseSuggestionsResponse";
 import type { ParsedRecipe } from "@/lib/recipeExport";
+import type { RecipeSuggestion } from "@/lib/recipeSuggestion";
+export type { RecipeSuggestion };
 
 export type ChatMessage = {
     id: string;
-    role: "user" | "assistant" | "error";
+    role: "user" | "assistant" | "error" | "suggestions";
     content: string;
+    suggestions?: RecipeSuggestion[];
 };
 
 type GeminiContent = {
@@ -92,8 +96,8 @@ function buildSystemPrompt(profile: {
     return ctx.join("\n");
 }
 
-function makeMessage(role: ChatMessage["role"], content: string): ChatMessage {
-    return { id: crypto.randomUUID(), role, content };
+function makeMessage(role: ChatMessage["role"], content: string, suggestions?: RecipeSuggestion[]): ChatMessage {
+    return { id: crypto.randomUUID(), role, content, suggestions };
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -101,6 +105,7 @@ function makeMessage(role: ChatMessage["role"], content: string): ChatMessage {
 export interface SendMessageOpts {
     parseAsRecipe?: boolean;
     setsRecipeContext?: boolean;
+    parseAsSuggestions?: boolean;
 }
 
 export interface NutritionChatState {
@@ -148,7 +153,7 @@ export function useNutritionChat(): NutritionChatState {
 
     const sendMessage = useCallback(
         async (content: string, display?: string, opts?: SendMessageOpts) => {
-            const { parseAsRecipe = false, setsRecipeContext = false } = opts ?? {};
+            const { parseAsRecipe = false, setsRecipeContext = false, parseAsSuggestions = false } = opts ?? {};
             if (!content.trim() || isLoadingRef.current) return;
 
             if (isModelUnavailable(selectedModel)) {
@@ -213,6 +218,13 @@ export function useNutritionChat(): NutritionChatState {
                         setPendingRecipe(recipe);
                     } else {
                         setMessages((prev) => [...prev, makeMessage("error", "Couldn't export — no valid recipe was found in this conversation.")]);
+                    }
+                } else if (parseAsSuggestions) {
+                    const suggestions = parseSuggestionsResponse(text);
+                    if (suggestions) {
+                        setMessages((prev) => [...prev, makeMessage("suggestions", "", suggestions)]);
+                    } else {
+                        setMessages((prev) => [...prev, makeMessage("assistant", text)]);
                     }
                 } else {
                     if (setsRecipeContext) setCanExport(true);
