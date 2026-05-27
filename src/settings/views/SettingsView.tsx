@@ -402,7 +402,7 @@ export function SettingsView() {
                                                     try {
                                                         setDisplayMode(value);
                                                     } catch (error) {
-                                                        console.log("[SettingsDialog] Error setting display mode store:", error);
+                                                        console.error("[SettingsDialog] Error setting display mode store:", error);
                                                     }
                                                 }
                                             }}

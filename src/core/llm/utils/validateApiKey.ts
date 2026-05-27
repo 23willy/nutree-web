@@ -10,11 +10,7 @@ export type ValidationResult = {
 }
 
 export async function validateApiKey(apiKey: string): Promise<ValidationResult> {
-    console.log("[validateApiKey] Input:", apiKey.slice(0, 8) + "...");
-
     const {valid: formatValid, provider} = checkApiKey(apiKey);
-
-    console.log("[validateApiKey] Format check:", { formatValid, provider });
 
     if (!provider) {
         return { valid: false, provider: null, formatValid: false, error: "Invalid format or unknown provider" };

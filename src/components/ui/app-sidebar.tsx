@@ -95,7 +95,6 @@ export function AppSidebar(
             },
             ease: "ease2.inOut",
         });
-        console.log("[AppSidebar] Trying to scroll to:", sectionId);
     }
 
 
