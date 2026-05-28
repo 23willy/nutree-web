@@ -17,7 +17,11 @@
       "Bash(Select-Object FullName)",
       "WebFetch(domain:www.fancycomponents.dev)",
       "Bash(Get-ChildItem -Recurse -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\\\\src\" -Directory)",
-      "Bash(Select-Object -First 30)"
+      "Bash(Select-Object -First 30)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\\\\src\" -Recurse -Filter \"layout.tsx\")",
+      "Bash(Remove-Item *)",
+      "Bash(npx shadcn@latest add dropdown-menu --yes)",
+      "Bash(npx vitest *)"
     ]
   }
 }

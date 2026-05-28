@@ -21,6 +21,7 @@
   "registries": {
     "@mapcn": "https://mapcn.dev/r/{name}.json",
     "@react-bits": "https://reactbits.dev/r/{name}.json",
-    "@fancy": "https://www.fancycomponents.dev/r/{name}.json"
+    "@fancy": "https://www.fancycomponents.dev/r/{name}.json",
+    "@efferd": "https://efferd.com/r/{name}.json"
   }
 }
