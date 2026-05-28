@@ -21,7 +21,8 @@
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\\\\src\" -Recurse -Filter \"layout.tsx\")",
       "Bash(Remove-Item *)",
       "Bash(npx shadcn@latest add dropdown-menu --yes)",
-      "Bash(npx vitest *)"
+      "Bash(npx vitest *)",
+      "Bash(Get-ChildItem *)"
     ]
   }
 }

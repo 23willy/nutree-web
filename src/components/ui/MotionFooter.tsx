@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ShinyText from "@/components/ui/ShinyText";
@@ -24,10 +25,20 @@ const STYLES = `
 `;
 
 const links = ["About", "Our Mission", "Privacy Policy", "Terms of Service"];
-const quickLinks = ["Get the mobile app", "Send us feedback", "nutree for Businesses"];
+
+const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
+const quickLinks: { label: string; href: string }[] = [
+    { label: "Get the mobile app", href: "#" },
+    {
+        label: "Send us feedback",
+        href: `mailto:hey@nutree.life?subject=Feedback%3A&body=app-version%3A${appVersion}`,
+    },
+    { label: "nutree for Businesses", href: "#" },
+];
+
 const SHINE_SPEED = 1.0;
 
-function FooterLink({ label }: { label: string }) {
+function FooterLink({ label, href }: { label: string; href: string }) {
     const [playing, setPlaying] = useState(false);
     const textRef = useRef<HTMLSpanElement>(null);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,8 +57,8 @@ function FooterLink({ label }: { label: string }) {
     useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
     return (
-        <a
-            href="#"
+        <Link
+            href={href}
             className="flex items-center gap-2.5 w-fit group"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
@@ -63,7 +74,7 @@ function FooterLink({ label }: { label: string }) {
                     className="text-sm"
                 />
             </span>
-        </a>
+        </Link>
     );
 }
 
@@ -126,8 +137,8 @@ export function MotionFooter() {
                             <p className="text-xs text-foreground/30">mindful nutrition made easy</p>
                         </div>
                         <div className="flex flex-col gap-2.5">
-                            {quickLinks.map((label) => (
-                                <FooterLink key={label} label={label} />
+                            {quickLinks.map(({ label, href }) => (
+                                <FooterLink key={label} label={label} href={href} />
                             ))}
                         </div>
                     </div>
@@ -148,13 +159,13 @@ export function MotionFooter() {
 
                         <div className="flex items-center gap-5 order-1 md:order-2">
                             {links.map((link) => (
-                                <a
+                                <Link
                                     key={link}
                                     href="#"
                                     className="text-xs text-foreground/40 hover:text-foreground/80 transition-colors duration-200"
                                 >
                                     {link}
-                                </a>
+                                </Link>
                             ))}
                         </div>
 

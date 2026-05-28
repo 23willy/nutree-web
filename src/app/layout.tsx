@@ -4,6 +4,7 @@ import "./globals.css";
 import {ThemeProvider} from "next-themes";
 import {Toaster} from "@/components/ui/sonner";
 import {AppProviders} from "@/app/providers";
+import { SettingsView } from "@/settings/views/SettingsView";
 import React from "react";
 
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <main className="flex-1">
                     {children}
                 </main>
+                <SettingsView />
             </AppProviders>
             <Toaster position="bottom-right" richColors />
 

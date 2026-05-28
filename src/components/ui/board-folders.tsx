@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import Link from "next/link"
 import { Lock, Plus, Trash2, Users } from "lucide-react"
@@ -11,6 +11,19 @@ import { Button } from "@/components/ui/button"
 
 export default function BoardFolders() {
     const [boards, setBoards] = useState<Board[]>(BOARDS)
+
+    useEffect(() => {
+        setBoards(BOARDS.map(b => {
+            try {
+                const stored = localStorage.getItem(`nutree:board-stats:${b.slug}`)
+                if (!stored) return b
+                const { words, chars } = JSON.parse(stored)
+                return { ...b, wordCount: words, characterCount: chars }
+            } catch {
+                return b
+            }
+        }))
+    }, [])
     const [activeTab, setActiveTab] = useState(0)
     const [newTitle, setNewTitle] = useState("")
     const [newShared, setNewShared] = useState(false)
@@ -21,7 +34,7 @@ export default function BoardFolders() {
         const title = newTitle.trim()
         if (!title) return
         const slug = title.toLowerCase().replace(/\s+/g, "-")
-        const created: Board = { slug, title, description: "", lastEdited: "Just now", shared: newShared, wordCount: 0 }
+        const created: Board = { slug, title, description: "", lastEdited: "Just now", shared: newShared, wordCount: 0, characterCount: 0 }
         setBoards(prev => [...prev, created])
         setActiveTab(boards.length)
         setNewTitle("")
@@ -46,7 +59,7 @@ export default function BoardFolders() {
                                 {activeTab === index && (
                                     <motion.div
                                         layoutId="board-tab-indicator"
-                                        className="absolute inset-0 bg-muted"
+                                        className="absolute inset-0 bg-sidebar"
                                         transition={{ type: "spring", bounce: 0, duration: 0.4 }}
                                     />
                                 )}
@@ -56,13 +69,13 @@ export default function BoardFolders() {
                             {isAddTab && (
                                 <motion.div
                                     layoutId="board-tab-indicator"
-                                    className="absolute inset-0 bg-muted"
+                                    className="absolute inset-0 bg-sidebar"
                                     transition={{ type: "spring", bounce: 0, duration: 0.4 }}
                                 />
                             )}
                         </div>
                     </div>
-                    <div className="w-full h-56 sm:h-64 md:h-72 bg-muted" />
+                    <div className="w-full h-56 sm:h-64 md:h-72 bg-sidebar" />
                 </div>
 
                 {/* Tab buttons — first in flow = top, no filter */}
@@ -174,6 +187,7 @@ export default function BoardFolders() {
                                     <div className="flex items-center gap-4 text-xs text-foreground/30">
                                         <span>{board!.lastEdited}</span>
                                         <span>{board!.wordCount.toLocaleString()} words</span>
+                                        <span>{board!.characterCount.toLocaleString()} chars</span>
                                         <button
                                             onClick={() => handleDelete(activeTab)}
                                             className="text-foreground/25 hover:text-red-400 transition-colors"

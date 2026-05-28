@@ -17,7 +17,7 @@ export default async function Home({ searchParams }: Props) {
     <Providers>
       <main>
         <Room roomId={roomId}>
-          <TextEditor />
+          <TextEditor slug={room ?? "default"} />
         </Room>
       </main>
     </Providers>
