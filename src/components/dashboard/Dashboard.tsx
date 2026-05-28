@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { MessageCircle, Map, NotebookPen, ChefHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/ui/MotionFooter";
-import { Header } from "@/components/ui/nav/header";
+import { Header } from "@/components/nav/header";
 import { useTranslation } from "@/settings/hooks/useTranslation";
 import { ContentSlider } from "@/components/dashboard/ContentSlider";
 
@@ -61,7 +61,8 @@ export function DashboardView() {
                 <motion.div
                     className="w-full max-w-3xl relative z-10"
                     initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.1 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
                 >
                     <div className="mb-10 text-center space-y-3">
@@ -86,7 +87,8 @@ export function DashboardView() {
                                         "hover:border-foreground/20 hover:bg-foreground/4"
                                     )}
                                     initial={{ opacity: 0, y: 12 }}
-                                    animate={{ opacity: 1, y: 0 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 0.1 }}
                                     transition={{ delay: i * 0.08, duration: 0.4, ease: "easeOut" }}
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}

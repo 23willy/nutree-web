@@ -5,6 +5,7 @@ export interface Board {
     lastEdited: string
     shared: boolean
     wordCount: number
+    characterCount: number
 }
 
 export const BOARDS: Board[] = [
@@ -15,6 +16,7 @@ export const BOARDS: Board[] = [
         lastEdited: "May 17, 2026",
         shared: false,
         wordCount: 842,
+        characterCount: 4891,
     },
     {
         slug: "research",
@@ -23,5 +25,6 @@ export const BOARDS: Board[] = [
         lastEdited: "May 15, 2026",
         shared: true,
         wordCount: 1204,
+        characterCount: 7318,
     },
 ]

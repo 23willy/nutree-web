@@ -1,5 +1,5 @@
 ## nutree 🌱
-**_Mindful nutrition made easy, quick, and planable._**
+**_Mindful nutrition made easy._**
 
 please note: this is a private prototype project, no commercial use or publication intended.
 
@@ -8,7 +8,7 @@ please note: this is a private prototype project, no commercial use or publicati
 - tbd
 
 ## stack
-- next.js (frontend) and nestjs (backend)
+- next.js (frontend) and encore (backend)
 - tailwindcss, shadcnui and gsap
 - postgresql, appwrite and redis
 - various cloudflare solutions

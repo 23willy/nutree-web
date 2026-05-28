@@ -61,6 +61,7 @@ import {validateApiKey} from "@/core/llm/utils/validateApiKey";
 import { cn } from "@/lib/utils";
 import ShinyText from "@/components/ui/ShinyText";
 import {useTranslation} from "@/settings/hooks/useTranslation";
+import Link from "next/link";
 
 type Language = (typeof LANGUAGES)[number]['value'];
 
@@ -361,7 +362,7 @@ export function SettingsView() {
     // TODO: allow user to access all data stored locally. -> visual interface to view and delete stored data (local storage, cookies, indexedDB, etc.) and provided API keys.
 
     return (
-        <div>
+        <div className="fixed bottom-4 left-4 z-40">
             <Dialog open={open} onOpenChange={(v) => v ? setSettingsDialogOpened() : setSettingsDialogClosed()}>
                 <DialogTrigger asChild={true}>
                     <Button variant="ghost" size="icon" aria-label="Open settings">
@@ -565,7 +566,7 @@ export function SettingsView() {
                                                     <EmptyDescription>
                                                         {(() => {
                                                             const [before, after] = (tApiKeys?.empty?.description ?? "").split("%link%");
-                                                            return <>{before}<a href="/blog/api-key" className="underline">{tApiKeys?.empty?.linkLabel}</a>{after}</>;
+                                                            return <>{before}<Link href="/blog/api-key" className="underline">{tApiKeys?.empty?.linkLabel}</Link>{after}</>;
                                                         })()}
                                                     </EmptyDescription>
                                                 </EmptyHeader>

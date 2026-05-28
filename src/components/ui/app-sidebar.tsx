@@ -22,6 +22,7 @@ import {
 import gsap from "gsap";
 
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import Link from "next/link";
 
 import DisplayModeSwitch from "@/settings/components/DisplayModeSwitch";
 
@@ -137,7 +138,7 @@ export function AppSidebar(
                                                     asChild isActive={subItem.isActive}
                                                     onClick={(e) => handleSectionTitleClick(e, subItem.id)}
                                                 >
-                                                    <a href={subItem.href}>{subItem.label}</a>
+                                                    <Link href={subItem.href ?? "#"}>{subItem.label}</Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
                                         ))}

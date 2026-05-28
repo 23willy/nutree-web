@@ -19,7 +19,7 @@ import { Underline } from "@tiptap/extension-underline";
 import { TaskList } from "@tiptap/extension-list";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Typography } from "@tiptap/extension-typography";
-import { Placeholder } from "@tiptap/extensions";
+import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorView } from "prosemirror-view";
@@ -33,16 +33,18 @@ import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
 import { Avatars } from "@/board/components/Avatars";
 
-export function TextEditor() {
+type Props = { slug?: string }
+
+export function TextEditor({ slug }: Props) {
   return (
     <ClientSideSuspense fallback={<DocumentSpinner />}>
-      <Editor />
+      <Editor slug={slug} />
     </ClientSideSuspense>
   );
 }
 
 // Collaborative text editor with simple rich text and live cursors
-export function Editor() {
+export function Editor({ slug }: Props) {
   const liveblocks = useLiveblocksExtension();
   const pendingImport = useStorage((root) => root.pendingImport);
   const clearPendingImport = useMutation(({ storage }) => {
@@ -130,7 +132,14 @@ export function Editor() {
       TextStyle,
       Color,
       Underline,
+      CharacterCount,
     ],
+    onUpdate({ editor: e }) {
+      if (!slug) return
+      const words = e.storage.characterCount.words()
+      const chars = e.storage.characterCount.characters()
+      localStorage.setItem(`nutree:board-stats:${slug}`, JSON.stringify({ words, chars }))
+    },
   });
 
   useEffect(() => {

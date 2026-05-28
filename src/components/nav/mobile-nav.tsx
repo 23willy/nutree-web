@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 import React from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Portal, PortalBackdrop } from "@/components/ui/nav/portal";
-import { navLinks } from "@/components/ui/nav/header";
+import { Portal, PortalBackdrop } from "@/components/nav/portal";
+import { navLinks } from "@/components/nav/header";
 import { XIcon, MenuIcon } from "lucide-react";
 
 export function MobileNav() {
@@ -43,7 +44,7 @@ export function MobileNav() {
 									key={link.label}
 									variant="ghost"
 								>
-									<a href={link.href}>{link.label}</a>
+									<Link href={link.href}>{link.label}</Link>
 								</Button>
 							))}
 						</div>

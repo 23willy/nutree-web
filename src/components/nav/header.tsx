@@ -1,21 +1,15 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useScroll } from "@/hooks/use-scroll";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MobileNav } from "@/components/ui/nav/mobile-nav";
+import { MobileNav } from "@/components/nav/mobile-nav";
 import ShinyText from "@/components/ui/ShinyText";
 import { useAuth } from "@/core/auth/hooks/useAuth";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { HelpCircle, LogOut, Settings } from "lucide-react";
-import { getInitials, getStaggerDelay } from "@/components/ui/nav/header.utils";
+import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 
 export const navLinks = [
     { label: "Chat", href: "/chat" },
@@ -51,7 +45,7 @@ function NavLink({ label, href, isActive, groupActive, staggerDelay, onHoverStar
     }, [showShimmer, staggerDelay]);
 
     return (
-        <a href={href} onMouseEnter={onHoverStart} onMouseLeave={onHoverEnd} className="px-2 py-1">
+        <Link href={href} onMouseEnter={onHoverStart} onMouseLeave={onHoverEnd} className="px-2 py-1">
             {shimmerVisible ? (
                 <ShinyText
                     text={label}
@@ -70,7 +64,7 @@ function NavLink({ label, href, isActive, groupActive, staggerDelay, onHoverStar
                     {label}
                 </span>
             )}
-        </a>
+        </Link>
     );
 }
 
@@ -103,22 +97,13 @@ function NavLinks() {
 function UserMenu() {
     const { current, loading, logout } = useAuth();
     const { setSettingsDialogOpened } = useSettingsStore();
-    const [open, setOpen] = useState(false);
-    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const scheduleClose = () => {
-        closeTimer.current = setTimeout(() => setOpen(false), 400);
-    };
-    const cancelClose = () => {
-        if (closeTimer.current) clearTimeout(closeTimer.current);
-    };
 
     if (loading) return <div className="size-7" />;
 
     if (!current) {
         return (
             <Button size="sm" variant="outline" asChild>
-                <a href="/login">Sign in</a>
+                <Link href="/login">Sign in</Link>
             </Button>
         );
     }
@@ -126,55 +111,32 @@ function UserMenu() {
     const initials = getInitials(current.name, current.email);
 
     return (
-        <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
-            <DropdownMenuTrigger asChild>
-                <button
-                    onMouseEnter={() => { cancelClose(); setOpen(true); }}
-                    onMouseLeave={scheduleClose}
-                    className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-medium text-foreground/80 hover:bg-foreground/15 transition-colors outline-none"
-                >
-                    {initials}
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-                align="end"
-                sideOffset={14}
-                onMouseEnter={cancelClose}
-                onMouseLeave={scheduleClose}
-                className="w-52 p-1 bg-linear-to-b from-[#52B788]/[0.14] to-[#52B788]/4 backdrop-blur-2xl border-[#52B788]/25"
-            >
-                <div className="px-2 py-2 border-b border-[#52B788]/15 mb-1">
-                    <p className="text-sm font-medium text-foreground/90 truncate">{current.name || "User"}</p>
-                    <p className="text-xs text-foreground/40 truncate">{current.email}</p>
+        <div className="group/menu relative">
+            <button className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-medium text-foreground/80 hover:bg-foreground/15 transition-colors outline-none">
+                {initials}
+            </button>
+            {/* Invisible bridge: fills the gap so hover stays unbroken while mouse travels to panel */}
+            <div className="absolute right-0 top-full h-[14px] w-52" />
+            <div className="pointer-events-none invisible opacity-0 group-hover/menu:pointer-events-auto group-hover/menu:visible group-hover/menu:opacity-100 transition-opacity duration-150 fixed top-14 right-6 md:right-12 z-50 w-52 rounded-md border border-border/60 bg-background p-1">
+                <div className="mb-1 border-b border-border/60 px-2 py-2">
+                    <p className="truncate text-sm font-medium text-foreground/90">{current.name || "User"}</p>
+                    <p className="truncate text-xs text-foreground/40">{current.email}</p>
                 </div>
-
-                <DropdownMenuItem
-                    onClick={() => setSettingsDialogOpened()}
-                    className="cursor-pointer text-foreground/70 focus:text-foreground/90"
-                >
+                <button onClick={() => setSettingsDialogOpened()} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <Settings className="size-3.5" />
                     Settings
-                </DropdownMenuItem>
-
-                <DropdownMenuItem
-                    className="cursor-pointer text-foreground/70 focus:text-foreground/90"
-                >
+                </button>
+                <Link href="/faq" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <HelpCircle className="size-3.5" />
                     Need help?
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator className="bg-white/8" />
-
-                <DropdownMenuItem
-                    onClick={logout}
-                    variant="destructive"
-                    className="cursor-pointer"
-                >
+                </Link>
+                <div className="-mx-1 my-1 h-px bg-border/60" />
+                <button onClick={logout} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive">
                     <LogOut className="size-3.5" />
                     Log out
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+                </button>
+            </div>
+        </div>
     );
 }
 
@@ -191,10 +153,10 @@ export function Header() {
             )}
         >
             <nav className="flex h-14 w-full items-center justify-between px-6 md:px-12">
-                <a href="/dashboard" className="flex items-baseline gap-0">
+                <Link href="/dashboard" className="flex items-baseline gap-0">
                     <span className="text-base font-semibold text-foreground tracking-tight">nutree</span>
                     <span className="text-base text-green-400">.</span>
-                </a>
+                </Link>
                 <div className="hidden items-center gap-1 md:flex">
                     <NavLinks />
                     <div className="ml-3">
