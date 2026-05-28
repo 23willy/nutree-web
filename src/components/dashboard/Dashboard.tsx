@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { MessageCircle, Map, NotebookPen, ChefHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/ui/MotionFooter";
+import { Header } from "@/components/ui/nav/header";
 import { useTranslation } from "@/settings/hooks/useTranslation";
 import { ContentSlider } from "@/components/dashboard/ContentSlider";
 
@@ -49,6 +50,7 @@ export function DashboardView() {
 
     return (
         <div>
+            <Header />
             <section className="relative min-h-[92vh] flex flex-col items-center justify-center p-6 overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none overflow-hidden">
                     <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/10 rounded-full mix-blend-normal filter blur-[128px] animate-pulse" />
