@@ -1,0 +1,65 @@
+{
+  "faq": {
+    "title": "Häufig gestellte Fragen",
+    "subtitle": "Alles, was du über nutree wissen musst",
+    "categories": {
+      "general": { "label": "Allgemein" },
+      "ai":      { "label": "KI" },
+      "privacy": { "label": "Datenschutz" }
+    },
+    "items": {
+      "what-is-nutree": {
+        "question": "Was ist nutree?",
+        "answer": "Placeholder lol"
+      },
+      "how-to-get-started": {
+        "question": "Wie fange ich an?",
+        "answer": "Erstelle ein kostenlosen Account, schließe das Onboarding ab und schon kannst du loslegen! nutree zeigt dir danach sofort lokale Supermarktangebote und hilft dir bei der Ernährungsplanung."
+      },
+      "is-it-free": {
+        "question": "Ist nutree kostenlos?",
+        "answer": "Ja. nutree ist vollständig kostenlos. Kernfunktionen werden immer kostenlos zugänglich sein."
+      },
+      "which-languages": {
+        "question": "Welche Sprachen werden unterstützt?",
+        "answer": "nutree unterstützt derzeit Englisch und Deutsch. Du kannst die Sprache jederzeit in den Einstellungen wechseln."
+      },
+      "what-can-ai-do": {
+        "question": "Was kann die KI für mich tun?",
+        "answer": "Der KI-Assistent kann Rezepte basierend auf deinen vorhandenen Zutaten vorschlagen, Ernährungsfragen beantworten, dir bei der Wochenplanung helfen und Einkaufslisten erstellen — alles in einer natürlichen Chat-Oberfläche."
+      },
+      "how-to-add-api-key": {
+        "question": "Wie füge ich meinen API-Schlüssel hinzu?",
+        "answer": "Öffne die Einstellungen und navigiere zum KI-Bereich. Füge deinen API-Schlüssel von deinem Anbieter (z. B. OpenAI, Anthropic, Google) in das Feld ein und speichere. nutree speichert ihn ausschließlich lokal in deinem Browser — er wird niemals an unsere Server übertragen."
+      },
+      "what-is-byok": {
+        "question": "Was ist BYOK?",
+        "answer": "BYOK steht für 'Bring Your Own Key'. Anstatt deine Anfragen über die Infrastruktur von nutree zu leiten, verbindest du dich direkt mit deinem KI-Anbieter über deinen eigenen API-Schlüssel. Das bedeutet: Du kontrollierst die Kosten, das Modell und die Daten — nutree ist nur die Oberfläche."
+      },
+      "can-i-trust-ai": {
+        "question": "Sind meine Daten beim Einsatz von KI sicher?",
+        "answer": "Ja. Dein API-Schlüssel wird ausschließlich in deinem Browser gespeichert, und deine Anfragen gehen direkt an deinen KI-Anbieter — nutree sieht oder protokolliert den Inhalt deiner Unterhaltungen niemals. Du kannst deinen Schlüssel jederzeit in den Einstellungen löschen."
+      },
+      "what-data-is-stored": {
+        "question": "Welche Daten werden gespeichert?",
+        "answer": "Mit 'Nur Essenzielle' speichert nutree ausschließlich deine Einstellungen und Zustände der Anwendung lokal in deinem Browser. Zudem werden dein Vor- und Nachname, deine E-Mail-Adresse und eine Account-ID gespeichert."
+      },
+      "can-i-delete-data": {
+        "question": "Kann ich meine Daten löschen?",
+        "answer": "Ja. In den Einstellungen kannst du die Speichereinwilligung jederzeit widerrufen, was alle lokal gespeicherten Daten sofort löscht. Um deinen Account und serverseitige Daten zu löschen, kontaktiere uns direkt."
+      },
+      "are-cookies-used": {
+        "question": "Werden Cookies verwendet?",
+        "answer": "Wir verwenden einen technisch notwendigen Session-Cookie, um dich eingeloggt zu halten. Optionale Analyse- oder Tracking-Cookies sind nur mit deiner ausdrücklichen Einwilligung aktiv, die du über das Cookie-Banner erteilst."
+      },
+      "where-is-data-stored": {
+        "question": "Wo werden meine Daten gespeichert?",
+        "answer": "Einstellungen werden im localStorage deines Browsers gespeichert. Deine Kontodaten liegen bei Appwrite, somit können wir nur deinen Vornamen, jedoch aber nicht deinen Nachnamen oder deine E-Mail-Adresse einsehen. Alle Daten die du mit unseren Servern synchronisiert hast, werden anonymisiert und ausschließlich in Deutschland und auf eigener Infrastruktur gespeichert."
+      }
+    },
+    "footer": {
+      "label": "Noch Fragen?",
+      "ctaLabel": "Schreib uns"
+    }
+  }
+}

@@ -1,0 +1,227 @@
+"use client";
+
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
+import { cn } from "@/lib/utils";
+
+export interface FAQItem {
+    id: string;
+    question: string;
+    answer: string;
+}
+
+export interface FAQCategory {
+    id: string;
+    label: string;
+    items: FAQItem[];
+}
+
+export interface FAQData {
+    title: string;
+    subtitle: string;
+    categories: FAQCategory[];
+    footer?: {
+        label: string;
+        ctaLabel: string;
+        ctaHref: string;
+    };
+}
+
+interface FAQSectionProps {
+    data: FAQData;
+    initialCategory?: string;
+    initialItem?: string;
+}
+
+export function FAQSection({ data, initialCategory, initialItem }: FAQSectionProps) {
+    const resolvedCategory = data.categories.find((c) => c.id === initialCategory)?.id ?? data.categories[0]?.id ?? "";
+    const [activeCategoryId, setActiveCategoryId] = useState(resolvedCategory);
+
+    const resolvedOpenIndex = (() => {
+        if (!initialItem) return 0;
+        const cat = data.categories.find((c) => c.id === resolvedCategory);
+        const idx = cat?.items.findIndex((i) => i.id === initialItem) ?? -1;
+        return idx >= 0 ? idx : 0;
+    })();
+    const [openIndex, setOpenIndex] = useState<number | null>(resolvedOpenIndex);
+    const baseId = useId();
+    const pillId = useId();
+
+    const activeCategory = data.categories.find((c) => c.id === activeCategoryId) ?? data.categories[0];
+
+    const handleCategoryChange = (id: string) => {
+        setActiveCategoryId(id);
+        setOpenIndex(0);
+    };
+
+    return (
+        <div className="w-full">
+
+            {/* Section A — header with ambient blobs */}
+            <section className="relative flex flex-col items-center justify-center px-6 md:px-12 pt-20 pb-16 overflow-hidden">
+                <div className="absolute inset-0 pointer-events-none">
+                    <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/8 rounded-full filter blur-[140px] animate-pulse" />
+                    <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/8 rounded-full filter blur-[140px] animate-pulse delay-700" />
+                    <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-teal-500/8 rounded-full filter blur-[100px] animate-pulse delay-1000" />
+                    {/* fade blobs into the divider cleanly */}
+                    <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-background" />
+                </div>
+
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="relative z-10 text-center max-w-2xl"
+                >
+                    <h1 className="mb-3 text-3xl font-bold tracking-tight text-foreground/90 sm:text-4xl md:text-5xl">
+                        {data.title}
+                    </h1>
+                    <p className="text-sm text-foreground/40 sm:text-base">
+                        {data.subtitle}
+                    </p>
+                </motion.div>
+            </section>
+
+            {/* Divider — A/B boundary */}
+            <div className="border-t border-border/40" />
+
+            {/* Pill — centered on the divider via -mt-5 (half of ~40px pill height) */}
+            <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.15 }}
+                className="relative z-20 flex justify-center -mt-5"
+            >
+                        <div
+                            role="tablist"
+                            aria-label={data.title}
+                            className="inline-flex gap-1 rounded-full border border-border/60 bg-background shadow-sm p-1"
+                        >
+                            {data.categories.map((category) => {
+                                const isActive = activeCategoryId === category.id;
+                                return (
+                                    <button
+                                        key={category.id}
+                                        role="tab"
+                                        aria-selected={isActive}
+                                        aria-controls={`${pillId}-panel-${category.id}`}
+                                        id={`${pillId}-tab-${category.id}`}
+                                        onClick={() => handleCategoryChange(category.id)}
+                                        className="relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                                    >
+                                        {isActive && (
+                                            <motion.span
+                                                layoutId={`${pillId}-active`}
+                                                className="absolute inset-0 rounded-full bg-background shadow-sm"
+                                                transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                                            />
+                                        )}
+                                        <span className={cn(
+                                            "relative z-10 transition-colors duration-300",
+                                            isActive ? "text-foreground" : "text-foreground/35"
+                                        )}>
+                                            {category.label}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+            </motion.div>
+
+            {/* Section B — content, pt-5 accounts for pill's bottom half */}
+            <section className="px-6 md:px-12 pt-5 pb-16">
+                <div className="mx-auto max-w-4xl">
+
+                    {/* Items panel */}
+                    <div
+                        role="tabpanel"
+                        id={`${pillId}-panel-${activeCategoryId}`}
+                        aria-labelledby={`${pillId}-tab-${activeCategoryId}`}
+                    >
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={activeCategoryId}
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.2 }}
+                                className="space-y-3"
+                            >
+                                {activeCategory?.items.map((item, index) => {
+                                    const questionId = `${baseId}-${activeCategoryId}-q-${index}`;
+                                    const answerId = `${baseId}-${activeCategoryId}-a-${index}`;
+                                    const isOpen = openIndex === index;
+
+                                    return (
+                                        <Card
+                                            key={item.id}
+                                            className="overflow-hidden bg-foreground/[0.02] backdrop-blur-sm border-border/60 hover:border-border/80 transition-colors duration-200"
+                                        >
+                                            <CardHeader>
+                                                <motion.button
+                                                    type="button"
+                                                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                                                    className="flex w-full items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                                    whileHover={{ x: 4 }}
+                                                    aria-expanded={isOpen}
+                                                    aria-controls={answerId}
+                                                    id={questionId}
+                                                >
+                                                    <span className="text-base font-semibold text-foreground/90">{item.question}</span>
+                                                    <motion.div
+                                                        animate={{ rotate: isOpen ? 180 : 0 }}
+                                                        transition={{ duration: 0.3 }}
+                                                        aria-hidden="true"
+                                                    >
+                                                        <ChevronDown className="h-4 w-4 shrink-0 text-foreground/40" />
+                                                    </motion.div>
+                                                </motion.button>
+                                            </CardHeader>
+
+                                            <AnimatePresence initial={false}>
+                                                {isOpen && (
+                                                    <motion.div
+                                                        initial={{ height: 0, opacity: 0 }}
+                                                        animate={{ height: "auto", opacity: 1 }}
+                                                        exit={{ height: 0, opacity: 0 }}
+                                                        transition={{ duration: 0.25, ease: "easeInOut" }}
+                                                        role="region"
+                                                        id={answerId}
+                                                        aria-labelledby={questionId}
+                                                    >
+                                                        <CardContent className="pt-0">
+                                                            <p className="text-sm leading-relaxed text-foreground/50">
+                                                                {item.answer}
+                                                            </p>
+                                                        </CardContent>
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
+                                        </Card>
+                                    );
+                                })}
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Footer CTA */}
+                    {data.footer && (
+                        <div className="mt-12 text-center">
+                            <p className="text-sm text-foreground/40">
+                                {data.footer.label}{" "}
+                                <a
+                                    href={data.footer.ctaHref}
+                                    className="font-medium text-foreground/70 underline-offset-4 hover:text-foreground/90 hover:underline transition-colors"
+                                >
+                                    {data.footer.ctaLabel}
+                                </a>
+                            </p>
+                        </div>
+                    )}
+                </div>
+            </section>
+        </div>
+    );
+}

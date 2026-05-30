@@ -1,0 +1,19 @@
+{
+  "categories": [
+    {
+      "id": "general",
+      "items": ["what-is-nutree", "how-to-get-started", "is-it-free", "which-languages"]
+    },
+    {
+      "id": "ai",
+      "items": ["what-can-ai-do", "how-to-add-api-key", "what-is-byok", "can-i-trust-ai"]
+    },
+    {
+      "id": "privacy",
+      "items": ["what-data-is-stored", "can-i-delete-data", "are-cookies-used", "where-is-data-stored"]
+    }
+  ],
+  "footer": {
+    "ctaHref": "mailto:hey@nutree.life"
+  }
+}

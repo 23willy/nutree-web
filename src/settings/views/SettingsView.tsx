@@ -473,7 +473,7 @@ export function SettingsView() {
                                         learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowOptionalCookies}
                                         onSelect={() => setAllowOptionalCookies(!allowOptionalCookies)}
-                                        privacyHref="/privacy"
+                                        privacyHref="/faq?category=privacy&open=are-cookies-used"
                                     />
 
                                     <SettingsToggleRow
@@ -490,7 +490,6 @@ export function SettingsView() {
                                         learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowAnalytics}
                                         onSelect={() => setAllowAnalytics(!allowAnalytics)}
-                                        privacyHref="/privacy#analytics"
                                     />
 
                                     <SettingsToggleRow
@@ -507,7 +506,7 @@ export function SettingsView() {
                                         learnMoreLabel={tPrivacy?.learnMore}
                                         active={allowLocalStorage}
                                         onSelect={() => setAllowLocalStorage(!allowLocalStorage)}
-                                        privacyHref="/privacy"
+                                        privacyHref="/faq?category=privacy&open=what-data-is-stored"
                                     />
 
                                     <SettingsToggleRow
@@ -530,7 +529,7 @@ export function SettingsView() {
                                         disabled={!allowLocalStorage}
                                         disabledHint={tPrivacy?.serverSync?.disabledHint}
                                         onSelect={() => setAllowServerSync(!allowServerSync)}
-                                        privacyHref="/privacy"
+                                        privacyHref="/faq?category=privacy&open=where-is-data-stored"
                                     />
                                 </CommandGroup>
 
@@ -566,7 +565,7 @@ export function SettingsView() {
                                                     <EmptyDescription>
                                                         {(() => {
                                                             const [before, after] = (tApiKeys?.empty?.description ?? "").split("%link%");
-                                                            return <>{before}<Link href="/blog/api-key" className="underline">{tApiKeys?.empty?.linkLabel}</Link>{after}</>;
+                                                            return <>{before}<Link href="/faq?category=ai&open=how-to-add-api-key" className="underline">{tApiKeys?.empty?.linkLabel}</Link>{after}</>;
                                                         })()}
                                                     </EmptyDescription>
                                                 </EmptyHeader>
