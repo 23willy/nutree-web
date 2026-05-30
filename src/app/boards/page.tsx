@@ -3,10 +3,15 @@
 import { motion } from "framer-motion";
 import BoardFolders from "@/components/ui/board-folders";
 import { MotionFooter } from "@/components/ui/MotionFooter";
+import { Header } from "@/components/nav/header";
+import { useTranslation } from "@/settings/hooks/useTranslation";
 
 export default function BoardsPage() {
+    const { t } = useTranslation("boards");
+
     return (
         <div>
+            <Header />
             <section className="relative min-h-[88vh] overflow-hidden">
                 <div className="relative z-10 flex flex-col gap-6 p-6">
 
@@ -16,7 +21,7 @@ export default function BoardsPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
                     >
-                        <h1 className="text-lg font-semibold text-foreground/90">Boards</h1>
+                        <h1 className="text-lg font-semibold text-foreground/90">{t("heading")}</h1>
                     </motion.div>
 
                     {/* Board selector */}

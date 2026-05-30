@@ -1,9 +1,15 @@
 "use client";
 
 import { AIChat } from "@/components/ui/Chat";
+import { Header } from "@/components/nav/header";
 
 export function ChatView() {
     return (
-        <AIChat></AIChat>
-    )
+        <div className="flex flex-col h-screen">
+            <Header />
+            <div className="flex-1 overflow-hidden min-h-0">
+                <AIChat />
+            </div>
+        </div>
+    );
 }

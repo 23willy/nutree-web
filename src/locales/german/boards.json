@@ -1,0 +1,15 @@
+{
+  "heading": "Deine Boards",
+  "folders": {
+    "shared": "Geteilt",
+    "private": "Privat",
+    "sharedDesc": "Jeder mit dem Link kann dieses Board anzeigen und bearbeiten.",
+    "privateDesc": "Nur du hast Zugriff auf dieses Board.",
+    "namePlaceholder": "Board-Name",
+    "createButton": "Board erstellen",
+    "words": "Wörter",
+    "chars": "Zeichen",
+    "deleteLabel": "Board löschen",
+    "openLink": "Öffnen →"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "emptyState": {
+    "heading": "Wie kann ich dir heute behilflich sein?",
+    "subtitle": "Nutze einen Befehl oder stelle eine Frage"
+  },
+  "input": {
+    "placeholder": "Frag nach Ernährung, Mahlzeiten, Rezepten…"
+  },
+  "chat": {
+    "botName": "Nutri",
+    "thinking": "Nutri denkt nach...",
+    "exporting": "Versuche dein Rezept zu exportieren..."
+  },
+  "models": {
+    "noKeys": "Keine API-Keys konfiguriert. Füge einen in den Einstellungen hinzu.",
+    "recommended": "Empfohlen",
+    "switchModel": "Modell wechseln"
+  },
+  "actions": {
+    "send": "Senden",
+    "export": "Exportieren",
+    "clearChat": "Chat leeren"
+  },
+  "commands": {
+    "macros":   { "label": "Makros",           "paramHint": "[Gericht oder Zutaten]" },
+    "mealplan": { "label": "Mahlzeitenplan",   "paramHint": "[Tage] [Präferenz]" },
+    "recipe":   { "label": "Rezept",           "paramHint": "[Gericht oder Zutaten]" },
+    "leftovers":{ "label": "Reste",            "paramHint": "[Zutaten, die du hast]" }
+  }
+}

@@ -8,8 +8,10 @@ import GooeySvgFilter from "@/components/fancy/filter/gooey-svg-filter"
 import { BOARDS, Board } from "@/data/boards"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/settings/hooks/useTranslation"
 
 export default function BoardFolders() {
+    const { t } = useTranslation("boards")
     const [boards, setBoards] = useState<Board[]>(BOARDS)
 
     useEffect(() => {
@@ -120,7 +122,7 @@ export default function BoardFolders() {
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between gap-4">
                                         <Input
-                                            placeholder="Board name"
+                                            placeholder={t("folders.namePlaceholder")}
                                             value={newTitle}
                                             onChange={e => setNewTitle(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && handleCreate()}
@@ -132,16 +134,14 @@ export default function BoardFolders() {
                                             className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-foreground/6 px-2.5 py-1 text-xs text-foreground/50 hover:bg-foreground/10 transition-colors"
                                         >
                                             {newShared ? (
-                                                <><Users className="size-3" strokeWidth={1.5} /> Shared</>
+                                                <><Users className="size-3" strokeWidth={1.5} /> {t("folders.shared")}</>
                                             ) : (
-                                                <><Lock className="size-3" strokeWidth={1.5} /> Private</>
+                                                <><Lock className="size-3" strokeWidth={1.5} /> {t("folders.private")}</>
                                             )}
                                         </button>
                                     </div>
                                     <p className="text-xs text-foreground/30 leading-relaxed">
-                                        {newShared
-                                            ? "Anyone with the link can view and edit this board."
-                                            : "Only you can access this board."}
+                                        {newShared ? t("folders.sharedDesc") : t("folders.privateDesc")}
                                     </p>
                                 </div>
 
@@ -152,7 +152,7 @@ export default function BoardFolders() {
                                         disabled={!newTitle.trim()}
                                         className="text-sm font-medium"
                                     >
-                                        Create board
+                                        {t("folders.createButton")}
                                     </Button>
                                 </div>
                             </motion.div>
@@ -172,9 +172,9 @@ export default function BoardFolders() {
                                         </h2>
                                         <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-foreground/6 px-2.5 py-1 text-xs text-foreground/50">
                                             {board!.shared ? (
-                                                <><Users className="size-3" strokeWidth={1.5} /> Shared</>
+                                                <><Users className="size-3" strokeWidth={1.5} /> {t("folders.shared")}</>
                                             ) : (
-                                                <><Lock className="size-3" strokeWidth={1.5} /> Private</>
+                                                <><Lock className="size-3" strokeWidth={1.5} /> {t("folders.private")}</>
                                             )}
                                         </span>
                                     </div>
@@ -186,12 +186,12 @@ export default function BoardFolders() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-4 text-xs text-foreground/30">
                                         <span>{board!.lastEdited}</span>
-                                        <span>{board!.wordCount.toLocaleString()} words</span>
-                                        <span>{board!.characterCount.toLocaleString()} chars</span>
+                                        <span>{board!.wordCount.toLocaleString()} {t("folders.words")}</span>
+                                        <span>{board!.characterCount.toLocaleString()} {t("folders.chars")}</span>
                                         <button
                                             onClick={() => handleDelete(activeTab)}
                                             className="text-foreground/25 hover:text-red-400 transition-colors"
-                                            aria-label="Delete board"
+                                            aria-label={t("folders.deleteLabel")}
                                         >
                                             <Trash2 className="size-3.5" strokeWidth={1.5} />
                                         </button>
@@ -200,7 +200,7 @@ export default function BoardFolders() {
                                         href={`/board?room=${board!.slug}`}
                                         className="text-sm font-medium text-foreground/50 hover:text-foreground/90 transition-colors"
                                     >
-                                        Open →
+                                        {t("folders.openLink")}
                                     </Link>
                                 </div>
                             </motion.div>

@@ -37,6 +37,7 @@ import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
 import { SettingsView } from "@/settings/views/SettingsView";
 
 import { useShallow } from "zustand/react/shallow";
+import { useTranslation } from "@/settings/hooks/useTranslation";
 
 interface UseAutoResizeTextareaProps {
     minHeight: number;
@@ -99,6 +100,7 @@ function ModelPicker({
     onSelect: (modelId: string) => void;
 }) {
     const getAPIKey = useAPIKeyStore((s) => s.getAPIKey);
+    const { t } = useTranslation("chat");
 
     const availableModels = [
         ...(getAPIKey("googleGemini")
@@ -109,7 +111,7 @@ function ModelPicker({
     return (
         <div className="bg-popover">
             {availableModels.length === 0 ? (
-                <p className="px-3 py-2 text-xs text-muted-foreground">No API keys configured — add one in Settings.</p>
+                <p className="px-3 py-2 text-xs text-muted-foreground">{t("models.noKeys")}</p>
             ) : (
                 <div className="overflow-y-auto max-h-56 py-1 scrollbar-thin-theme">
                     {availableModels.map((model, index) => {
@@ -138,7 +140,7 @@ function ModelPicker({
                                         <span className="font-medium">{model.label}</span>
                                         {model.recommended && (
                                             <span className="px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide rounded bg-green-500/15 text-green-600 dark:text-green-400/90 border border-green-500/20 leading-none">
-                                                Recommended
+                                                {t("models.recommended")}
                                             </span>
                                         )}
                                     </div>
@@ -306,13 +308,20 @@ export function AIChat() {
         setShowCommandPalette(false);
     };
 
+    const { t } = useTranslation("chat");
+    const cmdT = (prefix: string, field: "label" | "paramHint"): string | undefined => {
+        const key = `commands.${prefix.slice(1)}.${field}`;
+        const result = t(key);
+        return result === key ? undefined : result;
+    };
+
     const hasMessages = messages.length > 0;
 
     return (
         <div
             className={cn(
                 "flex flex-col w-full bg-transparent text-foreground relative overflow-hidden",
-                hasMessages ? "h-screen" : "min-h-screen items-center justify-center p-6"
+                hasMessages ? "h-full" : "min-h-full items-center justify-center p-6"
             )}
         >
             <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
@@ -355,7 +364,7 @@ export function AIChat() {
                                                 pauseOnHover={false}
                                                 className="text-xs font-semibold tracking-wide"
                                             >
-                                                Nutri
+                                                {t("chat.botName")}
                                             </GradientText>
                                         )}
                                         {msg.role === "error" ? (
@@ -446,7 +455,7 @@ export function AIChat() {
                                             pauseOnHover={false}
                                             className="text-sm font-semibold tracking-wide"
                                         >
-                                            {isExporting ? "Trying to export your recipe..." : "Nutri is thinking..."}
+                                            {isExporting ? t("chat.exporting") : t("chat.thinking")}
                                         </GradientText>
                                         <TypingDots />
                                     </motion.div>
@@ -516,7 +525,7 @@ export function AIChat() {
                                 className="inline-block"
                             >
                                 <h1 className="text-2xl font-semibold tracking-tight text-foreground/90">
-                                    How can I help you today?
+                                    {t("emptyState.heading")}
                                 </h1>
                             </motion.div>
                             <motion.p
@@ -525,7 +534,7 @@ export function AIChat() {
                                 animate={{ opacity: 1 }}
                                 transition={{ delay: 0.3 }}
                             >
-                                Type a command or ask a question
+                                {t("emptyState.subtitle")}
                             </motion.p>
                         </div>
                     </motion.div>
@@ -567,9 +576,9 @@ export function AIChat() {
                                                 <div className="w-5 h-5 flex items-center justify-center text-muted-foreground">
                                                     {cmd.icon}
                                                 </div>
-                                                <div className="font-medium">{cmd.label}</div>
+                                                <div className="font-medium">{cmdT(cmd.prefix, "label") ?? cmd.label}</div>
                                                 <div className="text-muted-foreground text-xs ml-1">
-                                                    {cmd.prefix}{cmd.paramHint ? ` ${cmd.paramHint}` : ""}
+                                                    {cmd.prefix}{cmd.paramHint ? ` ${cmdT(cmd.prefix, "paramHint") ?? cmd.paramHint}` : ""}
                                                 </div>
                                             </motion.div>
                                         ))}
@@ -611,7 +620,7 @@ export function AIChat() {
                                 onKeyDown={handleKeyDown}
                                 onFocus={() => setInputFocused(true)}
                                 onBlur={() => setInputFocused(false)}
-                                placeholder="Ask about nutrition, meals, recipes…"
+                                placeholder={t("input.placeholder")}
                                 aria-label="Chat input"
                                 className={cn(
                                     "w-full px-4 py-3",
@@ -645,7 +654,7 @@ export function AIChat() {
                                         "p-2 text-muted-foreground hover:text-foreground rounded-lg transition-colors relative group",
                                         showModelPicker && "bg-foreground/10 text-foreground"
                                     )}
-                                    title="Switch model"
+                                    title={t("models.switchModel")}
                                 >
                                     <Bot className="w-4 h-4" />
                                     <motion.span
@@ -697,7 +706,7 @@ export function AIChat() {
                                         onClick={clearChat}
                                         whileTap={{ scale: 0.94 }}
                                         className="p-2 text-muted-foreground hover:text-foreground rounded-lg transition-colors relative group"
-                                        title="Clear chat"
+                                        title={t("actions.clearChat")}
                                     >
                                         <XIcon className="w-4 h-4" />
                                     </motion.button>
@@ -723,7 +732,7 @@ export function AIChat() {
                                             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-green-400 hover:text-green-300 bg-green-400/10 hover:bg-green-400/15 rounded-lg transition-colors"
                                         >
                                             <ShoppingCart className="w-3.5 h-3.5" />
-                                            Export
+                                            {t("actions.export")}
                                         </motion.button>
                                     )}
                                 </AnimatePresence>
@@ -747,7 +756,7 @@ export function AIChat() {
                                     ) : (
                                         <SendIcon className="w-4 h-4" />
                                     )}
-                                    <span>Send</span>
+                                    <span>{t("actions.send")}</span>
                                 </motion.button>
                             </div>
                         </div>
@@ -765,7 +774,7 @@ export function AIChat() {
                                     transition={{ delay: index * 0.1 }}
                                 >
                                     {cmd.icon}
-                                    <span>{cmd.label}</span>
+                                    <span>{cmdT(cmd.prefix, "label") ?? cmd.label}</span>
                                     <motion.div
                                         className="absolute inset-0 border border-border/50 rounded-lg"
                                         initial={false}

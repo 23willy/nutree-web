@@ -1,0 +1,30 @@
+{
+  "emptyState": {
+    "heading": "How can I help you today?",
+    "subtitle": "Type a command or ask a question"
+  },
+  "input": {
+    "placeholder": "Ask about nutrition, meals, recipes…"
+  },
+  "chat": {
+    "botName": "Nutri",
+    "thinking": "Nutri is thinking...",
+    "exporting": "Trying to export your recipe..."
+  },
+  "models": {
+    "noKeys": "No API keys configured. Add one in Settings.",
+    "recommended": "Recommended",
+    "switchModel": "Switch model"
+  },
+  "actions": {
+    "send": "Send",
+    "export": "Export",
+    "clearChat": "Clear chat"
+  },
+  "commands": {
+    "macros":   { "label": "Macros",       "paramHint": "[meal or ingredients]" },
+    "mealplan": { "label": "Meal Plan",    "paramHint": "[days] [preference]" },
+    "recipe":   { "label": "Recipe",       "paramHint": "[dish or ingredients]" },
+    "leftovers":{ "label": "Leftovers",    "paramHint": "[ingredients you have]" }
+  }
+}
