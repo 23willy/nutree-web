@@ -160,11 +160,10 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                             className="overflow-hidden bg-foreground/[0.02] backdrop-blur-sm border-border/60 hover:border-border/80 transition-colors duration-200"
                                         >
                                             <CardHeader>
-                                                <motion.button
+                                                <button
                                                     type="button"
                                                     onClick={() => setOpenIndex(isOpen ? null : index)}
                                                     className="flex w-full items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                                                    whileHover={{ x: 4 }}
                                                     aria-expanded={isOpen}
                                                     aria-controls={answerId}
                                                     id={questionId}
@@ -174,10 +173,11 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                                         animate={{ rotate: isOpen ? 180 : 0 }}
                                                         transition={{ duration: 0.3 }}
                                                         aria-hidden="true"
+                                                        className="shrink-0"
                                                     >
-                                                        <ChevronDown className="h-4 w-4 shrink-0 text-foreground/40" />
+                                                        <ChevronDown className="h-4 w-4 text-foreground/40" />
                                                     </motion.div>
-                                                </motion.button>
+                                                </button>
                                             </CardHeader>
 
                                             <AnimatePresence initial={false}>
@@ -187,6 +187,7 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                                         animate={{ height: "auto", opacity: 1 }}
                                                         exit={{ height: 0, opacity: 0 }}
                                                         transition={{ duration: 0.25, ease: "easeInOut" }}
+                                                        style={{ overflow: "hidden" }}
                                                         role="region"
                                                         id={answerId}
                                                         aria-labelledby={questionId}

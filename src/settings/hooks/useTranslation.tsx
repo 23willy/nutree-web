@@ -11,9 +11,11 @@ import englishMap from "@/locales/english/map.json";
 import englishDashboard from "@/locales/english/dashboard.json";
 import englishTermsOfService from "@/locales/english/termsOfService.json";
 import englishFaq from "@/locales/english/faq.json";
+import englishChat from "@/locales/english/chat.json";
+import englishBoards from "@/locales/english/boards.json";
 
 // Types for Namespaces and Languages
-type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map" | "dashboard" | "termsOfService" | "faq";
+type Namespace = "settings" | "legal" | "common" | "feedback" | "imprint" | "onboarding" | "map" | "dashboard" | "termsOfService" | "faq" | "chat" | "boards";
 type Language = "english" | "german";
 
 type Translations = Record<string, unknown>;
@@ -29,6 +31,8 @@ const englishDefaults: Record<Namespace, Translations> = {
     dashboard: englishDashboard,
     termsOfService: englishTermsOfService,
     faq: englishFaq,
+    chat: englishChat,
+    boards: englishBoards,
 };
 
 // Mapping of Namespaces to their types -> allows type safe access
@@ -43,6 +47,8 @@ type TranslationsByNamespace = {
     dashboard: typeof englishDashboard;
     termsOfService: typeof englishTermsOfService;
     faq: typeof englishFaq;
+    chat: typeof englishChat;
+    boards: typeof englishBoards;
 }
 
 // Normalization of either default or direct object into Translations format
