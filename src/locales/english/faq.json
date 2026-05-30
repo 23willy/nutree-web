@@ -1,0 +1,65 @@
+{
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you need to know about nutree",
+    "categories": {
+      "general": { "label": "General" },
+      "ai":      { "label": "AI" },
+      "privacy": { "label": "Privacy & Data" }
+    },
+    "items": {
+      "what-is-nutree": {
+        "question": "What is nutree?",
+        "answer": "nutree is a personal nutrition companion that helps you plan meals, track ingredients, discover supermarket offers near you, and collaborate on grocery lists with others — all in one place."
+      },
+      "how-to-get-started": {
+        "question": "How do I get started?",
+        "answer": "Create a free account and complete the short onboarding to set your city and preferences. nutree will immediately show you local supermarket offers and help you plan your nutrition."
+      },
+      "is-it-free": {
+        "question": "Is nutree free to use?",
+        "answer": "Yes — nutree is completely free. There are no paywalls, subscriptions, or hidden charges."
+      },
+      "which-languages": {
+        "question": "Which languages are supported?",
+        "answer": "nutree currently supports English and German. You can switch languages at any time in Settings."
+      },
+      "what-can-ai-do": {
+        "question": "What can the AI do for me?",
+        "answer": "The AI assistant can suggest recipes based on ingredients you already have, answer nutrition questions, help you plan meals for the week, and generate shopping lists — all in a conversational chat interface."
+      },
+      "how-to-add-api-key": {
+        "question": "How do I add my API key?",
+        "answer": "Open Settings and navigate to the AI section. Paste your API key from your provider (e.g. OpenAI, Anthropic, Google) into the field and save. nutree stores it locally in your browser — it is never sent to our servers."
+      },
+      "what-is-byok": {
+        "question": "What is BYOK?",
+        "answer": "BYOK stands for Bring Your Own Key. Instead of routing your requests through nutree's infrastructure, you connect directly to your chosen AI provider using your own API key. This means you control the costs, the model, and the data — nutree is just the interface."
+      },
+      "can-i-trust-ai": {
+        "question": "Is my data safe when using AI?",
+        "answer": "Yes. Your API key is stored only in your browser and your requests go directly to your AI provider — nutree never sees or logs the content of your conversations. You can also clear your key at any time from Settings."
+      },
+      "what-data-is-stored": {
+        "question": "What data does nutree store?",
+        "answer": "With 'Essential only', nutree stores only your preferences (theme, language, city) locally in your browser. With full consent, it additionally syncs your profile and saved data to our servers."
+      },
+      "can-i-delete-data": {
+        "question": "Can I delete my data?",
+        "answer": "Yes. In Settings, you can revoke storage consent at any time, which immediately clears all locally stored data. To delete your account and server-side data, contact us directly."
+      },
+      "are-cookies-used": {
+        "question": "Are cookies used?",
+        "answer": "We use a strictly necessary session cookie to keep you logged in. Optional analytics or tracking cookies are only active with your explicit consent, which you grant via the cookie banner."
+      },
+      "where-is-data-stored": {
+        "question": "Where is my data stored?",
+        "answer": "Preferences are stored in your browser's localStorage. Your account data lives on our servers via Appwrite, hosted in the EU. No data is ever sold or shared with third parties."
+      }
+    },
+    "footer": {
+      "label": "Still have questions?",
+      "ctaLabel": "Get in touch"
+    }
+  }
+}
