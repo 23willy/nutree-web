@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
 import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@/components/ui/map";
 import type { FeatureCollection, Point } from "geojson";
+import { cn } from "@/lib/utils";
 
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
@@ -17,7 +17,11 @@ type MapViewport = {
     pitch?: number;
 };
 
-export default function MapView() {
+interface MapViewProps {
+    className?: string;
+}
+
+export default function MapView({ className }: MapViewProps = {}) {
     const settingsStore = useSettingsStore();
     const {
         supermarkets,
@@ -28,6 +32,8 @@ export default function MapView() {
         preferredCity,
         preferredRadius,
         preferredSupermarketChains,
+        activeFilters,
+        setActiveFilters,
         userLocation,
     } = useMapStore();
 
@@ -58,8 +64,12 @@ export default function MapView() {
         [setLastBbox]
     );
 
-    const filteredSupermarkets = preferredSupermarketChains.length > 0
-        ? supermarkets.filter((s) => preferredSupermarketChains.includes(s.brand.toLowerCase()))
+    const effectiveBrands = activeFilters.brands?.length
+        ? activeFilters.brands
+        : preferredSupermarketChains;
+
+    const filteredSupermarkets = effectiveBrands.length > 0
+        ? supermarkets.filter((s) => effectiveBrands.includes(s.brand.toLowerCase()))
         : supermarkets;
 
     const geoJson: FeatureCollection<Point> = {
@@ -74,7 +84,7 @@ export default function MapView() {
     const circleCenter = userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center;
 
     return (
-        <Card className="overflow-hidden h-100 md:h-137.5 lg:h-150">
+        <div className={cn("overflow-hidden relative", className ?? "h-100 md:h-137.5 lg:h-150")}>
             <Map
                 viewport={viewport}
                 onViewportChange={handleViewportChange}
@@ -109,7 +119,10 @@ export default function MapView() {
                     pointColor="#4ade80"
                     onPointClick={(feature) => {
                         const match = supermarkets.find((s) => s.id === feature.properties?.id);
-                        if (match) setSelectedSupermarket(match);
+                        if (match) {
+                            setSelectedSupermarket(match);
+                            setActiveFilters({ brands: [match.brand.toLowerCase()] });
+                        }
                     }}
                 />
             </Map>
@@ -126,6 +139,6 @@ export default function MapView() {
                     </button>
                 </div>
             )}
-        </Card>
+        </div>
     );
 }

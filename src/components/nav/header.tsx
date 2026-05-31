@@ -117,7 +117,7 @@ function UserMenu() {
             </button>
             {/* Invisible bridge: fills the gap so hover stays unbroken while mouse travels to panel */}
             <div className="absolute right-0 top-full h-[14px] w-52" />
-            <div className="pointer-events-none invisible opacity-0 group-hover/menu:pointer-events-auto group-hover/menu:visible group-hover/menu:opacity-100 transition-opacity duration-150 fixed top-14 right-6 md:right-12 z-50 w-52 rounded-md border border-border/60 bg-background p-1">
+            <div className="pointer-events-none invisible opacity-0 group-hover/menu:pointer-events-auto group-hover/menu:visible group-hover/menu:opacity-100 transition-opacity duration-150 absolute top-full right-0 mt-[14px] z-50 w-52 rounded-md border border-border/60 bg-background p-1">
                 <div className="mb-1 border-b border-border/60 px-2 py-2">
                     <p className="truncate text-sm font-medium text-foreground/90">{current.name || "User"}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>
