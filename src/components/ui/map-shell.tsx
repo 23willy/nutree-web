@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, Loader2, Package, Plus, Search } from "lucide-react";
+import { Clock, Globe, Loader2, Package, Phone, Plus, Search, Wifi, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Header } from "@/components/nav/header";
@@ -324,6 +324,143 @@ function BrandFilterBar({
     );
 }
 
+// ─── Open/closed helper ────────────────────────────────────────────────────────
+
+function isOpenNow(openingHours?: string): boolean | null {
+    if (!openingHours) return null;
+    const now = new Date();
+    const jsDay = now.getDay(); // 0=Sun
+    const osmDay = jsDay === 0 ? 6 : jsDay - 1; // Mo=0…Su=6
+    const cur = now.getHours() * 60 + now.getMinutes();
+    const IDX: Record<string, number> = { Mo:0, Tu:1, We:2, Th:3, Fr:4, Sa:5, Su:6 };
+    let parsed = false;
+
+    for (const rule of openingHours.split(";").map(r => r.trim())) {
+        if (/\boff\b/i.test(rule)) continue;
+        const m = rule.match(/([A-Z][a-z])(?:-([A-Z][a-z]))?\s+(\d{2}):(\d{2})-(\d{2}):(\d{2})/);
+        if (!m) continue;
+        parsed = true;
+        const s = IDX[m[1]] ?? -1;
+        const e = m[2] !== undefined ? (IDX[m[2]] ?? -1) : s;
+        if (s === -1 || e === -1) continue;
+        const inDay = s <= e ? osmDay >= s && osmDay <= e : osmDay >= s || osmDay <= e;
+        const open = parseInt(m[3]) * 60 + parseInt(m[4]);
+        const close = parseInt(m[5]) * 60 + parseInt(m[6]);
+        if (inDay && cur >= open && cur < close) return true;
+    }
+    return parsed ? false : null;
+}
+
+// ─── Supermarket info panel ────────────────────────────────────────────────────
+
+function SupermarketInfoPanel() {
+    const { selectedSupermarket, setSelectedSupermarket } = useMapStore();
+    const s = selectedSupermarket;
+
+    return (
+        <AnimatePresence>
+            {s && (
+                // Outer: slides up on open, down on close — no key so it stays mounted when switching stores
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute bottom-4 left-4 right-4 md:right-auto md:w-72 z-10 rounded-xl border border-border/60 bg-background/90 backdrop-blur-xl shadow-lg overflow-hidden"
+                >
+                    {/* Inner: crossfades content when switching between stores */}
+                    <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                            key={s.id}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.12 }}
+                            className="p-4"
+                        >
+                            {/* Header */}
+                            <div className="flex items-start justify-between gap-3 mb-3">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <p className="text-sm font-semibold text-foreground/90 leading-snug">{s.name}</p>
+                                        {(() => {
+                                            const open = isOpenNow(s.openingHours);
+                                            if (open === null) return null;
+                                            return (
+                                                <span className={cn(
+                                                    "text-[10px] px-1.5 py-0.5 rounded-full leading-none",
+                                                    open
+                                                        ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                                                        : "bg-foreground/6 text-foreground/40"
+                                                )}>
+                                                    {open ? "Geöffnet" : "Geschlossen"}
+                                                </span>
+                                            );
+                                        })()}
+                                    </div>
+                                    {s.address && (
+                                        <p className="text-xs text-foreground/45 mt-0.5 leading-snug">
+                                            {s.address.street} {s.address.housenumber},{" "}
+                                            {s.address.postcode} {s.address.city}
+                                        </p>
+                                    )}
+                                </div>
+                                <button
+                                    onClick={() => setSelectedSupermarket(null)}
+                                    className="shrink-0 p-0.5 text-foreground/30 hover:text-foreground/70 transition-colors"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                </button>
+                            </div>
+
+                            {/* Details */}
+                            <div className="space-y-1.5">
+                                {s.openingHours && (
+                                    <div className="flex items-start gap-2 text-xs text-foreground/60">
+                                        <Clock className="h-3.5 w-3.5 shrink-0 mt-px text-foreground/30" />
+                                        <span className="leading-snug">{s.openingHours}</span>
+                                    </div>
+                                )}
+                                {s.phone && (
+                                    <div className="flex items-center gap-2 text-xs text-foreground/60">
+                                        <Phone className="h-3.5 w-3.5 shrink-0 text-foreground/30" />
+                                        <a href={`tel:${s.phone}`} className="hover:text-foreground/90 transition-colors">{s.phone}</a>
+                                    </div>
+                                )}
+                                {s.website && (
+                                    <div className="flex items-center gap-2 text-xs text-foreground/60">
+                                        <Globe className="h-3.5 w-3.5 shrink-0 text-foreground/30" />
+                                        <a href={s.website} target="_blank" rel="noopener noreferrer" className="hover:text-foreground/90 transition-colors truncate">
+                                            {s.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Badges */}
+                            {(s.wheelchair === "yes" || s.internetAccess) && (
+                                <div className="flex gap-1.5 mt-3 pt-3 border-t border-border/30">
+                                    {s.wheelchair === "yes" && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/[0.03]">
+                                            Barrierefrei
+                                        </span>
+                                    )}
+                                    {s.internetAccess && (
+                                        <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/[0.03]">
+                                            <Wifi className="h-2.5 w-2.5" />
+                                            WLAN
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+                        </motion.div>
+                    </AnimatePresence>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
+}
+
 // ─── Shell ─────────────────────────────────────────────────────────────────────
 
 export function MapShell() {
@@ -346,6 +483,7 @@ export function MapShell() {
                 {/* Map */}
                 <div className="h-64 shrink-0 md:h-auto md:flex-1 relative order-1 md:order-2">
                     <MapView className="h-full" />
+                    <SupermarketInfoPanel />
                 </div>
 
                 {/* Offers sidebar */}

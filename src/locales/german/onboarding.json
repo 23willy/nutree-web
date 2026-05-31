@@ -30,7 +30,8 @@
         "error": "Bitte wähle dein Geschlecht aus.",
         "options": {
           "male": "Männlich",
-          "female": "Weiblich"
+          "female": "Weiblich",
+          "other": "Divers"
         }
       }
     },

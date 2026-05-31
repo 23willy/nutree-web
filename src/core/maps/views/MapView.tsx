@@ -9,6 +9,9 @@ import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { DEFAULT_CITY } from "@/core/maps/types/City";
 import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer";
+import { parseOsmSupermarkets, type OsmData } from "@/core/maps/utils/parseOsmSupermarkets";
+import reweData from "@/data/maps/rewe.json";
+import lidlData from "@/data/maps/lidl.json";
 
 type MapViewport = {
     center: [number, number];
@@ -25,6 +28,7 @@ export default function MapView({ className }: MapViewProps = {}) {
     const settingsStore = useSettingsStore();
     const {
         supermarkets,
+        setSupermarkets,
         setLastBbox,
         selectedSupermarket,
         setSelectedSupermarket,
@@ -36,6 +40,14 @@ export default function MapView({ className }: MapViewProps = {}) {
         setActiveFilters,
         userLocation,
     } = useMapStore();
+
+    useEffect(() => {
+        setSupermarkets([
+            ...parseOsmSupermarkets(reweData as OsmData),
+            ...parseOsmSupermarkets(lidlData as OsmData),
+        ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const [viewport, setViewport] = useState<MapViewport>({
         center: DEFAULT_CITY.center,
@@ -72,14 +84,17 @@ export default function MapView({ className }: MapViewProps = {}) {
         ? supermarkets.filter((s) => effectiveBrands.includes(s.brand.toLowerCase()))
         : supermarkets;
 
-    const geoJson: FeatureCollection<Point> = {
+    const toGeoJson = (items: typeof filteredSupermarkets): FeatureCollection<Point> => ({
         type: "FeatureCollection",
-        features: filteredSupermarkets.map((s) => ({
+        features: items.map((s) => ({
             type: "Feature",
             geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
             properties: { id: s.id, name: s.name, brand: s.brand },
         })),
-    };
+    });
+
+    const reweGeoJson = toGeoJson(filteredSupermarkets.filter((s) => s.brand === "rewe"));
+    const lidlGeoJson = toGeoJson(filteredSupermarkets.filter((s) => s.brand === "lidl"));
 
     const circleCenter = userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center;
 
@@ -114,9 +129,21 @@ export default function MapView({ className }: MapViewProps = {}) {
                 )}
 
                 <MapClusterLayer
-                    data={geoJson}
-                    clusterColors={["#4ade80", "#fbbf24", "#f87171"]}
-                    pointColor="#4ade80"
+                    data={reweGeoJson}
+                    clusterColors={["#fca5a5", "#e2001a", "#7f1d1d"]}
+                    pointColor="#e2001a"
+                    onPointClick={(feature) => {
+                        const match = supermarkets.find((s) => s.id === feature.properties?.id);
+                        if (match) {
+                            setSelectedSupermarket(match);
+                            setActiveFilters({ brands: [match.brand.toLowerCase()] });
+                        }
+                    }}
+                />
+                <MapClusterLayer
+                    data={lidlGeoJson}
+                    clusterColors={["#bfdbfe", "#0050aa", "#1e3a5f"]}
+                    pointColor="#0050aa"
                     onPointClick={(feature) => {
                         const match = supermarkets.find((s) => s.id === feature.properties?.id);
                         if (match) {
@@ -127,18 +154,6 @@ export default function MapView({ className }: MapViewProps = {}) {
                 />
             </Map>
 
-            {selectedSupermarket && (
-                <div className="absolute bottom-4 left-4 z-10 rounded-lg bg-white px-3 py-2 shadow-md text-sm">
-                    <strong>{selectedSupermarket.name}</strong>
-                    <span className="ml-2 text-muted-foreground">{selectedSupermarket.brand}</span>
-                    <button
-                        className="ml-3 text-xs text-gray-400 hover:text-gray-600"
-                        onClick={() => setSelectedSupermarket(null)}
-                    >
-                        ✕
-                    </button>
-                </div>
-            )}
         </div>
     );
 }
