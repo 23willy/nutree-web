@@ -24,7 +24,7 @@ const STYLES = `
 }
 `;
 
-const links = ["About", "Our Mission", "Privacy Policy", "Terms of Service"];
+const links = ["About", "Our Mission", "Legal notice", "Terms of Service"];
 
 const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
 const quickLinks: { label: string; href: string }[] = [

@@ -15,7 +15,7 @@ export const navLinks = [
     { label: "Chat", href: "/chat" },
     { label: "Map", href: "/map" },
     { label: "Recipes", href: "/recipes" },
-    { label: "Board", href: "/boards" },
+    { label: "Boards", href: "/boards" },
 ];
 
 const SHINE_SPEED = 0.5;
