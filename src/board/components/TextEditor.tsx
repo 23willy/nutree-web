@@ -31,7 +31,6 @@ import styles from "./TextEditor.module.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
-import { Avatars } from "@/board/components/Avatars";
 
 type Props = { slug?: string }
 
@@ -156,7 +155,6 @@ export function Editor({ slug }: Props) {
     <div className={`${styles.container} tiptap-root`}>
       <div className={styles.editorHeader}>
         <StaticToolbar editor={editor} />
-        <Avatars />
       </div>
       <div className={styles.editorPanel}>
         <SelectionToolbar editor={editor} />

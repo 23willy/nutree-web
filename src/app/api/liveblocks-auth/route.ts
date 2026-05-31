@@ -21,14 +21,21 @@ export async function POST(req: NextRequest) {
   return new Response(body, { status });
 }
 
-async function getUserFromRequest(_req: NextRequest) {
-  // TODO: pull real identity from Appwrite session cookie
+function colorFromId(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
+  return `hsl(${Math.abs(hash) % 360}, 70%, 60%)`;
+}
+
+async function getUserFromRequest(req: NextRequest) {
+  const body = await req.json().catch(() => ({}));
+  const userId: string = body.userId ?? `guest-${Math.random().toString(36).slice(2, 8)}`;
   return {
-    userId: `guest-${Math.random().toString(36).slice(2, 8)}`,
+    userId,
     userInfo: {
-      name: "Guest",
-      color: "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0"),
-      avatar: "",
+      name: body.name ?? "Guest",
+      color: colorFromId(userId),
+      avatar: body.avatar ?? "",
     },
   };
 }
