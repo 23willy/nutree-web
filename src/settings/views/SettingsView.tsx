@@ -6,7 +6,6 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
-    DialogTrigger
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -33,7 +32,6 @@ import {
     Sun,
     Eye,
     EyeOff,
-    Settings,
     Lock,
     CheckCircle2,
     XCircle,
@@ -362,13 +360,7 @@ export function SettingsView() {
     // TODO: allow user to access all data stored locally. -> visual interface to view and delete stored data (local storage, cookies, indexedDB, etc.) and provided API keys.
 
     return (
-        <div className="fixed bottom-4 left-4 z-40">
-            <Dialog open={open} onOpenChange={(v) => v ? setSettingsDialogOpened() : setSettingsDialogClosed()}>
-                <DialogTrigger asChild={true}>
-                    <Button variant="ghost" size="icon" aria-label="Open settings">
-                        <Settings size={16} />
-                    </Button>
-                </DialogTrigger>
+        <Dialog open={open} onOpenChange={(v) => v ? setSettingsDialogOpened() : setSettingsDialogClosed()}>
                 <DialogContent
                     aria-description="Interface for changing settings and preferences for the application"
                     aria-describedby="settings-dialog-description"
@@ -637,7 +629,6 @@ export function SettingsView() {
                         </Command>
                     </div>
                 </DialogContent>
-            </Dialog>
-        </div>
+        </Dialog>
     );
 }

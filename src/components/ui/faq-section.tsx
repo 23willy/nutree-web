@@ -1,6 +1,5 @@
 "use client";
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
@@ -60,25 +59,25 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
         <div className="w-full">
 
             {/* Section A — header with ambient blobs */}
-            <section className="relative flex flex-col items-center justify-center px-6 md:px-12 pt-20 pb-16 overflow-hidden">
+            <section className="relative flex flex-col items-center justify-center px-6 md:px-12 pt-14 pb-14 overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none">
                     <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/8 rounded-full filter blur-[140px] animate-pulse" />
                     <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/8 rounded-full filter blur-[140px] animate-pulse delay-700" />
                     <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-teal-500/8 rounded-full filter blur-[100px] animate-pulse delay-1000" />
                     {/* fade blobs into the divider cleanly */}
-                    <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-background" />
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-b from-transparent to-background" />
                 </div>
 
                 <motion.div
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
-                    className="relative z-10 text-center max-w-2xl"
+                    className="relative z-10 text-center max-w-3xl"
                 >
-                    <h1 className="mb-3 text-3xl font-bold tracking-tight text-foreground/90 sm:text-4xl md:text-5xl">
+                    <h1 className="mb-2 text-3xl font-semibold tracking-tight text-foreground/90">
                         {data.title}
                     </h1>
-                    <p className="text-sm text-foreground/40 sm:text-base">
+                    <p className="text-sm text-foreground/40">
                         {data.subtitle}
                     </p>
                 </motion.div>
@@ -155,52 +154,66 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                     const isOpen = openIndex === index;
 
                                     return (
-                                        <Card
+                                        <div
                                             key={item.id}
-                                            className="overflow-hidden bg-foreground/[0.02] backdrop-blur-sm border-border/60 hover:border-border/80 transition-colors duration-200"
+                                            className={cn(
+                                                "overflow-hidden rounded-xl border bg-foreground/[0.02] backdrop-blur-sm transition-colors duration-200",
+                                                isOpen ? "border-border/80" : "border-border/50 hover:border-border/70"
+                                            )}
                                         >
-                                            <CardHeader>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setOpenIndex(isOpen ? null : index)}
-                                                    className="flex w-full items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                                                    aria-expanded={isOpen}
-                                                    aria-controls={answerId}
-                                                    id={questionId}
+                                            <button
+                                                type="button"
+                                                onClick={() => setOpenIndex(isOpen ? null : index)}
+                                                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                                aria-expanded={isOpen}
+                                                aria-controls={answerId}
+                                                id={questionId}
+                                            >
+                                                <span className={cn(
+                                                    "text-sm transition-colors duration-200",
+                                                    isOpen ? "font-semibold text-foreground/90" : "font-medium text-foreground/75"
+                                                )}>{item.question}</span>
+                                                <motion.div
+                                                    animate={{ rotate: isOpen ? 180 : 0 }}
+                                                    transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                                                    aria-hidden="true"
+                                                    className="shrink-0"
                                                 >
-                                                    <span className="text-base font-semibold text-foreground/90">{item.question}</span>
-                                                    <motion.div
-                                                        animate={{ rotate: isOpen ? 180 : 0 }}
-                                                        transition={{ duration: 0.3 }}
-                                                        aria-hidden="true"
-                                                        className="shrink-0"
-                                                    >
-                                                        <ChevronDown className="h-4 w-4 text-foreground/40" />
-                                                    </motion.div>
-                                                </button>
-                                            </CardHeader>
+                                                    <ChevronDown className={cn(
+                                                        "h-4 w-4 transition-colors duration-200",
+                                                        isOpen ? "text-foreground/60" : "text-foreground/30"
+                                                    )} />
+                                                </motion.div>
+                                            </button>
 
                                             <AnimatePresence initial={false}>
                                                 {isOpen && (
                                                     <motion.div
-                                                        initial={{ height: 0, opacity: 0 }}
-                                                        animate={{ height: "auto", opacity: 1 }}
-                                                        exit={{ height: 0, opacity: 0 }}
-                                                        transition={{ duration: 0.25, ease: "easeInOut" }}
+                                                        initial={{ height: 0 }}
+                                                        animate={{ height: "auto" }}
+                                                        exit={{ height: 0 }}
+                                                        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                                                         style={{ overflow: "hidden" }}
                                                         role="region"
                                                         id={answerId}
                                                         aria-labelledby={questionId}
                                                     >
-                                                        <CardContent className="pt-0">
-                                                            <p className="text-sm leading-relaxed text-foreground/50">
-                                                                {item.answer}
-                                                            </p>
-                                                        </CardContent>
+                                                        <motion.div
+                                                            initial={{ opacity: 0 }}
+                                                            animate={{ opacity: 1 }}
+                                                            exit={{ opacity: 0 }}
+                                                            transition={{ duration: 0.2, ease: "easeOut", delay: 0.06 }}
+                                                        >
+                                                            <div className="px-5 pb-4">
+                                                                <p className="text-sm leading-relaxed text-foreground/60">
+                                                                    {item.answer}
+                                                                </p>
+                                                            </div>
+                                                        </motion.div>
                                                     </motion.div>
                                                 )}
                                             </AnimatePresence>
-                                        </Card>
+                                        </div>
                                     );
                                 })}
                             </motion.div>

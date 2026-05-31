@@ -1,7 +1,8 @@
 {
   "emptyState": {
     "heading": "Wie kann ich dir heute behilflich sein?",
-    "subtitle": "Nutze einen Befehl oder stelle eine Frage"
+    "subtitle": "Nutze einen Befehl oder stelle eine Frage",
+    "disclaimer": "Nutri ist eine KI und kann Fehler machen. Für medizinische Ratschläge wenden Sie sich bitte an einen Experten."
   },
   "input": {
     "placeholder": "Frag nach Ernährung, Mahlzeiten, Rezepten…"
