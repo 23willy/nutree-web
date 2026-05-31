@@ -61,7 +61,7 @@ export default function BoardFolders() {
                                 {activeTab === index && (
                                     <motion.div
                                         layoutId="board-tab-indicator"
-                                        className="absolute inset-0 bg-sidebar"
+                                        className="absolute inset-0 bg-sidebar/70"
                                         transition={{ type: "spring", bounce: 0, duration: 0.4 }}
                                     />
                                 )}
@@ -71,13 +71,13 @@ export default function BoardFolders() {
                             {isAddTab && (
                                 <motion.div
                                     layoutId="board-tab-indicator"
-                                    className="absolute inset-0 bg-sidebar"
+                                    className="absolute inset-0 bg-sidebar/70"
                                     transition={{ type: "spring", bounce: 0, duration: 0.4 }}
                                 />
                             )}
                         </div>
                     </div>
-                    <div className="w-full h-56 sm:h-64 md:h-72 bg-sidebar" />
+                    <div className="w-full h-56 sm:h-64 md:h-72 bg-sidebar/70" />
                 </div>
 
                 {/* Tab buttons — first in flow = top, no filter */}

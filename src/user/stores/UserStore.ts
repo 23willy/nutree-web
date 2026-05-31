@@ -5,7 +5,7 @@ import {useSettingsStore} from "@/settings/stores/SettingsStore";
 
 const PERSIST_KEY = "user-store";
 
-export type UserGender = "male" | "female";
+export type UserGender = "male" | "female" | "other";
 
 export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
 

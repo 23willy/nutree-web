@@ -13,7 +13,11 @@ export interface SuperMarket {
         street: string,
         housenumber: string
     },
-    openingHours?: string
+    openingHours?: string,
+    phone?: string,
+    website?: string,
+    wheelchair?: "yes" | "limited" | "no",
+    internetAccess?: boolean,
 }
 
 // TODO: Add this later

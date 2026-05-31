@@ -14,8 +14,8 @@ import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 export const navLinks = [
     { label: "Chat", href: "/chat" },
     { label: "Map", href: "/map" },
-    { label: "Recipes", href: "/recipes" },
     { label: "Boards", href: "/boards" },
+    { label: "FAQ", href: "/faq" },
 ];
 
 const SHINE_SPEED = 0.5;

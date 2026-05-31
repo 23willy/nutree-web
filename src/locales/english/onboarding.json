@@ -30,7 +30,8 @@
         "error": "Please select your gender.",
         "options": {
           "male": "Male",
-          "female": "Female"
+          "female": "Female",
+          "other": "Other"
         }
       }
     },
