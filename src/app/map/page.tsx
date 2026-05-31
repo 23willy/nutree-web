@@ -1,7 +1,5 @@
-import MapView from "@/core/maps/views/MapView";
+import { MapShell } from "@/components/ui/map-shell";
 
-export default function OffersPage() {
-    return (
-        <MapView></MapView>
-    )
+export default function MapPage() {
+    return <MapShell />;
 }

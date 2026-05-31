@@ -1,0 +1,301 @@
+{
+  "rewe": {
+    "rewe-1": {
+      "entity_name": "Pasta",
+      "kg_verified": true,
+      "names": { "de": "Barilla Spaghettini Nr.3", "en": "Barilla Spaghettini No.3" },
+      "price": 199,
+      "original_price": 249,
+      "currency": "EUR",
+      "price_per_measure_unit": "3,98 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-02",
+      "tags": ["Angebot"]
+    },
+    "rewe-2": {
+      "entity_name": "Milch",
+      "kg_verified": false,
+      "names": { "de": "ja! Vollmilch 3,5% Fett", "en": "Whole Milk 3.5% Fat" },
+      "price": 109,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,09 EUR / l",
+      "quantity_str": "1l",
+      "quantity": { "Unit": { "Liter": 1 }, "accurate_grams": 1030 },
+      "valid_until": "2026-06-07",
+      "tags": []
+    },
+    "rewe-3": {
+      "entity_name": "Hackfleisch",
+      "kg_verified": true,
+      "names": { "de": "gut&günstig Rinderhackfleisch", "en": "Beef Mince" },
+      "price": 379,
+      "original_price": 449,
+      "currency": "EUR",
+      "price_per_measure_unit": "7,58 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-01",
+      "tags": ["Angebot"]
+    },
+    "rewe-4": {
+      "entity_name": "Bananen",
+      "kg_verified": false,
+      "names": { "de": "REWE Bio Bananen", "en": "Organic Bananas" },
+      "price": 199,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,99 EUR / Bund",
+      "quantity_str": "Bund",
+      "quantity": {},
+      "valid_until": "2026-06-14",
+      "tags": ["Bio", "Vegan"]
+    },
+    "rewe-5": {
+      "entity_name": "Käse",
+      "kg_verified": true,
+      "names": { "de": "REWE Beste Wahl Mozzarella", "en": "Mozzarella" },
+      "price": 89,
+      "original_price": 119,
+      "currency": "EUR",
+      "price_per_measure_unit": "7,12 EUR / kg",
+      "quantity_str": "125g",
+      "quantity": { "Unit": { "HundredGrams": 1.25 }, "accurate_grams": 125 },
+      "valid_until": "2026-05-29",
+      "tags": ["Angebot"]
+    }
+  },
+  "lidl": {
+    "lidl-1": {
+      "entity_name": "Milch",
+      "kg_verified": false,
+      "names": { "de": "Milbona Fettarme Milch 1,5%", "en": "Semi-Skimmed Milk 1.5%" },
+      "price": 89,
+      "currency": "EUR",
+      "price_per_measure_unit": "0,89 EUR / l",
+      "quantity_str": "1l",
+      "quantity": { "Unit": { "Liter": 1 }, "accurate_grams": 1030 },
+      "valid_until": "2026-06-07",
+      "tags": []
+    },
+    "lidl-2": {
+      "entity_name": "Reisnudeln",
+      "kg_verified": true,
+      "names": { "de": "Vitasia Reisnudeln", "en": "Rice Noodles" },
+      "price": 149,
+      "original_price": 199,
+      "currency": "EUR",
+      "price_per_measure_unit": "5,96 EUR / kg",
+      "quantity_str": "250g",
+      "quantity": { "Unit": { "HundredGrams": 2.5 }, "accurate_grams": 250 },
+      "valid_until": "2026-06-03",
+      "tags": ["Angebot", "Vegan"]
+    },
+    "lidl-3": {
+      "entity_name": "Joghurt",
+      "kg_verified": true,
+      "names": { "de": "Freshona Naturjoghurt 3,5%", "en": "Natural Yogurt 3.5%" },
+      "price": 79,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,58 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-07",
+      "tags": []
+    },
+    "lidl-4": {
+      "entity_name": "Saft",
+      "kg_verified": false,
+      "names": { "de": "Solevita Orangensaft", "en": "Orange Juice" },
+      "price": 149,
+      "original_price": 179,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,49 EUR / l",
+      "quantity_str": "1l",
+      "quantity": { "Unit": { "Liter": 1 }, "accurate_grams": 1000 },
+      "valid_until": "2026-06-02",
+      "tags": ["Angebot", "Vegan"]
+    },
+    "lidl-5": {
+      "entity_name": "Haferflocken",
+      "kg_verified": true,
+      "names": { "de": "Bio Organic Haferflocken", "en": "Organic Rolled Oats" },
+      "price": 129,
+      "currency": "EUR",
+      "price_per_measure_unit": "2,58 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-14",
+      "tags": ["Bio", "Vegan"]
+    }
+  },
+  "aldi": {
+    "aldi-1": {
+      "entity_name": "Milch",
+      "kg_verified": false,
+      "names": { "de": "Milsani Vollmilch 3,5%", "en": "Whole Milk 3.5%" },
+      "price": 99,
+      "currency": "EUR",
+      "price_per_measure_unit": "0,99 EUR / l",
+      "quantity_str": "1l",
+      "quantity": { "Unit": { "Liter": 1 }, "accurate_grams": 1030 },
+      "valid_until": "2026-06-07",
+      "tags": []
+    },
+    "aldi-2": {
+      "entity_name": "Haferflocken",
+      "kg_verified": true,
+      "names": { "de": "GUT BIO Haferflocken zart", "en": "Organic Rolled Oats" },
+      "price": 139,
+      "original_price": 169,
+      "currency": "EUR",
+      "price_per_measure_unit": "2,78 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-03",
+      "tags": ["Bio", "Angebot", "Vegan"]
+    },
+    "aldi-3": {
+      "entity_name": "Olivenöl",
+      "kg_verified": false,
+      "names": { "de": "Cucina Olivenöl nativ extra", "en": "Extra Virgin Olive Oil" },
+      "price": 499,
+      "original_price": 649,
+      "currency": "EUR",
+      "price_per_measure_unit": "6,65 EUR / l",
+      "quantity_str": "750ml",
+      "quantity": { "Unit": { "Liter": 0.75 }, "accurate_grams": 750 },
+      "valid_until": "2026-06-01",
+      "tags": ["Angebot", "Vegan"]
+    },
+    "aldi-4": {
+      "entity_name": "Nüsse",
+      "kg_verified": true,
+      "names": { "de": "Alesto Geröstete Mandeln", "en": "Roasted Almonds" },
+      "price": 249,
+      "original_price": 299,
+      "currency": "EUR",
+      "price_per_measure_unit": "12,45 EUR / kg",
+      "quantity_str": "200g",
+      "quantity": { "Unit": { "HundredGrams": 2 }, "accurate_grams": 200 },
+      "valid_until": "2026-06-07",
+      "tags": ["Angebot", "Vegan"]
+    }
+  },
+  "edeka": {
+    "edeka-1": {
+      "entity_name": "Bio Milch",
+      "kg_verified": false,
+      "names": { "de": "EDEKA Bio Vollmilch 3,8%", "en": "Organic Whole Milk 3.8%" },
+      "price": 149,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,49 EUR / l",
+      "quantity_str": "1l",
+      "quantity": { "Unit": { "Liter": 1 }, "accurate_grams": 1030 },
+      "valid_until": "2026-06-07",
+      "tags": ["Bio"]
+    },
+    "edeka-2": {
+      "entity_name": "Reis",
+      "kg_verified": true,
+      "names": { "de": "EDEKA Basmati Reis", "en": "Basmati Rice" },
+      "price": 229,
+      "original_price": 299,
+      "currency": "EUR",
+      "price_per_measure_unit": "2,29 EUR / kg",
+      "quantity_str": "1kg",
+      "quantity": { "Unit": { "HundredGrams": 10 }, "accurate_grams": 1000 },
+      "valid_until": "2026-06-02",
+      "tags": ["Angebot", "Vegan"]
+    },
+    "edeka-3": {
+      "entity_name": "Räucherlachs",
+      "kg_verified": true,
+      "names": { "de": "MSC Räucherlachs", "en": "Smoked Salmon MSC" },
+      "price": 399,
+      "original_price": 499,
+      "currency": "EUR",
+      "price_per_measure_unit": "19,95 EUR / kg",
+      "quantity_str": "200g",
+      "quantity": { "Unit": { "HundredGrams": 2 }, "accurate_grams": 200 },
+      "valid_until": "2026-06-01",
+      "tags": ["Angebot"]
+    },
+    "edeka-4": {
+      "entity_name": "Avocado",
+      "kg_verified": false,
+      "names": { "de": "Avocados, 2 Stück", "en": "Avocados, 2 pieces" },
+      "price": 199,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,00 EUR / Stück",
+      "quantity_str": "2 Stück",
+      "quantity": {},
+      "valid_until": "2026-06-14",
+      "tags": ["Vegan"]
+    },
+    "edeka-5": {
+      "entity_name": "Joghurt",
+      "kg_verified": true,
+      "names": { "de": "EDEKA Griechischer Joghurt 10%", "en": "Greek Style Yogurt 10%" },
+      "price": 179,
+      "original_price": 219,
+      "currency": "EUR",
+      "price_per_measure_unit": "3,58 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-03",
+      "tags": ["Angebot"]
+    }
+  },
+  "kaufland": {
+    "kaufland-1": {
+      "entity_name": "Hähnchenbrust",
+      "kg_verified": true,
+      "names": { "de": "Hähnchenbrust Filets", "en": "Chicken Breast Fillets" },
+      "price": 549,
+      "original_price": 699,
+      "currency": "EUR",
+      "price_per_measure_unit": "10,98 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-02",
+      "tags": ["Angebot"]
+    },
+    "kaufland-2": {
+      "entity_name": "Eier",
+      "kg_verified": false,
+      "names": { "de": "K-Bio Freilandeier Gr.M", "en": "Organic Free-Range Eggs M" },
+      "price": 249,
+      "original_price": 289,
+      "currency": "EUR",
+      "price_per_measure_unit": "0,42 EUR / Stück",
+      "quantity_str": "6 Stück",
+      "quantity": {},
+      "valid_until": "2026-06-07",
+      "tags": ["Bio", "Angebot"]
+    },
+    "kaufland-3": {
+      "entity_name": "Nudeln",
+      "kg_verified": true,
+      "names": { "de": "K-Classic Vollkornnudeln", "en": "Whole Wheat Pasta" },
+      "price": 129,
+      "currency": "EUR",
+      "price_per_measure_unit": "2,58 EUR / kg",
+      "quantity_str": "500g",
+      "quantity": { "Unit": { "HundredGrams": 5 }, "accurate_grams": 500 },
+      "valid_until": "2026-06-14",
+      "tags": ["Vegan"]
+    },
+    "kaufland-4": {
+      "entity_name": "Joghurt",
+      "kg_verified": true,
+      "names": { "de": "K-Classic Fruchtjoghurt Erdbeere", "en": "Strawberry Fruit Yogurt" },
+      "price": 29,
+      "currency": "EUR",
+      "price_per_measure_unit": "1,93 EUR / kg",
+      "quantity_str": "150g",
+      "quantity": { "Unit": { "HundredGrams": 1.5 }, "accurate_grams": 150 },
+      "valid_until": "2026-06-03",
+      "tags": []
+    }
+  }
+}
