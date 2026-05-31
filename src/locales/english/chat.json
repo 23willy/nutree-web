@@ -1,7 +1,8 @@
 {
   "emptyState": {
     "heading": "How can I help you today?",
-    "subtitle": "Type a command or ask a question"
+    "subtitle": "Type a command or ask a question",
+    "disclaimer": "nutri is an AI and may make mistakes. For medical advice, consult a professional."
   },
   "input": {
     "placeholder": "Ask about nutrition, meals, recipes…"

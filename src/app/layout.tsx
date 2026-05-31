@@ -18,8 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "nutree.life - your personal nutrition companion",
-  description: "Mindful nutrition made easy, quick, and planable.",
+  title: "nutree",
+  description: "Mindful nutrition made easy.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

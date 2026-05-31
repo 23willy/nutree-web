@@ -34,7 +34,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
 import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
-import { SettingsView } from "@/settings/views/SettingsView";
 
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "@/settings/hooks/useTranslation";
@@ -512,40 +511,23 @@ export function AIChat() {
             )}>
                 {!hasMessages && (
                     <motion.div
-                        className="space-y-12 mb-0"
-                        initial={{ opacity: 0, y: 20 }}
+                        className="mb-8 text-center"
+                        initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, ease: "easeOut" }}
+                        transition={{ duration: 0.5, ease: "easeOut" }}
                     >
-                        <div className="text-center space-y-3">
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.2, duration: 0.5 }}
-                                className="inline-block"
-                            >
-                                <h1 className="text-2xl font-semibold tracking-tight text-foreground/90">
-                                    {t("emptyState.heading")}
-                                </h1>
-                            </motion.div>
-                            <motion.p
-                                className="text-sm text-foreground/40"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ delay: 0.3 }}
-                            >
-                                {t("emptyState.subtitle")}
-                            </motion.p>
-                        </div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground/90">
+                            {t("emptyState.heading")}
+                        </h1>
                     </motion.div>
                 )}
 
-                <div className={cn("w-full max-w-2xl mx-auto", !hasMessages && "mt-12")}>
+                <div className={cn("w-full max-w-2xl mx-auto")}>
                     <motion.div
                         className="relative backdrop-blur-2xl bg-foreground/2 rounded-2xl border border-border shadow-2xl"
-                        initial={{ scale: 0.98 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.1 }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.08, duration: 0.4, ease: "easeOut" }}
                     >
                         {/* Command palette */}
                         <AnimatePresence>
@@ -762,35 +744,34 @@ export function AIChat() {
                         </div>
                     </motion.div>
 
-                    {!hasMessages && (
-                        <div className="flex flex-wrap items-center justify-center gap-2 mt-12">
-                            {commands.filter(c => !c.hidden).map((cmd, index) => (
-                                <motion.button
-                                    key={cmd.prefix}
-                                    onClick={() => selectCommandSuggestion(index)}
-                                    className="flex items-center gap-2 px-3 py-2 bg-foreground/2 hover:bg-foreground/5 rounded-lg text-sm text-foreground/60 hover:text-foreground/90 transition-all relative group"
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: index * 0.1 }}
-                                >
-                                    {cmd.icon}
-                                    <span>{cmdT(cmd.prefix, "label") ?? cmd.label}</span>
-                                    <motion.div
-                                        className="absolute inset-0 border border-border/50 rounded-lg"
-                                        initial={false}
-                                        animate={{
-                                            opacity: [0, 1],
-                                            scale: [0.98, 1],
-                                        }}
-                                        transition={{
-                                            duration: 0.3,
-                                            ease: "easeOut",
-                                        }}
-                                    />
-                                </motion.button>
-                            ))}
-                        </div>
-                    )}
+                    <AnimatePresence>
+                        {!hasMessages && (
+                            <motion.div
+                                key="chips"
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -4 }}
+                                transition={{ duration: 0.35, ease: "easeOut", delay: 0.2 }}
+                            >
+                                <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
+                                    {commands.filter(c => !c.hidden).map((cmd, index) => (
+                                        <motion.button
+                                            key={cmd.prefix}
+                                            onClick={() => selectCommandSuggestion(index)}
+                                            className="flex items-center gap-2 px-3 py-2 bg-foreground/2 hover:bg-foreground/5 rounded-lg text-sm text-foreground/60 hover:text-foreground/90 transition-colors border border-border/40"
+                                            whileTap={{ scale: 0.97 }}
+                                        >
+                                            {cmd.icon}
+                                            <span>{cmdT(cmd.prefix, "label") ?? cmd.label}</span>
+                                        </motion.button>
+                                    ))}
+                                </div>
+                                <p className="mt-6 text-center text-xs text-foreground/25">
+                                    {t("emptyState.disclaimer")}
+                                </p>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             </div>
 
@@ -802,10 +783,6 @@ export function AIChat() {
                 />
             )}
 
-            {/* Settings dialog (controlled via store) */}
-            <div className="hidden">
-                <SettingsView />
-            </div>
         </div>
     );
 }
