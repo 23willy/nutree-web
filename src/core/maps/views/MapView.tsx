@@ -43,8 +43,8 @@ export default function MapView({ className }: MapViewProps = {}) {
 
     useEffect(() => {
         setSupermarkets([
-            ...parseOsmSupermarkets(reweData as OsmData),
-            ...parseOsmSupermarkets(lidlData as OsmData),
+            ...parseOsmSupermarkets(reweData as unknown as OsmData),
+            ...parseOsmSupermarkets(lidlData as unknown as OsmData),
         ]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
