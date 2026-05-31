@@ -10,11 +10,11 @@
     "items": {
       "what-is-nutree": {
         "question": "What is nutree?",
-        "answer": "nutree is a personal nutrition companion that helps you plan meals, track ingredients, discover supermarket offers near you, and collaborate on grocery lists with others — all in one place."
+        "answer": "nutree is an app that helps you eat and shop as mindfully as possible. It lets you tailor meal plans and recipes to your preferences — whether you want to eat more sustainably, healthily, or affordably. In Boards, you can also organise your grocery lists live together with the people you love, or your annoying flatmates."
       },
       "how-to-get-started": {
         "question": "How do I get started?",
-        "answer": "Create a free account and complete the short onboarding to set your city and preferences. nutree will immediately show you local supermarket offers and help you plan your nutrition."
+        "answer": "Create a free account, complete the onboarding and you're ready to go!"
       },
       "is-it-free": {
         "question": "Is nutree free to use?",
@@ -26,11 +26,11 @@
       },
       "what-can-ai-do": {
         "question": "What can the AI do for me?",
-        "answer": "The AI assistant can suggest recipes based on ingredients you already have, answer nutrition questions, help you plan meals for the week, and generate shopping lists — all in a conversational chat interface."
+        "answer": "Nutri can create recipes based on your existing ingredients, answer nutrition questions, help you plan your week, and generate shopping lists — all in a natural chat interface."
       },
-      "how-to-add-api-key": {
-        "question": "How do I add my API key?",
-        "answer": "Open Settings and navigate to the AI section. Paste your API key from your provider (e.g. OpenAI, Anthropic, Google) into the field and save. nutree stores it locally in your browser — it is never sent to our servers."
+      "how-to-get-an-api-key": {
+        "question": "How do I get an API key?",
+        "answer": "nutree uses Google Gemini. Here's how to get a free key:\n\n1. Go to https://aistudio.google.com\n2. Sign in with your Google account\n3. Click \"Get API key\" → \"Create API key\"\n4. Copy the key and paste it in nutree Settings under AI"
       },
       "what-is-byok": {
         "question": "What is BYOK?",

@@ -557,7 +557,7 @@ export function SettingsView() {
                                                     <EmptyDescription>
                                                         {(() => {
                                                             const [before, after] = (tApiKeys?.empty?.description ?? "").split("%link%");
-                                                            return <>{before}<Link href="/faq?category=ai&open=how-to-add-api-key" className="underline">{tApiKeys?.empty?.linkLabel}</Link>{after}</>;
+                                                            return <>{before}<Link href="/faq?category=ai&open=how-to-get-an-api-key" className="underline">{tApiKeys?.empty?.linkLabel}</Link>{after}</>;
                                                         })()}
                                                     </EmptyDescription>
                                                 </EmptyHeader>

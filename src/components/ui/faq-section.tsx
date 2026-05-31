@@ -5,6 +5,26 @@ import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
+function AnswerText({ text }: { text: string }) {
+    return (
+        <p className="text-sm leading-relaxed text-foreground/60">
+            {text.split("\n").map((line, li) => (
+                <span key={li}>
+                    {li > 0 && <br />}
+                    {line.split(/(https?:\/\/[^\s]+)/g).map((part, pi) =>
+                        /^https?:\/\//.test(part) ? (
+                            <a key={pi} href={part} target="_blank" rel="noopener noreferrer"
+                               className="underline underline-offset-2 hover:text-foreground/80 transition-colors">
+                                {part.replace(/^https?:\/\//, "")}
+                            </a>
+                        ) : part
+                    )}
+                </span>
+            ))}
+        </p>
+    );
+}
+
 export interface FAQItem {
     id: string;
     question: string;
@@ -205,9 +225,7 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                                             transition={{ duration: 0.2, ease: "easeOut", delay: 0.06 }}
                                                         >
                                                             <div className="px-5 pb-4">
-                                                                <p className="text-sm leading-relaxed text-foreground/60">
-                                                                    {item.answer}
-                                                                </p>
+                                                                <AnswerText text={item.answer} />
                                                             </div>
                                                         </motion.div>
                                                     </motion.div>
