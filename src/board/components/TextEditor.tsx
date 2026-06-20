@@ -143,10 +143,15 @@ export function Editor({ slug }: Props) {
 
   useEffect(() => {
     if (!pendingImport || !editor || editor.isDestroyed) return;
-    const payload = JSON.parse(pendingImport as string) as ParsedRecipe & { timestamp: number };
-    const nodes = buildIngredientNodes(payload);
-    editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
-    clearPendingImport();
+    try {
+      const payload = JSON.parse(pendingImport as string) as ParsedRecipe & { timestamp: number };
+      const nodes = buildIngredientNodes(payload);
+      editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
+    } catch {
+      // malformed Liveblocks payload — discard silently
+    } finally {
+      clearPendingImport();
+    }
   }, [pendingImport, editor]);
 
   const { threads } = useThreads();

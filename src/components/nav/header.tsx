@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useScroll } from "@/hooks/use-scroll";
@@ -97,6 +97,15 @@ function NavLinks() {
 function UserMenu() {
     const { current, loading, logout } = useAuth();
     const { setSettingsDialogOpened } = useSettingsStore();
+    const [open, setOpen] = useState(false);
+    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const cancelClose = () => {
+        if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
+    const scheduleClose = () => {
+        closeTimer.current = setTimeout(() => setOpen(false), 120);
+    };
 
     if (loading) return <div className="size-7" />;
 
@@ -111,13 +120,22 @@ function UserMenu() {
     const initials = getInitials(current.name, current.email);
 
     return (
-        <div className="group/menu relative">
-            <button className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-medium text-foreground/80 hover:bg-foreground/15 transition-colors outline-none">
+        <div className="relative">
+            <button
+                onMouseEnter={() => { cancelClose(); setOpen(true); }}
+                onMouseLeave={scheduleClose}
+                className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-medium text-foreground/80 hover:bg-foreground/15 transition-colors outline-none"
+            >
                 {initials}
             </button>
-            {/* Invisible bridge: fills the gap so hover stays unbroken while mouse travels to panel */}
-            <div className="absolute right-0 top-full h-[14px] w-52" />
-            <div className="pointer-events-none invisible opacity-0 group-hover/menu:pointer-events-auto group-hover/menu:visible group-hover/menu:opacity-100 transition-opacity duration-150 absolute top-full right-0 mt-[14px] z-50 w-52 rounded-md border border-border/60 bg-background p-1">
+            <div
+                onMouseEnter={cancelClose}
+                onMouseLeave={scheduleClose}
+                className={cn(
+                    "transition-opacity duration-150 absolute top-full right-0 mt-[10px] z-50 w-52 rounded-md border border-border/60 bg-background p-1",
+                    open ? "opacity-100 pointer-events-auto visible" : "opacity-0 pointer-events-none invisible"
+                )}
+            >
                 <div className="mb-1 border-b border-border/60 px-2 py-2">
                     <p className="truncate text-sm font-medium text-foreground/90">{current.name || "User"}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>

@@ -4,6 +4,7 @@ import React from "react";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -361,12 +362,12 @@ export function SettingsView() {
 
     return (
         <Dialog open={open} onOpenChange={(v) => v ? setSettingsDialogOpened() : setSettingsDialogClosed()}>
-                <DialogContent
-                    aria-description="Interface for changing settings and preferences for the application"
-                    aria-describedby="settings-dialog-description"
-                >
+                <DialogContent>
                     <DialogHeader>
                         <DialogTitle>{translations.title}</DialogTitle>
+                        <DialogDescription className="sr-only">
+                            Interface for changing settings and preferences for the application
+                        </DialogDescription>
                     </DialogHeader>
 
                     <div className="mb-5">
