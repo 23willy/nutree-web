@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -14,28 +14,39 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import GradientText from "@/components/ui/GradientText";
 import { BGPattern } from "@/components/ui/bg-pattern";
 
-const formSchema = z.object({
-    email: z.string()
-        .min(1, { message: "Please enter a email address."})
-        .min(6, { message: "Please enter a valid email address." })
-        .max(50, { message: "Please enter a valid email address." })
-        .email({ message: "Please enter a valid email address." }),
+const emailSchema = z.string()
+    .min(1, { message: "Please enter a email address." })
+    .min(6, { message: "Please enter a valid email address." })
+    .max(50, { message: "Please enter a valid email address." })
+    .email({ message: "Please enter a valid email address." });
+
+const loginSchema = z.object({
+    email: emailSchema,
     password: z.string()
-        .min(1, { message: "Please enter a password."})
-        .min(12, { message: "Password must be at least 12 characters." })
+        .min(1, { message: "Please enter a password." })
         .max(50, { message: "Password cannot exceed 50 characters." }),
 });
 
-type FormValues = z.infer<typeof formSchema>;
+const registerSchema = z.object({
+    email: emailSchema,
+    password: z.string()
+        .min(8, { message: "Password must be at least 8 characters." })
+        .max(50, { message: "Password cannot exceed 50 characters." }),
+});
+
+type FormValues = z.infer<typeof loginSchema>;
 
 export default function LoginView() {
     const { loginWithPassword, register } = useAuth();
     const { rt } = useTranslation("feedback");
     const [serverError, setServerError] = useState<string | null>(null);
     const [isSignUp, setIsSignUp] = useState(false);
+    const isSignUpRef = useRef(isSignUp);
+    isSignUpRef.current = isSignUp;
 
     const form = useForm<FormValues>({
-        resolver: zodResolver(formSchema),
+        resolver: (values, context, options) =>
+            zodResolver(isSignUpRef.current ? registerSchema : loginSchema)(values, context, options),
         defaultValues: { email: "", password: "" },
     });
 

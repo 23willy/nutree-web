@@ -22,7 +22,12 @@
       "Bash(Remove-Item *)",
       "Bash(npx shadcn@latest add dropdown-menu --yes)",
       "Bash(npx vitest *)",
-      "Bash(Get-ChildItem *)"
+      "Bash(Get-ChildItem *)",
+      "Bash(Select-Object -Property FullName, PSIsContainer)",
+      "Bash(Sort-Object FullName)",
+      "Bash(ConvertTo-Json)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\wille\\\\WebstormProjects\\\\nutree\" -Recurse -Force | Select-Object -Property FullName, PSIsContainer | Sort-Object FullName | ForEach-Object { if \\($_.PSIsContainer\\) { $_.FullName + \" [DIR]\" } else { $_.FullName } })",
+      "Bash(Select-Object Name, Mode)"
     ]
   }
 }
