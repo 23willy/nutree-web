@@ -12,8 +12,13 @@ export type ValidationResult = {
 export async function validateApiKey(apiKey: string): Promise<ValidationResult> {
     const {valid: formatValid, provider} = checkApiKey(apiKey);
 
-    if (!provider) {
-        return { valid: false, provider: null, formatValid: false, error: "Invalid format or unknown provider" };
+    if (!provider || !formatValid) {
+        return {
+            valid: false,
+            provider,
+            formatValid: false,
+            error: "Invalid format or unknown provider"
+        };
     }
 
     if (provider === "googleGemini") {
@@ -26,6 +31,7 @@ export async function validateApiKey(apiKey: string): Promise<ValidationResult> 
                 formatValid,
                 message: "Gemini API key is valid"
             }
+
         } catch (error: unknown) {
             console.error("[validateApiKey] Error caught:", error);
 
@@ -53,8 +59,8 @@ export async function validateApiKey(apiKey: string): Promise<ValidationResult> 
                 message: msg
             }
         }
-    } else if (provider === "anthropic") {
-        return { valid: false, provider, formatValid, error: "Anthropic not yet implemented" };
+    } else if (provider === "openRouter") {
+        return { valid: false, provider, formatValid, error: "OpenRouter not yet implemented" };
     }
 
     return { valid: false, provider, formatValid, error: "Unknown provider" };

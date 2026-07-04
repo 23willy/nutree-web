@@ -17,7 +17,6 @@ export const GEMINI_MODELS: LLMModel[] = [
     {id: "gemini-3-flash-preview", label: "Gemini 3 Flash", recommended: true},
     {id: "gemini-3.1-flash-lite-preview", label: "Gemini 3.1 Flash Lite", recommended: true},
     {id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro"},
-    {id: "gemini-embedding-001", label: "Gemini Embedding"},
 ]
 // TODO: retrieve models from Gemini API or json cfg
 
