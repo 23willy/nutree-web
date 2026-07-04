@@ -7,24 +7,30 @@ type APIKeyResult = {
 }
 
 const MIN_LENGTHS: Record<string, number> = {
-    "Anthropic": 40,
-    "Google Gemini": 30,
+    openRouter: 60,
+    googleGemini: 30,
 }
 
 const MAX_LENGTHS: Record<string, number> = {
-    "Anthropic": 55,
-    "Google Gemini": 55,
+    openRouter: 100,
+    googleGemini: 55,
 }
 
 export function checkApiKey(apiKey: string): APIKeyResult {
     const provider = detectProvider(apiKey);
-    const minLength = provider !== null ? MIN_LENGTHS[provider] : undefined;
-    const maxLength = provider !== null ? MAX_LENGTHS[provider] : undefined;
 
-    const valid = provider !== null
-        && minLength !== undefined && maxLength !== undefined
-        && apiKey.length >= minLength
-        && apiKey.length <= maxLength;
+    if (!provider) {
+        return {
+            key: apiKey,
+            provider: null,
+            valid: false,
+        };
+    }
+
+    const minLength = MIN_LENGTHS[provider];
+    const maxLength = MAX_LENGTHS[provider];
+
+    const valid = apiKey.length >= minLength && apiKey.length <= maxLength;
 
     return {
         key: apiKey,

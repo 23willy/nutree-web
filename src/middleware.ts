@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE } from "@/lib/auth.constants";
 
-const DASHBOARD_ROUTES = ["/dashboard", "/chat"];
+const PROTECTED_ROUTES = ["/dashboard", "/chat", "/map", "/boards", "/board"];
 const ONBOARDING_ROUTES = ["/onboarding"];
 const AUTH_ROUTES = ["/login"];
 
@@ -10,12 +10,12 @@ export function middleware(request: NextRequest) {
     const session = request.cookies.get(AUTH_COOKIE);
     const onboardingComplete = request.cookies.get("onboarding_complete")?.value === "true";
 
-    const isDashboardRoute = DASHBOARD_ROUTES.some(route => pathname.startsWith(route));
+    const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
     const isOnboardingRoute = ONBOARDING_ROUTES.some(route => pathname.startsWith(route));
     const isAuthRoute = AUTH_ROUTES.some(route => pathname.startsWith(route));
 
     // Not logged in → login
-    if ((isDashboardRoute || isOnboardingRoute) && !session) {
+    if ((isProtectedRoute || isOnboardingRoute) && !session) {
         return NextResponse.redirect(new URL("/login", request.url));
     }
 
@@ -25,7 +25,7 @@ export function middleware(request: NextRequest) {
     }
 
     // Logged in, onboarding not done, tries to access dashboard → onboarding
-    if (isDashboardRoute && session && !onboardingComplete) {
+    if (isProtectedRoute && session && !onboardingComplete) {
         return NextResponse.redirect(new URL("/onboarding", request.url));
     }
 
