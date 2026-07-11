@@ -17,6 +17,8 @@ export async function GET(request: NextRequest) {
         });
     } catch (error) {
         console.warn("[auth/me] Session validation failed:", error);
-        return NextResponse.json(null, { status: 401 });
+        const response = NextResponse.json(null, { status: 401 });
+        response.cookies.delete(AUTH_COOKIE);
+        return response;
     }
 }

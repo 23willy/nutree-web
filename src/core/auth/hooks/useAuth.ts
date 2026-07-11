@@ -4,25 +4,34 @@ import { useAuthStore, type AuthUser } from "@/core/auth/stores/AuthStore";
 import { useUserStore } from "@/user/stores/UserStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
+import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/lib/auth.constants";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
-async function getCurrentUser() {
+/** Returns true if the session was valid. */
+async function getCurrentUser(): Promise<boolean> {
     const { setCurrent, setLoading } = useAuthStore.getState();
     try {
         const response = await fetch("/api/auth/me");
         if (!response.ok) {
             setCurrent(null);
-            return;
+            return false;
         }
         const user: AuthUser = await response.json();
         setCurrent(user);
+        return true;
     } catch (error) {
         console.warn("[useAuth] Failed to get current user:", error);
         setCurrent(null);
+        return false;
     } finally {
         setLoading(false);
     }
+}
+
+function requiresAuth(pathname: string): boolean {
+    return PROTECTED_ROUTES.some((route) => pathname.startsWith(route))
+        || ONBOARDING_ROUTES.some((route) => pathname.startsWith(route));
 }
 
 export function useAuth() {
@@ -30,6 +39,7 @@ export function useAuth() {
     const loading = useAuthStore((state) => state.loading);
     const { setCurrent } = useAuthStore.getState();
     const router = useRouter();
+    const pathname = usePathname();
 
     const register = async (email: string, password: string): Promise<void> => {
         const response = await fetch("/api/auth/register", {
@@ -77,12 +87,19 @@ export function useAuth() {
         useMapStore.persist.clearStorage();
         useAPIKeyStore.getState().clearAllAPIKeys();
         useAPIKeyStore.persist.clearStorage();
+        clearOnboardingCompleteCookie();
         setCurrent(null);
         router.push("/login");
     };
 
     useEffect(() => {
-        getCurrentUser();
+        getCurrentUser().then((authenticated) => {
+            if (!authenticated && requiresAuth(pathname)) {
+                router.push("/login");
+            }
+        });
+        // Only re-check on mount — a session that dies mid-visit is caught on next navigation.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return {

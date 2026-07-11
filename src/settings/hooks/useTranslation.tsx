@@ -1,5 +1,6 @@
 import { useLanguage } from "@/settings/hooks/useLanguage";
 import { useEffect, useState } from "react";
+import { deepMerge } from "@/lib/deepMerge";
 
 import englishCommon from "@/locales/english/common.json";
 import englishSettings from "@/locales/english/settings.json";
@@ -110,7 +111,7 @@ export function useTranslation<T extends Namespace>(namespace: T) {
                 }
 
                 const current = await loadTranslations(language as Language, namespace);
-                setIfNotCancelled({...english, ...current});
+                setIfNotCancelled(deepMerge(english, current));
 
             } catch (error) {
                 console.error(`[useTranslation] Failed to load English fallback for "${namespace}":`, error);

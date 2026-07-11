@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AUTH_COOKIE } from "@/lib/auth.constants";
-
-const PROTECTED_ROUTES = ["/dashboard", "/chat", "/map", "/boards", "/board"];
-const ONBOARDING_ROUTES = ["/onboarding"];
-const AUTH_ROUTES = ["/login"];
+import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/lib/auth.constants";
 
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const session = request.cookies.get(AUTH_COOKIE);
-    const onboardingComplete = request.cookies.get("onboarding_complete")?.value === "true";
+    const onboardingComplete = request.cookies.get(ONBOARDING_COOKIE)?.value === "true";
 
     const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
     const isOnboardingRoute = ONBOARDING_ROUTES.some(route => pathname.startsWith(route));
