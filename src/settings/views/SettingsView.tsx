@@ -52,7 +52,7 @@ import {Field, FieldDescription} from "@/components/ui/field";
 
 import {detectProvider} from "@/core/llm/utils/detectProvider";
 import {useAPIKey} from "@/core/llm/hooks/useAPIKey";
-import {LLMProvider} from "@/core/llm/types/providers";
+import {LLMProvider, PROVIDER_CONFIG} from "@/core/llm/types/providers";
 import {useAPIKeySyncWithPermissions} from "@/core/llm/stores/APIKeyStore";
 
 import {useNotification} from "@/hooks/useNotification";
@@ -246,7 +246,7 @@ function APIKeyItem({
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5">
             <div className="flex min-w-0 flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-foreground">{provider}</span>
+                    <span className="text-xs font-medium text-foreground">{PROVIDER_CONFIG[provider].label}</span>
                     {validationState === "valid" && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-1.5 py-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
                             <CheckCircle2 className="size-2.5 text-green-600 dark:text-green-400" strokeWidth={2.5} />
@@ -290,6 +290,84 @@ function APIKeyItem({
     );
 }
 
+// ─── Add API key field ────────────────────────────────────────────────────────
+
+interface AddAPIKeyFieldTranslations {
+    input?: { placeholder?: string; showAriaLabel?: string };
+    addButton?: string;
+    replaceButton?: string;
+    provider?: { detected?: string; unknown?: string; keepTyping?: string; supportedProviders?: string };
+}
+
+function AddAPIKeyField({
+    value,
+    onChange,
+    show,
+    onToggleShow,
+    onAdd,
+    hasKeyForProvider,
+    t,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+    show: boolean;
+    onToggleShow: () => void;
+    onAdd: () => void;
+    hasKeyForProvider: (provider: LLMProvider) => boolean;
+    t?: AddAPIKeyFieldTranslations;
+}) {
+    const detectedProvider = value.length > 6 ? detectProvider(value) : null;
+    const isReplace = detectedProvider !== null && hasKeyForProvider(detectedProvider);
+
+    return (
+        <Field>
+            <div className="flex flex-col gap-2 w-full">
+                <div className="flex gap-2">
+                    <Input
+                        id="add-new-api-key"
+                        aria-label="API key"
+                        placeholder={t?.input?.placeholder}
+                        className="flex-1"
+                        type={show ? "text" : "password"}
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                    />
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t?.input?.showAriaLabel}
+                        onClick={onToggleShow}
+                    >
+                        <InteractiveIcon
+                            easing="elastic"
+                            startIcon={EyeOff}
+                            endIcon={Eye}
+                            displayedState={show}
+                        />
+                    </Button>
+                </div>
+                <Button
+                    className="w-full"
+                    disabled={value.length < 7 || detectedProvider === null}
+                    onClick={onAdd}
+                >
+                    {isReplace ? (t?.replaceButton ?? "Replace existing key") : t?.addButton}
+                </Button>
+            </div>
+            <FieldDescription>
+                {value.length > 6
+                    ? detectedProvider !== null
+                        ? <>{t?.provider?.detected} <strong>{PROVIDER_CONFIG[detectedProvider].label}</strong></>
+                        : t?.provider?.unknown
+                    : value.length > 0
+                        ? t?.provider?.keepTyping
+                        : t?.provider?.supportedProviders
+                }
+            </FieldDescription>
+        </Field>
+    );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function SettingsView() {
@@ -314,9 +392,6 @@ export function SettingsView() {
 
     const allowServerSyncStartIcon = getIconElementType("server-off");
     const allowServerSyncEndIcon = getIconElementType("server");
-
-    const hideAPIKeyEntryStartIcon = EyeOff;
-    const hideAPIKeyEntryEndIcon = Eye;
 
     const {
         allowOptionalCookies,
@@ -350,6 +425,24 @@ export function SettingsView() {
     };
 
     const { requireLocalStorageNotification, settingSavedNotification, errorNotification, apiKeyValidationNotification } = useNotification();
+
+    const handleAddKey = () => {
+        if (!requireLocalStorageNotification()) return;
+        const provider = detectProvider(newAPIKey);
+        if (provider === null) return;
+
+        const isReplace = !!apiKeys[provider];
+        setValidationStates(prev => { const s = { ...prev }; delete s[provider]; return s; });
+        const saved = setAPIKey(provider, newAPIKey);
+        if (saved) {
+            settingSavedNotification(isReplace ? "Replaced the existing key." : "Saved successfully.");
+            // Validate the freshly saved key right away — badge appears on the list item
+            void handleValidate(newAPIKey, provider);
+        } else {
+            errorNotification("Failed to save API key — storage permission was denied.");
+        }
+        setNewAPIKey("");
+    };
 
     useAPIKeySyncWithPermissions();
 
@@ -549,7 +642,7 @@ export function SettingsView() {
                                         </CommandItem>
                                     )}
 
-                                    {apiKeysItems.length === 0 && (
+                                    {apiKeysItems.length === 0 ? (
                                         <CommandItem className="cursor-default">
                                             <Empty>
                                                 <EmptyHeader>
@@ -563,66 +656,32 @@ export function SettingsView() {
                                                     </EmptyDescription>
                                                 </EmptyHeader>
                                                 <EmptyContent>
-                                                    <Field>
-                                                        <div className="flex flex-col gap-2 w-full">
-                                                            <div className="flex gap-2">
-                                                                <Input
-                                                                    id="add-new-api-key"
-                                                                    aria-label="API key"
-                                                                    placeholder={tApiKeys?.input?.placeholder}
-                                                                    className="flex-1"
-                                                                    type={showAPIKey ? "text" : "password"}
-                                                                    value={newAPIKey}
-                                                                    onChange={(e) => setNewAPIKey(e.target.value)}
-                                                                />
-                                                                <Button
-                                                                    variant="outline"
-                                                                    size="icon"
-                                                                    aria-label={tApiKeys?.input?.showAriaLabel}
-                                                                    onClick={() => setShowAPIKey(!showAPIKey)}
-                                                                >
-                                                                    <InteractiveIcon
-                                                                        easing="elastic"
-                                                                        startIcon={hideAPIKeyEntryStartIcon}
-                                                                        endIcon={hideAPIKeyEntryEndIcon}
-                                                                        displayedState={showAPIKey}
-                                                                    />
-                                                                </Button>
-                                                            </div>
-                                                            <Button
-                                                                className="w-full"
-                                                                disabled={newAPIKey.length < 7 || detectProvider(newAPIKey) === null}
-                                                                onClick={() => {
-                                                                    if (!requireLocalStorageNotification()) return;
-                                                                    const provider = detectProvider(newAPIKey);
-                                                                    if (provider !== null) {
-                                                                        setValidationStates(prev => { const s = { ...prev }; delete s[provider]; return s; });
-                                                                        const saved = setAPIKey(provider, newAPIKey);
-                                                                        if (saved) {
-                                                                            settingSavedNotification("Saved successfully.");
-                                                                        } else {
-                                                                            errorNotification("Failed to save API key — storage permission was denied.");
-                                                                        }
-                                                                        setNewAPIKey("");
-                                                                    }
-                                                                }}
-                                                            >
-                                                                {tApiKeys?.addButton}
-                                                            </Button>
-                                                        </div>
-                                                        <FieldDescription>
-                                                            {newAPIKey.length > 6
-                                                                ? detectProvider(newAPIKey) !== null
-                                                                    ? <>{tApiKeys?.provider?.detected} <strong>{detectProvider(newAPIKey)}</strong></>
-                                                                    : tApiKeys?.provider?.unknown
-                                                                : newAPIKey.length > 0
-                                                                    ? tApiKeys?.provider?.keepTyping
-                                                                    : tApiKeys?.provider?.supportedProviders
-                                                            }
-                                                        </FieldDescription>
-                                                    </Field>
+                                                    <AddAPIKeyField
+                                                        value={newAPIKey}
+                                                        onChange={setNewAPIKey}
+                                                        show={showAPIKey}
+                                                        onToggleShow={() => setShowAPIKey(!showAPIKey)}
+                                                        onAdd={handleAddKey}
+                                                        hasKeyForProvider={(provider) => !!apiKeys[provider]}
+                                                        t={tApiKeys}
+                                                    />
                                                 </EmptyContent>
                                             </Empty>
+                                        </CommandItem>
+                                    ) : (
+                                        <CommandItem className="cursor-default">
+                                            <div className="flex w-full flex-col gap-2 py-1">
+                                                <span className="text-xs text-muted-foreground">{tApiKeys?.addAnother}</span>
+                                                <AddAPIKeyField
+                                                    value={newAPIKey}
+                                                    onChange={setNewAPIKey}
+                                                    show={showAPIKey}
+                                                    onToggleShow={() => setShowAPIKey(!showAPIKey)}
+                                                    onAdd={handleAddKey}
+                                                    hasKeyForProvider={(provider) => !!apiKeys[provider]}
+                                                    t={tApiKeys}
+                                                />
+                                            </div>
                                         </CommandItem>
                                     )}
                                 </CommandGroup>

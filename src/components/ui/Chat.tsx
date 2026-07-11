@@ -33,7 +33,8 @@ import { writePendingImport } from "@/lib/liveblocksImport";
 import { Textarea } from "@/components/ui/textarea";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/settings/stores/SettingsStore";
-import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
+import { PROVIDER_MODELS } from "@/core/llm/models";
+import { PROVIDER_CONFIG, type LLMProvider } from "@/core/llm/types/providers";
 
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "@/settings/hooks/useTranslation";
@@ -98,14 +99,16 @@ function ModelPicker({
     selectedModelId: string;
     onSelect: (modelId: string) => void;
 }) {
-    const getAPIKey = useAPIKeyStore((s) => s.getAPIKey);
+    const apiKeys = useAPIKeyStore((s) => s.apiKeys);
     const { t } = useTranslation("chat");
 
-    const availableModels = [
-        ...(getAPIKey("googleGemini")
-            ? GEMINI_MODELS.map((m) => ({ ...m, provider: "Google Gemini" }))
-            : []),
-    ];
+    const availableModels = (Object.keys(PROVIDER_MODELS) as LLMProvider[])
+        .filter((provider) => apiKeys[provider])
+        .flatMap((provider) =>
+            PROVIDER_MODELS[provider].map((m) => ({ ...m, provider: PROVIDER_CONFIG[provider].label }))
+        );
+
+    let lastProvider: string | null = null;
 
     return (
         <div className="bg-popover">
@@ -114,10 +117,17 @@ function ModelPicker({
             ) : (
                 <div className="overflow-y-auto max-h-56 py-1 scrollbar-thin-theme">
                     {availableModels.map((model, index) => {
+                        const showProviderHeading = model.provider !== lastProvider;
+                        lastProvider = model.provider;
                         const unavailable = isModelUnavailable(model.id);
                         return (
+                            <div key={model.id}>
+                                {showProviderHeading && (
+                                    <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                                        {model.provider}
+                                    </div>
+                                )}
                             <motion.div
-                                key={model.id}
                                 className={cn(
                                     "flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors",
                                     unavailable
@@ -143,7 +153,6 @@ function ModelPicker({
                                             </span>
                                         )}
                                     </div>
-                                    <span className="text-muted-foreground">{model.provider}</span>
                                 </div>
                                 {unavailable ? (
                                     <div className="flex items-center gap-1 text-amber-400/70">
@@ -154,6 +163,7 @@ function ModelPicker({
                                     <Check className="w-3.5 h-3.5 text-green-400 shrink-0" />
                                 ) : null}
                             </motion.div>
+                            </div>
                         );
                     })}
                 </div>

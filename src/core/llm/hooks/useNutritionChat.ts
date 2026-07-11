@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
-import { GoogleGenAI } from "@google/genai";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useUserStore } from "@/user/stores/UserStore";
-import { GEMINI_MODELS } from "@/core/llm/providers/gemini";
+import { createProviderClient, getDefaultModelId, getModel, getProviderForModel, PROVIDER_MODELS } from "@/core/llm/models";
+import { PROVIDER_CONFIG } from "@/core/llm/types/providers";
+import type { LLMChatMessage } from "@/core/llm/types/llm";
 import commandsConfig from "@/data/commands.json";
 import { parseRecipeResponse } from "@/lib/parseRecipeResponse";
 import { parseSuggestionsResponse } from "@/lib/parseSuggestionsResponse";
@@ -17,11 +18,6 @@ export type ChatMessage = {
     role: "user" | "assistant" | "error" | "suggestions";
     content: string;
     suggestions?: RecipeSuggestion[];
-};
-
-type GeminiContent = {
-    role: "user" | "model";
-    parts: Array<{ text: string }>;
 };
 
 // ─── Model availability cookies ───────────────────────────────────────────────
@@ -132,8 +128,21 @@ export function useNutritionChat(): NutritionChatState {
     const [pendingRecipe, setPendingRecipe] = useState<ParsedRecipe | null>(null);
     const [canExport, setCanExport] = useState(false);
     const isLoadingRef = useRef(false);
-    const [selectedModel, setSelectedModel] = useState(GEMINI_MODELS[0].id);
-    const historyRef = useRef<GeminiContent[]>([]);
+    const apiKeys = useAPIKeyStore((state) => state.apiKeys);
+    const [selectedModel, setSelectedModel] = useState(
+        () => getDefaultModelId(useAPIKeyStore.getState().apiKeys) ?? PROVIDER_MODELS.googleGemini[0].id
+    );
+    const historyRef = useRef<LLMChatMessage[]>([]);
+
+    // Keys hydrate async (consent-gated) and can be removed in Settings mid-session —
+    // if the selected model's provider has no key, fall back to the first provider that does.
+    useEffect(() => {
+        setSelectedModel((current) => {
+            const provider = getProviderForModel(current);
+            if (provider && apiKeys[provider]) return current;
+            return getDefaultModelId(apiKeys) ?? current;
+        });
+    }, [apiKeys]);
 
     const getAPIKey = useAPIKeyStore((state) => state.getAPIKey);
     const { name, nutritionPreferences, selectedWeightGoal, nutritionGoals } = useUserStore();
@@ -163,10 +172,18 @@ export function useNutritionChat(): NutritionChatState {
                 return;
             }
 
-            const apiKey = getAPIKey("googleGemini");
+            const provider = getProviderForModel(selectedModel);
+            if (!provider) {
+                setMessages((prev) => [...prev, makeMessage("error",
+                    `**${selectedModel}** is not a known model. Pick a model using the toolbar.`
+                )]);
+                return;
+            }
+
+            const apiKey = getAPIKey(provider);
             if (!apiKey) {
                 setMessages((prev) => [...prev, makeMessage("error",
-                    "No Gemini API key found. Add one in **Settings → AI**."
+                    `No ${PROVIDER_CONFIG[provider].label} API key found. Add one in **Settings → AI**.`
                 )]);
                 return;
             }
@@ -181,25 +198,23 @@ export function useNutritionChat(): NutritionChatState {
             const MAX_HISTORY = 20;
             historyRef.current = [
                 ...historyRef.current,
-                { role: "user" as const, parts: [{ text: content.trim() }] },
+                { role: "user" as const, content: content.trim() },
             ].slice(-MAX_HISTORY);
 
             try {
-                const client = new GoogleGenAI({ apiKey });
-                const response = await client.models.generateContent({
-                    model: selectedModel,
-                    contents: historyRef.current,
-                    config: {
-                        systemInstruction: buildSystemPrompt({
-                            name,
-                            nutritionPreferences,
-                            selectedWeightGoal,
-                            nutritionGoals,
-                        }),
-                    },
+                const model = getModel(provider, selectedModel)!;
+                const client = createProviderClient(provider, apiKey, model);
+                const response = await client.sendChat({
+                    messages: historyRef.current,
+                    systemPrompt: buildSystemPrompt({
+                        name,
+                        nutritionPreferences,
+                        selectedWeightGoal,
+                        nutritionGoals,
+                    }),
                 });
 
-                const text = response.text ?? "";
+                const text = response.text;
 
                 if (!text.trim()) {
                     historyRef.current = historyRef.current.slice(0, -1);
@@ -209,7 +224,7 @@ export function useNutritionChat(): NutritionChatState {
 
                 historyRef.current = [
                     ...historyRef.current,
-                    { role: "model" as const, parts: [{ text }] },
+                    { role: "assistant" as const, content: text },
                 ].slice(-MAX_HISTORY);
 
                 if (parseAsRecipe) {
@@ -261,7 +276,7 @@ export function useNutritionChat(): NutritionChatState {
         resolveExport,
         sendMessage,
         clearChat,
-        hasApiKey: !!getAPIKey("googleGemini"),
+        hasApiKey: Object.values(apiKeys).some(Boolean),
         selectedModel,
         setSelectedModel,
     };
