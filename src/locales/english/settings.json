@@ -59,11 +59,13 @@
       "showAriaLabel": "Show Input"
     },
     "addButton": "Add",
+    "replaceButton": "Replace existing key",
+    "addAnother": "Add another key",
     "provider": {
       "detected": "Detected provider:",
       "unknown": "Unknown provider — key not recognized",
       "keepTyping": "Unknown provider — keep typing",
-      "supportedProviders": "Currently we support API keys from Google Gemini and Anthropic."
+      "supportedProviders": "Currently we support API keys from Google Gemini and OpenRouter."
     }
   },
 

@@ -1,13 +1,14 @@
 import {z} from "zod";
 import {LLMModel} from "@/core/llm/types/providers";
-import {LLMMessage, LLMProviderClient, LLMResponse} from "@/core/llm/types/llm";
+import {LLMChatRequest, LLMProviderClient, LLMRequestError, LLMResponse} from "@/core/llm/types/llm";
 
+const OPENROUTER_API_BASE = "https://openrouter.ai/api/v1";
+
+// OpenRouter responds in snake_case; only assert the fields that identify a valid key response.
 const openRouterKeySchema = z.object({
-    data: z.object({
+    data: z.looseObject({
         label: z.string(),
-        usage: z.number().optional(),
-        limit: z.number().nullable().optional(),
-        isFreeTier: z.boolean(),
+        is_free_tier: z.boolean(),
     })
 });
 
@@ -28,24 +29,29 @@ export const OPENROUTER_MODELS: LLMModel[] = [
     {"id": "anthropic/claude-sonnet-5" , "label": "Claude Sonnet 5", "recommended": false},
 ]
 
+/** `path` is relative to the API base, without a leading slash (e.g. "key", "chat/completions"). */
 export async function callOpenRouter(path: string, apiKey: string, options: RequestInit = {}) {
-    const response = await fetch(`https://openrouter.ai/api/v1/${path}`, {
+    const response = await fetch(`${OPENROUTER_API_BASE}/${path}`, {
         ...options,
         headers: { Authorization: `Bearer ${apiKey}`, ...options.headers },
     });
 
-    const body= await response.json().catch(() => ({}));
+    const body = await response.json().catch(() => ({}));
 
-    if(!response.ok) {
-        throw {status: response.status, message: body?.error?.message || `Request failed: ${response.status}`};
+    if (!response.ok) {
+        throw new LLMRequestError(
+            body?.error?.message || `Request failed: ${response.status}`,
+            response.status
+        );
     }
 
     return body;
 }
 
-function isRateLimitedorQuotaExceeded(error: any): boolean {
-    const message = String(error?.message?.toLowerCase());
-    return error?.status === 429 || message.includes("quota")
+function isRateLimitedorQuotaExceeded(error: unknown): boolean {
+    const status = error instanceof LLMRequestError ? error.status : undefined;
+    const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+    return status === 429 || message.includes("quota")
         || message.includes("too many requests") || message.includes("limit");
 }
 
@@ -54,7 +60,7 @@ export class OpenRouterProvider implements LLMProviderClient {
 
     async validateApiKey(apiKey: string): Promise<boolean> {
         try {
-            const body = await callOpenRouter("/auth/key", apiKey);
+            const body = await callOpenRouter("key", apiKey);
             openRouterKeySchema.parse(body);
             return true;
         } catch (error) {
@@ -63,11 +69,17 @@ export class OpenRouterProvider implements LLMProviderClient {
         }
     }
 
-    async sendMessage(message: LLMMessage): Promise<LLMResponse> {
-        const body = await callOpenRouter("/chat/completions", this.apiKey, {
+    async sendChat({ messages, systemPrompt }: LLMChatRequest): Promise<LLMResponse> {
+        const body = await callOpenRouter("chat/completions", this.apiKey, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ model: this.model.id, messages: [{ role: "user", content: message.content }] }),
+            body: JSON.stringify({
+                model: this.model.id,
+                messages: [
+                    ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+                    ...messages.map((m) => ({ role: m.role, content: m.content })),
+                ],
+            }),
         });
 
         const parsed = openRouterTextSchema.parse(body);

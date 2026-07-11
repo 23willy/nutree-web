@@ -4,7 +4,7 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
 import { LLMModel } from "@/core/llm/types/providers";
-import { LLMMessage, LLMProviderClient, LLMResponse } from "@/core/llm/types/llm";
+import { LLMChatMessage, LLMChatRequest, LLMProviderClient, LLMResponse } from "@/core/llm/types/llm";
 
 const geminiTextSchema = z.string({
     message: "Gemini response .text was not a string — SDK or API shape may have changed",
@@ -22,15 +22,29 @@ export const GEMINI_MODELS: LLMModel[] = [
 
 export type GeminiModel = (typeof GEMINI_MODELS)[keyof typeof GEMINI_MODELS];
 
-function getGeminiClient(apiKey: string): GoogleGenAI {
-    return new GoogleGenAI({ apiKey })
+type GeminiContent = {
+    role: "user" | "model";
+    parts: Array<{ text: string }>;
+};
+
+function toGeminiContents(messages: LLMChatMessage[]): GeminiContent[] {
+    return messages.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }],
+    }));
 }
 
-async function sendGeminiRequest(apiKey: string, model: LLMModel, prompt: string): Promise<string> {
-    const client = getGeminiClient(apiKey);
+async function sendGeminiRequest(
+    apiKey: string,
+    model: LLMModel,
+    contents: GeminiContent[],
+    systemPrompt?: string
+): Promise<string> {
+    const client = new GoogleGenAI({ apiKey });
     const response = await client.models.generateContent({
         model: model.id,
-        contents: prompt
+        contents,
+        ...(systemPrompt ? { config: { systemInstruction: systemPrompt } } : {}),
     });
 
     if (response.text === undefined) {
@@ -51,7 +65,7 @@ export class GeminiProvider implements LLMProviderClient {
 
     async validateApiKey(apiKey: string): Promise<boolean> {
         try {
-            await sendGeminiRequest(apiKey, this.model, "hi");
+            await sendGeminiRequest(apiKey, this.model, toGeminiContents([{ role: "user", content: "hi" }]));
             return true;
         } catch (error: unknown) {
             const status = typeof error === "object" && error !== null && "status" in error
@@ -66,13 +80,12 @@ export class GeminiProvider implements LLMProviderClient {
         }
     }
 
-    async sendMessage(message: LLMMessage): Promise<LLMResponse> {
-        const text = await sendGeminiRequest(this.apiKey, this.model, message.content);
+    async sendChat({ messages, systemPrompt }: LLMChatRequest): Promise<LLMResponse> {
+        const text = await sendGeminiRequest(this.apiKey, this.model, toGeminiContents(messages), systemPrompt);
 
         return {
             modelId: this.model.id,
             text
         }
     }
-
 }

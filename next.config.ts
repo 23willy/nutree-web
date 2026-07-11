@@ -34,6 +34,7 @@ const csp = [
         appwriteOrigin,
         "https://accounts.google.com",
         "https://generativelanguage.googleapis.com",
+        "https://openrouter.ai",
         "https://*.cartocdn.com",
         "https://*.openstreetmap.org",
         "https://api.liveblocks.io",
