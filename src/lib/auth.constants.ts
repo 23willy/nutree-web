@@ -1,2 +1,19 @@
 export const AUTH_COOKIE = "auth_session";
 export const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+
+export const PROTECTED_ROUTES = ["/dashboard", "/chat", "/map", "/boards", "/board"];
+export const ONBOARDING_ROUTES = ["/onboarding"];
+export const AUTH_ROUTES = ["/login"];
+
+export const ONBOARDING_COOKIE = "onboarding_complete";
+const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+
+export function setOnboardingCompleteCookie(value: boolean): void {
+    if (typeof document === "undefined") return;
+    document.cookie = `${ONBOARDING_COOKIE}=${value}; path=/; SameSite=Lax; Secure; max-age=${ONBOARDING_COOKIE_MAX_AGE}`;
+}
+
+export function clearOnboardingCompleteCookie(): void {
+    if (typeof document === "undefined") return;
+    document.cookie = `${ONBOARDING_COOKIE}=; path=/; SameSite=Lax; Secure; max-age=0`;
+}

@@ -2,6 +2,7 @@ import {create} from "zustand";
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
 import {createMemoryStorage} from "@/utils/Storage";
 import {useSettingsStore} from "@/settings/stores/SettingsStore";
+import {setOnboardingCompleteCookie} from "@/lib/auth.constants";
 
 const PERSIST_KEY = "user-store";
 
@@ -106,11 +107,7 @@ export const useUserStore = create<UserStoreState>()(
             ...initialState,
             setProfile: (profile) => set((state) => ({...state, ...profile})),
             resetProfile: () => set({...initialState}),
-            setOnboardingComplete: (value) => {
-                if (typeof document !== "undefined") {
-                    document.cookie = `onboarding_complete=${value}; path=/; SameSite=Lax; Secure; max-age=31536000`;
-                }
-            },
+            setOnboardingComplete: (value) => setOnboardingCompleteCookie(value),
         }),
         {
             name: PERSIST_KEY,
