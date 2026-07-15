@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useScroll } from "@/hooks/useScroll";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ function NavLink({ label, href, isActive, groupActive, staggerDelay, onHoverStar
 
     useEffect(() => {
         if (!showShimmer) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setShimmerVisible(false);
             return;
         }
@@ -97,6 +99,7 @@ function NavLinks() {
 function UserMenu() {
     const { current, loading, logout } = useAuth();
     const { setSettingsDialogOpened } = useSettingsStore();
+    const pathname = usePathname();
     const [open, setOpen] = useState(false);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -110,9 +113,12 @@ function UserMenu() {
     if (loading) return <div className="size-7" />;
 
     if (!current) {
+        const onLoginPage = pathname === "/login";
         return (
             <Button size="sm" variant="outline" asChild>
-                <Link href="/login">Sign in</Link>
+                <Link href={onLoginPage ? "/register" : "/login"}>
+                    {onLoginPage ? "Sign up" : "Sign in"}
+                </Link>
             </Button>
         );
     }
