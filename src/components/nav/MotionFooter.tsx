@@ -35,10 +35,10 @@ const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
 const quickLinks: { label: string; href: string }[] = [
     { label: "Get the mobile app", href: "#" },
     {
-        label: "Send us feedback",
+        label: "Send us your feedback",
         href: `mailto:hey@nutree.life?subject=Feedback%3A&body=app-version%3A${appVersion}`,
     },
-    { label: "nutree for Businesses", href: "#" },
+    { label: "nutree for your Business", href: "#" },
 ];
 
 const SHINE_SPEED = 1.0;

@@ -32,8 +32,11 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
                         <div className="bg-card backdrop-blur-xl text-card-foreground h-full rounded-r-2xl shadow-[4px_0_20px_rgba(0,0,0,0.10)]">
 
                             {/* Branding */}
-                            <div className="flex items-center gap-2 px-8 pt-8 pb-6">
-                                <span className="text-sm font-semibold">nutree</span>
+                            <div className="gap-2 px-4 pt-4 pb-4">
+                                <div className="flex items-baseline">
+                                    <p className="text-base font-semibold text-foreground/100 tracking-tight">nutree</p>
+                                    <span className="text-base text-green-400 mr-4">.</span>
+                                </div>
                             </div>
 
                             <div className="border-t border-border" />
