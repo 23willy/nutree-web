@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import GradientText from "@/components/effects/GradientText";
 import { BGPattern } from "@/components/effects/BGPattern";
+import SideRays from "@/components/SideRays";
 
 interface AuthCardProps {
     title: string;
@@ -11,6 +12,22 @@ interface AuthCardProps {
 export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
     return (
         <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-4 bg-background">
+
+            <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+                <SideRays
+                    rayColor1="#68cc16"
+                    rayColor2="#ffffff"
+                    origin="top-right"
+                    speed={2.5}
+                    intensity={1.1}
+                    spread={2}
+                    tilt={-1}
+                    saturation={1.7}
+                    blend={0.73}
+                    falloff={1.4}
+                    opacity={1}
+                />
+            </div>
 
             <BGPattern
                 variant="dots"
