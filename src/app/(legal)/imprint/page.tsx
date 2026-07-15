@@ -1,9 +1,9 @@
 "use client";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/ui/app-sidebar";
-import ImprintContent from "@/components/ImprintContent";
-import { useTranslation } from "@/settings/hooks/useTranslation";
+import { AppSidebar } from "@/components/nav/app-sidebar";
+import ImprintView from "@/core/legal/views/ImprintView";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 import sidebarData from "@/data/views/imprint/sidebar.json";
 import breadcrumbData from "@/data/views/imprint/breadcrumb.json";
@@ -33,7 +33,7 @@ export default function ImprintPage() {
         <div>
             <SidebarProvider>
                 <AppSidebar data={resolvedSidebar} breadcrumb={resolvedBreadcrumb} />
-                <ImprintContent />
+                <ImprintView />
             </SidebarProvider>
         </div>
     );

@@ -1,4 +1,4 @@
-import { MapShell } from "@/components/ui/map-shell";
+import { MapShell } from "@/core/maps/components/MapShell";
 
 export default function MapPage() {
     return <MapShell />;

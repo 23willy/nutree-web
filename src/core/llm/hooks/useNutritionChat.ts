@@ -7,10 +7,10 @@ import { createProviderClient, getDefaultModelId, getModel, getProviderForModel,
 import { PROVIDER_CONFIG } from "@/core/llm/types/providers";
 import type { LLMChatMessage } from "@/core/llm/types/llm";
 import commandsConfig from "@/data/commands.json";
-import { parseRecipeResponse } from "@/lib/parseRecipeResponse";
-import { parseSuggestionsResponse } from "@/lib/parseSuggestionsResponse";
-import type { ParsedRecipe } from "@/lib/recipeExport";
-import type { RecipeSuggestion } from "@/lib/recipeSuggestion";
+import { parseRecipeResponse } from "@/core/llm/utils/parseRecipeResponse";
+import { parseSuggestionsResponse } from "@/core/llm/utils/parseSuggestionsResponse";
+import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
+import type { RecipeSuggestion } from "@/core/recipes/types/recipeSuggestion";
 export type { RecipeSuggestion };
 
 export type ChatMessage = {

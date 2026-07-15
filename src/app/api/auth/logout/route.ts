@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSessionAccount, AUTH_COOKIE } from "@/lib/appwrite.server";
+import { createSessionAccount, AUTH_COOKIE } from "@/core/auth/appwrite.server";
 
 export async function POST(request: NextRequest) {
     const secret = request.cookies.get(AUTH_COOKIE)?.value;

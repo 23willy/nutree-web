@@ -4,7 +4,7 @@ import "./globals.css";
 import {ThemeProvider} from "next-themes";
 import {Toaster} from "@/components/ui/sonner";
 import {AppProviders} from "@/app/providers";
-import { SettingsView } from "@/settings/views/SettingsView";
+import { SettingsView } from "@/core/settings/views/SettingsView";
 import React from "react";
 
 const geistSans = Geist({

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import type { GeoJSONSource } from "maplibre-gl"
-import { useMap } from "@/components/ui/map"
+import { useMap } from "@/core/maps/components/map"
 
 export function generateCircle(center: [number, number], radiusKm: number, points = 64) {
     const [lng, lat] = center

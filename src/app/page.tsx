@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useAuth } from "@/core/auth/hooks/useAuth";
-import { BGPattern } from "@/components/ui/bg-pattern";
-import GradientText from "@/components/ui/GradientText";
-import { SettingsView } from "@/settings/views/SettingsView";
+import { BGPattern } from "@/components/effects/BGPattern";
+import GradientText from "@/components/effects/GradientText";
+import { SettingsView } from "@/core/settings/views/SettingsView";
 
 export default function Home() {
     const { current, loading } = useAuth();

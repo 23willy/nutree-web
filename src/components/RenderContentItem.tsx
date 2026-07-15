@@ -55,13 +55,26 @@ const skeletionRenderers = {
 
 
 export default function RenderContentItem({item, t, isLoading}: RenderProps) {
-    if(isLoading) {
-        const skeletonFn = skeletionRenderers[item.type as keyof typeof skeletionRenderers];
-        return <>{skeletonFn ? skeletonFn(item as any) : <Skeleton className="h-4 w-full"></Skeleton>}</>;
+    if (isLoading) {
+        switch (item.type) {
+            case "paragraph":
+                return skeletionRenderers.paragraph();
+            case "heading":
+                return skeletionRenderers.heading(item);
+            case "link":
+                return skeletionRenderers.link();
+            default:
+                return <Skeleton className="h-4 w-full"></Skeleton>;
+        }
     }
-    const renderFn = renderers[item.type as keyof typeof renderers];
-    if (!renderFn) {
-        return null;
+    switch (item.type) {
+        case "paragraph":
+            return renderers.paragraph(item, t);
+        case "heading":
+            return renderers.heading(item, t);
+        case "link":
+            return renderers.link(item, t);
+        default:
+            return null;
     }
-    return <>{renderFn(item as any, t)}</>;
 }

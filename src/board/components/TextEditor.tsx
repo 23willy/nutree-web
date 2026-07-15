@@ -8,8 +8,8 @@ import {
   FloatingThreads,
   useLiveblocksExtension,
 } from "@liveblocks/react-tiptap";
-import { buildIngredientNodes } from "@/lib/tiptap/buildIngredientNodes";
-import type { ParsedRecipe } from "@/lib/recipeExport";
+import { buildIngredientNodes } from "@/board/tiptap/buildIngredientNodes";
+import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 import { Color } from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
 import { Image } from "@tiptap/extension-image";
@@ -173,8 +173,10 @@ export function Editor({ slug }: Props) {
 
 // Prevents a matchesNode error on hot reloading
 EditorView.prototype.updateState = function updateState(state) {
-  // @ts-ignore
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-expect-error
   if (!this.docView) return;
-  // @ts-ignore
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-expect-error
   this.updateStateInner(state, this.state.plugins != state.plugins);
 };

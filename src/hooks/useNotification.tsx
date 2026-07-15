@@ -1,8 +1,8 @@
 "use client";
 
 import { toast } from "@/components/ui/sonner";
-import { useTranslation } from "@/settings/hooks/useTranslation";
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import { ValidationResult } from "@/core/llm/utils/validateApiKey";
 
 

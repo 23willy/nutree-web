@@ -9,7 +9,7 @@ import { detectProvider } from "@/core/llm/utils/detectProvider";
 import type { LLMProvider } from "@/core/llm/types/providers";
 import {InteractiveIcon} from "@/components/InteractiveIcon";
 import {Eye, EyeOff} from "lucide-react";
-import {useTranslation} from "@/settings/hooks/useTranslation";
+import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 
 interface Props {

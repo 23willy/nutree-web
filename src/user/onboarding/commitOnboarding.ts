@@ -2,7 +2,7 @@ import { useUserStore } from "@/user/stores/UserStore";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { useOnboardingStore, type OnboardingData } from "@/user/stores/OnboardingStore";
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
 type CommitResult = { ok: true } | { ok: false; error: string };
 

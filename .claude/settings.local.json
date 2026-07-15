@@ -35,7 +35,8 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" \"https://openrouter.ai/api/v1//auth/key\" -H \"Authorization: Bearer sk-or-v1-invalid\")",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" https://openrouter.ai/api/v1/auth/key -H \"Authorization: Bearer sk-or-v1-invalid\")",
       "Bash(curl -s https://openrouter.ai/api/v1/models)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "PowerShell(npx tsc --noEmit)"
     ]
   }
 }

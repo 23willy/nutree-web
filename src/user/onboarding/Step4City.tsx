@@ -5,9 +5,9 @@ import {CITIES} from "@/core/maps/types/City";
 import {SUPERMARKET_BRANDS} from "@/core/maps/types/SuperMarket";
 import {MutableRefObject, useEffect} from "react";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
-import {useZodForm} from "@/utils/FormHelper";
+import {useZodForm} from "@/hooks/useZodForm";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
-import {useTranslation} from "@/settings/hooks/useTranslation";
+import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
 import {LocationPicker} from "@/core/maps/components/LocationPicker";
 
