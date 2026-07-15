@@ -2,12 +2,15 @@
 
 import LoginView from "@/core/auth/views/LoginView";
 
-export default function Page () {
+import {Header} from "@/components/nav/header";
+import {MotionFooter} from "@/components/nav/MotionFooter";
+
+export default function LoginPage() {
     return (
         <div>
-            <LoginView>
-
-            </LoginView>
+            <Header />
+            <LoginView />
+            <MotionFooter />
         </div>
-    )
+    );
 }
