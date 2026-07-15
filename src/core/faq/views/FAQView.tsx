@@ -1,10 +1,10 @@
 "use client";
 
 import faqContent from "@/data/views/faq/content.json";
-import { FAQSection, type FAQData } from "@/components/ui/faq-section";
-import { useTranslation } from "@/settings/hooks/useTranslation";
+import { FAQSection, type FAQData } from "@/core/faq/components/FAQSection";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Header } from "@/components/nav/header";
-import { MotionFooter } from "@/components/ui/MotionFooter";
+import { MotionFooter } from "@/components/nav/MotionFooter";
 
 interface FAQViewProps {
     initialCategory?: string;

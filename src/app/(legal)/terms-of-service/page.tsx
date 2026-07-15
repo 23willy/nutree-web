@@ -1,9 +1,9 @@
 "use client";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/ui/app-sidebar";
-import TermsOfServiceContent from "@/components/TermsOfServiceContent";
-import { useTranslation } from "@/settings/hooks/useTranslation";
+import { AppSidebar } from "@/components/nav/app-sidebar";
+import TermsOfServiceView from "@/core/legal/views/TermsOfServiceView";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 import sidebarData from "@/data/views/terms-of-service/sidebar.json";
 import breadcrumbData from "@/data/views/terms-of-service/breadcrumb.json";
@@ -33,7 +33,7 @@ export default function TermsOfServicePage() {
         <div>
             <SidebarProvider>
                 <AppSidebar data={resolvedSidebar} breadcrumb={resolvedBreadcrumb} />
-                <TermsOfServiceContent />
+                <TermsOfServiceView />
             </SidebarProvider>
         </div>
     );

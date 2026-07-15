@@ -1,6 +1,6 @@
 "use client";
 
-import { AIChat } from "@/components/ui/Chat";
+import { AIChat } from "@/core/llm/components/Chat";
 import { Header } from "@/components/nav/header";
 
 export function ChatView() {

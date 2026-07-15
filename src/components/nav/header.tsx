@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useScroll } from "@/hooks/use-scroll";
+import { useScroll } from "@/hooks/useScroll";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/nav/mobile-nav";
-import ShinyText from "@/components/ui/ShinyText";
+import ShinyText from "@/components/effects/ShinyText";
 import { useAuth } from "@/core/auth/hooks/useAuth";
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import { HelpCircle, LogOut, Settings } from "lucide-react";
 import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 

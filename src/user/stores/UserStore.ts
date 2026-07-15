@@ -1,8 +1,8 @@
 import {create} from "zustand";
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
-import {createMemoryStorage} from "@/utils/Storage";
-import {useSettingsStore} from "@/settings/stores/SettingsStore";
-import {setOnboardingCompleteCookie} from "@/lib/auth.constants";
+import {createMemoryStorage} from "@/lib/createMemoryStorage";
+import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
+import {setOnboardingCompleteCookie} from "@/core/auth/auth.constants";
 
 const PERSIST_KEY = "user-store";
 

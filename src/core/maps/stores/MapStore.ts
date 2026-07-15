@@ -1,9 +1,9 @@
 import {create} from "zustand";
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
 
-import {createMemoryStorage} from "@/utils/Storage";
+import {createMemoryStorage} from "@/lib/createMemoryStorage";
 
-import {useSettingsStore} from "@/settings/stores/SettingsStore";
+import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 
 import {SuperMarket, SupermarketFilters} from "@/core/maps/types/SuperMarket";
 import { type City } from "@/core/maps/types/City";

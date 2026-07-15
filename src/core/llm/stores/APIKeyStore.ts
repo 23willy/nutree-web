@@ -1,5 +1,5 @@
 import { createJSONStorage, persist } from "zustand/middleware";
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
 import type { LLMProvider } from "@/core/llm/types/providers";
 import React from "react";

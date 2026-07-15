@@ -2,12 +2,12 @@
 
 import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion"
-import { Map, MapControls, MapMarker, MarkerContent } from "@/components/ui/map"
-import { useSettingsStore } from "@/settings/stores/SettingsStore"
+import { Map, MapControls, MapMarker, MarkerContent } from "@/core/maps/components/map"
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore"
 import { City, DEFAULT_CITY } from "@/core/maps/types/City"
-import type { MapRef } from "@/components/ui/map"
+import type { MapRef } from "@/core/maps/components/map"
 import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer"
-import { useTranslation } from "@/settings/hooks/useTranslation"
+import { useTranslation } from "@/core/settings/hooks/useTranslation"
 
 interface LocationPickerProps {
     city: City | null
@@ -100,7 +100,7 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
             setIsTeleporting(false)
         }, 350)
         return () => clearTimeout(timer)
-    }, [activeCity.id])
+    }, [activeCity.center, activeCity.id, activeCity.zoom])
 
     const mouseX = useMotionValue(0)
     const mouseY = useMotionValue(0)

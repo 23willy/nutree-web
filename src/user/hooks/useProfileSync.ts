@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAuthStore } from "@/core/auth/stores/AuthStore";
 import { useUserStore } from "@/user/stores/UserStore";
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
 /**
  * Orchestrates profile persistence across the three storage tiers:

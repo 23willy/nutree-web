@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@/components/ui/map";
+import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@/core/maps/components/map";
 import type { FeatureCollection, Point } from "geojson";
 import { cn } from "@/lib/utils";
 
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { DEFAULT_CITY } from "@/core/maps/types/City";
 import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer";

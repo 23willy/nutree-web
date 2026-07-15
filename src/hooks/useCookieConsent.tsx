@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { useSettingsStore } from "@/settings/stores/SettingsStore";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
 const CONSENT_KEY = "consent_decision";
 const TOAST_ID = "cookie-consent";

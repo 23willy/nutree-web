@@ -1,17 +1,17 @@
 import {useRef, useState} from "react";
 import {motion, AnimatePresence} from "motion/react";
 
-import Stepper, {Step} from "@/components/ui/Stepper";
+import Stepper, {Step} from "@/components/Stepper";
 import Step1About from "@/user/onboarding/Step1About";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import Step2Body from "@/user/onboarding/Step2Body";
 import Step3Goals from "@/user/onboarding/Step3Goals";
 import Step4City from "@/user/onboarding/Step4City";
 import Step5LLM from "@/user/onboarding/Step5LLM";
-import {useTranslation} from "@/settings/hooks/useTranslation";
+import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import {useNotification} from "@/hooks/useNotification";
 import {commitOnboarding} from "@/user/onboarding/commitOnboarding";
-import GradientText from "@/components/ui/GradientText";
+import GradientText from "@/components/effects/GradientText";
 
 export default function OnboardingView() {
     const { translations } = useTranslation("onboarding");

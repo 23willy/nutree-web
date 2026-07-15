@@ -1,10 +1,10 @@
-import { account } from "@/lib/appwrite";
+import { account } from "@/core/auth/appwrite";
 import { OAuthProvider } from "appwrite";
 import { useAuthStore, type AuthUser } from "@/core/auth/stores/AuthStore";
 import { useUserStore } from "@/user/stores/UserStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
-import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/lib/auth.constants";
+import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 

@@ -4,10 +4,10 @@ import {z} from "zod";
 import {NutritionGoal, NutritionPreference} from "@/user/stores/UserStore";
 import {MutableRefObject, useEffect} from "react";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
-import {useZodForm} from "@/utils/FormHelper";
+import {useZodForm} from "@/hooks/useZodForm";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";
-import {useTranslation} from "@/settings/hooks/useTranslation";
+import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
 
 const s = onboardingJson.onboarding.step3Goals;

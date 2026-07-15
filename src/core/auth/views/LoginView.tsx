@@ -5,14 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/core/auth/hooks/useAuth";
-import { useTranslation } from "@/settings/hooks/useTranslation";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import GradientText from "@/components/ui/GradientText";
-import { BGPattern } from "@/components/ui/bg-pattern";
+import GradientText from "@/components/effects/GradientText";
+import { BGPattern } from "@/components/effects/BGPattern";
 
 const emailSchema = z.string()
     .min(1, { message: "Please enter a email address." })

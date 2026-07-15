@@ -7,7 +7,7 @@ import {
     appwriteErrorKey,
     AUTH_COOKIE,
     AUTH_COOKIE_OPTIONS,
-} from "@/lib/appwrite.server";
+} from "@/core/auth/appwrite.server";
 
 const registerSchema = z.object({
     email: z.string().email(),

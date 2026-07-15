@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import BoardFolders from "@/components/ui/board-folders";
-import { MotionFooter } from "@/components/ui/MotionFooter";
+import BoardFolders from "@/board/components/BoardFolders";
+import { MotionFooter } from "@/components/nav/MotionFooter";
 import { Header } from "@/components/nav/header";
-import { useTranslation } from "@/settings/hooks/useTranslation";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 export default function BoardsPage() {
     const { t } = useTranslation("boards");
