@@ -7,6 +7,10 @@
     "email_already_exists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
     "invalid_email": "Ungültige E-Mail-Adresse.",
     "rate_limit": "Zu viele Anfragen. Bitte versuche es später erneut.",
-    "unknown": "Ein Fehler ist aufgetreten. Bitte versuche es erneut."
+    "unknown": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+    "wrong_password": "Dein aktuelles Passwort ist falsch.",
+    "recovery_invalid": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
+    "password_recently_used": "Du hast dieses Passwort kürzlich verwendet. Bitte wähle ein anderes.",
+    "invalid_input": "Ungültige Eingabe. Bitte überprüfe deine Angaben und versuche es erneut."
   }
 }

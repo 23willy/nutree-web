@@ -68,7 +68,15 @@ export default function LoginView() {
                             name="password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Password</FormLabel>
+                                    <div className="flex items-center justify-between">
+                                        <FormLabel>Password</FormLabel>
+                                        <Link
+                                            href="/forgot-password"
+                                            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                                        >
+                                            Forgot password?
+                                        </Link>
+                                    </div>
                                     <FormControl>
                                         <Input
                                             aria-label="password"
@@ -100,13 +108,6 @@ export default function LoginView() {
                         </div>
 
                         <GoogleSignInButton />
-
-                        <p className="text-center text-sm text-muted-foreground">
-                            Don&apos;t have an account?{" "}
-                            <Link href="/register" className="font-medium underline">
-                                Sign up
-                            </Link>
-                        </p>
                     </div>
                 </form>
             </Form>

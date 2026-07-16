@@ -19,22 +19,23 @@ function base(): Client {
         .setProject(env.NEXT_PUBLIC_APPWRITE_PROJECT_ID);
 }
 
-/** API-key authenticated — for login, register, OAuth token exchange. */
 export function createPublicAccount(): Account {
     return new Account(base().setKey(serverEnv.APPWRITE_API_KEY));
 }
 
-/** Scoped to a specific user session — for me, logout, etc. */
 export function createSessionAccount(secret: string): Account {
     return new Account(base().setSession(secret));
 }
 
 export function appwriteErrorKey(error: AppwriteException): string {
     switch (error.type) {
+        case "user_invalid_token":          return "auth.recovery_invalid";
         case "user_invalid_credentials":    return "auth.invalid_credentials";
         case "user_already_exists":         return "auth.email_already_exists";
         case "user_email_already_exists":   return "auth.email_already_exists";
         case "user_invalid_email":          return "auth.invalid_email";
+        case "password_recently_used":      return "auth.password_recently_used";
+        case "general_argument_invalid":    return "auth.invalid_input";
         case "general_rate_limit_exceeded": return "auth.rate_limit";
         default:                            return "auth.unknown";
     }

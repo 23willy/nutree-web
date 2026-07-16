@@ -61,6 +61,8 @@ import { cn } from "@/lib/utils";
 import ShinyText from "@/components/effects/ShinyText";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import Link from "next/link";
+import {SettingsAccountGroup} from "@/core/settings/components/SettingsAccountGroup";
+import {useAuthStore} from "@/core/auth/stores/AuthStore";
 
 type Language = (typeof LANGUAGES)[number]['value'];
 
@@ -191,7 +193,7 @@ function SettingsToggleRow({
 
 // ─── Control row (Appearance group) ──────────────────────────────────────────
 
-function SettingsControlRow({
+export function SettingsControlRow({
     icon,
     label,
     description,
@@ -378,6 +380,8 @@ export function SettingsView() {
     const selectedLanguage = useSettingsStore((state) => state.selectedLanguage as Language);
     const setSelectedLanguage = useSettingsStore((state) => state.setSelectedLanguage);
 
+    const current = useAuthStore((state) => state.current);
+
     const allowOptionalCookiesStartIcon = getIconElementType("cookie-off");
     const allowOptionalCookiesEndIcon = getIconElementType("cookie");
 
@@ -469,6 +473,8 @@ export function SettingsView() {
                             <CommandList className="max-h-[min(30rem,calc(100svh-14rem))] py-1">
                                 <CommandEmpty />
 
+                                {/* -- Account -- */}
+                                { current && <SettingsAccountGroup user={current}/>}
                                 {/* ── Appearance ── */}
                                 <CommandGroup heading={tAppearance?.title}>
                                     <SettingsControlRow
