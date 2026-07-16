@@ -2,6 +2,25 @@
   "title": "Settings",
   "search": "Search settings…",
 
+  "account": {
+    "title": "Account",
+    "name": {
+      "title": "Display Name",
+      "description": "Signed in as %email%",
+      "placeholder": "Your name",
+      "save": "Save",
+      "saved": "Your name has been updated."
+    },
+    "password": {
+      "title": "Password",
+      "description": "Change your password.",
+      "currentPlaceholder": "Current password",
+      "newPlaceholder": "New password",
+      "submit": "Change password",
+      "saved": "Your password has been changed."
+    }
+  },
+
   "appearance": {
     "title": "Appearance",
     "displayMode": {

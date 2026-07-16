@@ -7,6 +7,10 @@
     "email_already_exists": "An account with this email already exists.",
     "invalid_email": "Invalid email address.",
     "rate_limit": "Too many requests. Please try again later.",
-    "unknown": "Something went wrong. Please try again."
+    "unknown": "Something went wrong. Please try again.",
+    "wrong_password": "Your current password is incorrect.",
+    "recovery_invalid": "This reset link is invalid or has expired. Please request a new one.",
+    "password_recently_used": "You used this password recently. Please choose a different one.",
+    "invalid_input": "Invalid input. Please check your entries and try again."
   }
 }
