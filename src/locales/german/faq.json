@@ -30,7 +30,25 @@
       },
       "how-to-get-an-api-key": {
         "question": "Wie bekomme ich einen API-Key?",
-        "answer": "nutree nutzt Google Gemini. So erhältst du einen kostenlosen Key:\n\n1. Gehe zu https://aistudio.google.com\n2. Melde dich mit deinem Google-Konto an\n3. Klicke auf \"Get API key\" → \"Create API key\"\n4. Kopiere den Schlüssel und füge ihn in den nutree-Einstellungen unter KI ein"
+        "answer": "nutree unterstützt mehrere KI-Anbieter. Wähle unten deinen aus, um zu sehen, wie du einen kostenlosen Key bekommst:",
+        "providers": {
+          "googleGemini": {
+            "steps": [
+              "Gehe zu https://aistudio.google.com",
+              "Melde dich mit deinem Google-Konto an",
+              "Klicke auf \"Get API key\" → \"Create API key\"",
+              "Kopiere den Schlüssel und füge ihn in den nutree-Einstellungen unter KI ein"
+            ]
+          },
+          "openRouter": {
+            "steps": [
+              "Gehe zu https://openrouter.ai/keys",
+              "Melde dich an oder erstelle ein Konto",
+              "Klicke auf \"Create Key\", benenne ihn und bestätige",
+              "Kopiere den Schlüssel und füge ihn in den nutree-Einstellungen unter KI ein"
+            ]
+          }
+        }
       },
       "what-is-byok": {
         "question": "Was ist BYOK?",

@@ -12,7 +12,7 @@ interface FAQViewProps {
 }
 
 export default function FAQView({ initialCategory, initialItem }: FAQViewProps) {
-    const { t } = useTranslation("faq");
+    const { t, translations } = useTranslation("faq");
 
     const data: FAQData = {
         title: t("faq.title"),
@@ -24,6 +24,9 @@ export default function FAQView({ initialCategory, initialItem }: FAQViewProps) 
                 id: itemId,
                 question: t(`faq.items.${itemId}.question`),
                 answer: t(`faq.items.${itemId}.answer`),
+                providers: itemId === "how-to-get-an-api-key"
+                    ? translations.faq.items["how-to-get-an-api-key"].providers
+                    : undefined,
             })),
         })),
         footer: {

@@ -4,6 +4,18 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
+import { PROVIDER_CONFIG, type LLMProvider } from "@/core/llm/types/providers";
+
+function linkify(line: string) {
+    return line.split(/(https?:\/\/[^\s]+)/g).map((part, pi) =>
+        /^https?:\/\//.test(part) ? (
+            <a key={pi} href={part} target="_blank" rel="noopener noreferrer"
+               className="underline underline-offset-2 hover:text-foreground/80 transition-colors">
+                {part.replace(/^https?:\/\//, "")}
+            </a>
+        ) : part
+    );
+}
 
 function AnswerText({ text }: { text: string }) {
     return (
@@ -11,17 +23,75 @@ function AnswerText({ text }: { text: string }) {
             {text.split("\n").map((line, li) => (
                 <span key={li}>
                     {li > 0 && <br />}
-                    {line.split(/(https?:\/\/[^\s]+)/g).map((part, pi) =>
-                        /^https?:\/\//.test(part) ? (
-                            <a key={pi} href={part} target="_blank" rel="noopener noreferrer"
-                               className="underline underline-offset-2 hover:text-foreground/80 transition-colors">
-                                {part.replace(/^https?:\/\//, "")}
-                            </a>
-                        ) : part
-                    )}
+                    {linkify(line)}
                 </span>
             ))}
         </p>
+    );
+}
+
+function ApiKeyProviderAnswer({ intro, providers }: { intro: string; providers: Partial<Record<LLMProvider, { steps: string[] }>> }) {
+    const providerIds = (Object.keys(providers) as LLMProvider[]).filter((id) => providers[id]);
+    const [activeProvider, setActiveProvider] = useState<LLMProvider | undefined>(providerIds[0]);
+    const pillId = useId();
+
+    const activeSteps = activeProvider ? providers[activeProvider]?.steps ?? [] : [];
+
+    return (
+        <div>
+            <p className="mb-3 text-sm leading-relaxed text-foreground/60">{intro}</p>
+
+            {providerIds.length > 1 && (
+                <div
+                    role="tablist"
+                    aria-label="AI provider"
+                    className="mb-3 inline-flex gap-1 rounded-full border border-border/60 bg-background shadow-sm p-1"
+                >
+                    {providerIds.map((id) => {
+                        const isActive = activeProvider === id;
+                        return (
+                            <button
+                                key={id}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setActiveProvider(id)}
+                                className="relative rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                            >
+                                {isActive && (
+                                    <motion.span
+                                        layoutId={`${pillId}-active`}
+                                        className="absolute inset-0 rounded-full bg-foreground/10"
+                                        transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                                    />
+                                )}
+                                <span className={cn(
+                                    "relative z-10 transition-colors duration-300",
+                                    isActive ? "text-foreground" : "text-foreground/35"
+                                )}>
+                                    {PROVIDER_CONFIG[id].label}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            <AnimatePresence mode="wait">
+                <motion.ol
+                    key={activeProvider}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.15 }}
+                    className="list-decimal space-y-1 pl-4 text-sm leading-relaxed text-foreground/60"
+                >
+                    {activeSteps.map((step, si) => (
+                        <li key={si}>{linkify(step)}</li>
+                    ))}
+                </motion.ol>
+            </AnimatePresence>
+        </div>
     );
 }
 
@@ -29,6 +99,7 @@ export interface FAQItem {
     id: string;
     question: string;
     answer: string;
+    providers?: Partial<Record<LLMProvider, { steps: string[] }>>;
 }
 
 export interface FAQCategory {
@@ -225,7 +296,9 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                                             transition={{ duration: 0.2, ease: "easeOut", delay: 0.06 }}
                                                         >
                                                             <div className="px-5 pb-4">
-                                                                <AnswerText text={item.answer} />
+                                                                {item.providers
+                                                                    ? <ApiKeyProviderAnswer intro={item.answer} providers={item.providers} />
+                                                                    : <AnswerText text={item.answer} />}
                                                             </div>
                                                         </motion.div>
                                                     </motion.div>

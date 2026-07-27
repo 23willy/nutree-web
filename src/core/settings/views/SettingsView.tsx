@@ -473,8 +473,7 @@ export function SettingsView() {
                             <CommandList className="max-h-[min(30rem,calc(100svh-14rem))] py-1">
                                 <CommandEmpty />
 
-                                {/* -- Account -- */}
-                                { current && <SettingsAccountGroup user={current}/>}
+
                                 {/* ── Appearance ── */}
                                 <CommandGroup heading={tAppearance?.title}>
                                     <SettingsControlRow
@@ -548,6 +547,9 @@ export function SettingsView() {
                                         </Select>
                                     </SettingsControlRow>
                                 </CommandGroup>
+
+                                {/* -- Account -- */}
+                                { current && <SettingsAccountGroup user={current}/>}
 
                                 {/* ── Privacy ── */}
                                 <CommandGroup heading={tPrivacy?.title}>

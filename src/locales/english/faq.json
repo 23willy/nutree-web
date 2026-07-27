@@ -30,7 +30,25 @@
       },
       "how-to-get-an-api-key": {
         "question": "How do I get an API key?",
-        "answer": "nutree uses Google Gemini. Here's how to get a free key:\n\n1. Go to https://aistudio.google.com\n2. Sign in with your Google account\n3. Click \"Get API key\" → \"Create API key\"\n4. Copy the key and paste it in nutree Settings under AI"
+        "answer": "nutree supports multiple AI providers. Pick yours below to see how to get a free key:",
+        "providers": {
+          "googleGemini": {
+            "steps": [
+              "Go to https://aistudio.google.com",
+              "Sign in with your Google account",
+              "Click \"Get API key\", enter a name and then \"Create API key\"",
+              "Copy the key and paste it in nutree Settings under AI"
+            ]
+          },
+          "openRouter": {
+            "steps": [
+              "Go to https://openrouter.ai/keys",
+              "Sign in or create an account",
+              "Click \"New key\", enter a name and then \"Create\"",
+              "Copy the key and paste it in nutree Settings under AI"
+            ]
+          }
+        }
       },
       "what-is-byok": {
         "question": "What is BYOK?",
@@ -46,15 +64,15 @@
       },
       "can-i-delete-data": {
         "question": "Can I delete my data?",
-        "answer": "Yes. In Settings, you can revoke storage consent at any time, which immediately clears all locally stored data. To delete your account and server-side data, contact us directly."
+        "answer": "Yes. In settings, you can revoke storage consent at any time, which immediately clears all locally stored data. To delete your account and server-side data, contact us directly."
       },
       "are-cookies-used": {
         "question": "Are cookies used?",
-        "answer": "We use a strictly necessary session cookie to keep you logged in. Optional analytics or tracking cookies are only active with your explicit consent, which you grant via the cookie banner."
+        "answer": "We use a strictly necessary session cookie to keep you logged in. Optional analytics or tracking cookies are only active with your explicit consent, which you grant via the cookie banner or the settings view."
       },
       "where-is-data-stored": {
         "question": "Where is my data stored?",
-        "answer": "Preferences are stored in your browser's localStorage. Your account data lives on our servers via Appwrite, hosted in the EU. No data is ever sold or shared with third parties."
+        "answer": "Preferences are stored in your browser's localStorage. Your authentification data, so your email, profile name (optional, only when set) and password, is stored on the Appwrite Network. Cloudflare stores telemetry data. Appwrite and Cloudflare are US companies. Your account data is either stored locally in your browser or on our infrastructure in Frankfurt, Germany. No data beyond that is ever sold or shared with third parties."
       }
     },
     "footer": {
