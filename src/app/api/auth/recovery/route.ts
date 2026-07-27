@@ -1,7 +1,11 @@
 import { z } from "zod";
+
 import { NextRequest, NextResponse } from "next/server";
-import {AppwriteException} from "node-appwrite";
-import {appwriteErrorKey, createPublicAccount} from "@/core/auth/appwrite.server";
+
+import { AppwriteException } from "node-appwrite";
+import { appwriteErrorKey, createPublicAccount } from "@/core/auth/appwrite.server";
+
+import { rateLimit } from "@/core/auth/utils/rateLimit";
 
 const requestRecoverySchema = z.object({
     email: z.string().email().max(50)
@@ -12,6 +16,18 @@ const confirmRecoverySchema = z.object({
     password: z.string().min(8).max(50)
 });
 
+const RECOVERY_LIMIT = 3;
+const RECOVERY_WINDOW_MS = 15 * 60 * 1000;
+
+function getClientIp(request: NextRequest): string {
+    return (
+        request.headers.get("cf-connecting-ip")
+        ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+        ?? request.headers.get("x-real-ip")
+        ?? "unknown"
+    )
+}
+
 // have appwrite send email with a link to reset password
 export async function POST(request: NextRequest) {
     const body = await request.json();
@@ -21,9 +37,29 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({error: "auth.invalid_email"}, {status: 400});
     }
 
+    const ip = getClientIp(request);
+    const email = parsed.data.email.trim().toLowerCase();
+
+    const byIp = rateLimit(`recovery:ip:${ip}`, RECOVERY_LIMIT, RECOVERY_WINDOW_MS);
+    const byEmail = rateLimit(`recovery:email:${email}`, RECOVERY_LIMIT, RECOVERY_WINDOW_MS);
+
+    if (byIp.limited || byEmail.limited) {
+        return NextResponse.json(
+            {
+                error: "auth.rate_limit"
+            },
+            {
+                status: 429,
+                headers: {
+                    "Retry-After": String(Math.max(byIp.retryAfterSeconds, byEmail.retryAfterSeconds))
+                }
+            }
+        )
+    }
+
     try {
         await createPublicAccount().createRecovery({
-            email: parsed.data.email,
+            email,
             url: new URL("/reset-password", request.nextUrl.origin).toString()
         });
 
