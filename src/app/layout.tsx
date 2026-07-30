@@ -18,7 +18,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "nutree",
+  title: {
+    template: "nutree - %s",
+    default: "nutree",
+  },
   description: "Mindful nutrition made easy.",
 };
 
