@@ -1,6 +1,7 @@
 import { checkApiKey } from "@/core/llm/utils/checkApiKey";
-import { GeminiProvider } from "@/core/llm/providers/gemini";
-import { OpenRouterProvider } from "@/core/llm/providers/openRouter";
+
+const { GeminiProvider } = await import("@/core/llm/providers/gemini");
+const { OpenRouterProvider } = await import("@/core/llm/providers/openRouter");
 
 export type ValidationResult = {
     valid: boolean;

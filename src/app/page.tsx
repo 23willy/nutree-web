@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useAuth } from "@/core/auth/hooks/useAuth";
 import { BGPattern } from "@/components/effects/BGPattern";
 import GradientText from "@/components/effects/GradientText";
-import { SettingsView } from "@/core/settings/views/SettingsView";
 
 export default function Home() {
     const { current, loading } = useAuth();
@@ -80,7 +79,6 @@ export default function Home() {
                         <Link href="/imprint" className="hover:text-foreground transition-colors">Imprint</Link>
                         <Link href="/terms-of-service" className="hover:text-foreground transition-colors">Terms of Service</Link>
                     </div>
-                    <SettingsView />
                 </div>
                 <div className="mt-2 px-1 text-[0.65rem] text-muted-foreground/50 flex flex-col gap-0.5">
                     <span>nutree v{process.env.NEXT_PUBLIC_APP_VERSION} · {process.env.NODE_ENV}</span>
