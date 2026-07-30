@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AppwriteException, ID } from "node-appwrite";
+
 import { z } from "zod";
+
+import { AppwriteException, ID } from "node-appwrite";
+
 import {
     createPublicAccount,
     createSessionAccount,
@@ -9,18 +12,44 @@ import {
     AUTH_COOKIE_OPTIONS,
 } from "@/core/auth/appwrite.server";
 
+import { getClientIp } from "@/core/auth/utils/getClientIp";
+import { rateLimit } from "@/core/auth/utils/rateLimit";
+
+// register - schema
 const registerSchema = z.object({
     email: z.string().email(),
     password: z.string().min(8).max(256),
 });
 
+// rate limiting - constants
+const REGISTER_IP_LIMIT = 5;
+const REGISTER_WINDOW_MS = 60 * 60 * 1000;
+
 export async function POST(request: NextRequest) {
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);
+
     if (!parsed.success) {
-        return NextResponse.json({ error: "Invalid email or password." }, { status: 400 });
+        return NextResponse.json({ error: "auth.invalid_input" }, { status: 400 });
     }
     const { email, password } = parsed.data;
+
+    const ip = getClientIp(request);
+    const byIp = rateLimit(`register:ip:${ip}`, REGISTER_IP_LIMIT, REGISTER_WINDOW_MS);
+
+    if (byIp.limited) {
+        return NextResponse.json(
+            {
+                error: "auth.rate_limit"
+            },
+            {
+                status: 429,
+                headers: {
+                    "Retry-After": String(byIp.retryAfterSeconds)
+                }
+            }
+        )
+    }
 
     try {
         const account = createPublicAccount();
@@ -42,6 +71,6 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: appwriteErrorKey(error) }, { status: error.code ?? 400 });
         }
         console.error("[auth/register]", error);
-        return NextResponse.json({ error: "Registration failed" }, { status: 500 });
+        return NextResponse.json({ error: "auth.unknown" }, { status: 500 });
     }
 }

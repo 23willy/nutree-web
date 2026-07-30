@@ -6,27 +6,25 @@ import { AppwriteException } from "node-appwrite";
 import { appwriteErrorKey, createPublicAccount } from "@/core/auth/appwrite.server";
 
 import { rateLimit } from "@/core/auth/utils/rateLimit";
+import { getClientIp } from "@/core/auth/utils/getClientIp";
 
+// recovery - schemata
 const requestRecoverySchema = z.object({
     email: z.string().email().max(50)
 });
+
 const confirmRecoverySchema = z.object({
     userId: z.string().min(1),
     secret: z.string().min(1),
     password: z.string().min(8).max(50)
 });
 
+// rate limiting - constants
 const RECOVERY_LIMIT = 3;
 const RECOVERY_WINDOW_MS = 15 * 60 * 1000;
 
-function getClientIp(request: NextRequest): string {
-    return (
-        request.headers.get("cf-connecting-ip")
-        ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-        ?? request.headers.get("x-real-ip")
-        ?? "unknown"
-    )
-}
+const RECOVERY_CONFIRM_LIMIT = 10;
+const RECOVERY_CONFIRM_WINDOW_MS = 15 * 60 * 1000;
 
 // have appwrite send email with a link to reset password
 export async function POST(request: NextRequest) {
@@ -91,6 +89,23 @@ export async function PUT(request: NextRequest) {
 
     if (!parsed.success) {
         return NextResponse.json({error: "auth.invalid_input"}, {status: 400})
+    }
+
+    const ip = getClientIp(request);
+    const byIp = rateLimit(`recovery:confirm:ip:${ip}`, RECOVERY_CONFIRM_LIMIT, RECOVERY_CONFIRM_WINDOW_MS);
+
+    if (byIp.limited) {
+        return NextResponse.json(
+            {
+                error: "auth.rate_limit"
+            },
+            {
+                status: 429,
+                headers: {
+                    "Retry-After": String(byIp.retryAfterSeconds)
+                }
+            }
+        )
     }
 
     try {

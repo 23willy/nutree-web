@@ -58,6 +58,10 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
     }
 }
 
+export function clearRateLimit(key: string): void {
+    entries.delete(key);
+}
+
 // for tests
 export function resetRateLimits(): void {
     entries.clear();
