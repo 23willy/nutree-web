@@ -152,7 +152,7 @@ export function Editor({ slug }: Props) {
     } finally {
       clearPendingImport();
     }
-  }, [pendingImport, editor]);
+  }, [pendingImport, editor, clearPendingImport]);
 
   const { threads } = useThreads();
 
