@@ -1,20 +1,27 @@
 "use client";
 
 import { useState } from "react";
+
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Globe, Loader2, Package, Phone, Plus, Search, Wifi, X } from "lucide-react";
 import { toast } from "sonner";
+
 import { cn } from "@/lib/utils";
 import { Header } from "@/components/nav/header";
-import MapView from "@/core/maps/views/MapView";
+
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { SUPERMARKET_BRANDS } from "@/core/maps/types/SuperMarket";
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import { flattenOffers, type FlatOffer } from "@/core/maps/types/Offer";
+
 import { BOARDS, type Board } from "@/data/boards";
 import { writePendingImport } from "@/board/liveblocksImport";
+
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
+
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -22,6 +29,14 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import offersData from "@/data/maps/offers.json";
+
+const MapView = dynamic(() => import("@/core/maps/views/MapView"), {
+    ssr: false,
+    loading: () => (
+        <div className="h-full w-full animate-pulse bg-foreground/5"></div>
+    )
+});
+
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -159,7 +174,7 @@ function OfferCard({ offer, language }: { offer: FlatOffer; language: string }) 
                         {tags.map((tag) => (
                             <span
                                 key={tag}
-                                className="text-[9px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/[0.03] leading-none"
+                                className="text-[9px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/3 leading-none"
                             >
                                 {tag}
                             </span>
@@ -317,7 +332,7 @@ function BrandFilterBar({
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                     placeholder="Suchen…"
-                    className="h-7 w-36 rounded-full border border-border/40 bg-foreground/[0.03] pl-7 pr-3 text-xs text-foreground/70 placeholder:text-foreground/30 focus:outline-none focus:border-border/70 transition-colors"
+                    className="h-7 w-36 rounded-full border border-border/40 bg-foreground/3 pl-7 pr-3 text-xs text-foreground/70 placeholder:text-foreground/30 focus:outline-none focus:border-border/70 transition-colors"
                 />
             </div>
         </div>
@@ -441,12 +456,12 @@ function SupermarketInfoPanel() {
                             {(s.wheelchair === "yes" || s.internetAccess) && (
                                 <div className="flex gap-1.5 mt-3 pt-3 border-t border-border/30">
                                     {s.wheelchair === "yes" && (
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/[0.03]">
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/3">
                                             Barrierefrei
                                         </span>
                                     )}
                                     {s.internetAccess && (
-                                        <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/[0.03]">
+                                        <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/3">
                                             <Wifi className="h-2.5 w-2.5" />
                                             WLAN
                                         </span>
@@ -487,7 +502,7 @@ export function MapShell() {
                 </div>
 
                 {/* Offers sidebar */}
-                <aside className="flex-1 min-h-0 md:flex-none md:w-[380px] md:shrink-0 border-t md:border-t-0 md:border-r border-border/40 overflow-hidden order-2 md:order-1 flex flex-col">
+                <aside className="flex-1 min-h-0 md:flex-none md:w-95 md:shrink-0 border-t md:border-t-0 md:border-r border-border/40 overflow-hidden order-2 md:order-1 flex flex-col">
                     {/* Pushes content below the absolute header+filterbar on desktop */}
                     <div className="hidden md:block h-26 shrink-0" />
                     <OffersFeed activeBrands={activeBrands} searchQuery={searchQuery} />
