@@ -1,3 +1,4 @@
+import Image from "next/image";
 import styles from "./Loading.module.css";
 
 // TODO: add better animation. something like raiding your fridge... etc.
@@ -5,7 +6,8 @@ import styles from "./Loading.module.css";
 export function Loading() {
   return (
     <div className={styles.loading}>
-      <img src="https://liveblocks.io/loading.svg" alt="Loading" />
+      {/* unoptimized: the image optimizer does not serve SVGs */}
+      <Image src="https://liveblocks.io/loading.svg" alt="Loading" width={64} height={64} unoptimized />
     </div>
   );
 }

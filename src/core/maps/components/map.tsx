@@ -1,25 +1,26 @@
 "use client";
 
-import MapLibreGL, { type PopupOptions, type MarkerOptions } from "maplibre-gl";
+import MapLibreGL, {type MarkerOptions, type PopupOptions} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   createContext,
   forwardRef,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
-import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
+import {createPortal} from "react-dom";
+import {Loader2, Locate, Maximize, Minus, Plus, X} from "lucide-react";
 
-import { cn } from "@/lib/utils";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import {cn} from "@/lib/utils";
+import {useTranslation} from "@/core/settings/hooks/useTranslation";
 
 const defaultStyles = {
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
@@ -194,8 +195,9 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   const isControlled = viewport !== undefined && onViewportChange !== undefined;
 
-  const onViewportChangeRef = useRef(onViewportChange);
-  onViewportChangeRef.current = onViewportChange;
+  const emitViewportChange = useEffectEvent((map: MapLibreGL.Map) => {
+    onViewportChange?.(getViewport(map));
+  });
 
   const mapStyles = useMemo(
     () => ({
@@ -236,6 +238,8 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
         ...viewport,
       });
     } catch {
+      // WebGL availability can only be detected synchronously while constructing the map
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWebglError(true);
       return;
     }
@@ -257,7 +261,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     // Viewport change handler - skip if triggered by internal update
     const handleMove = () => {
       if (internalUpdateRef.current) return;
-      onViewportChangeRef.current?.(getViewport(map));
+      emitViewportChange(map);
     };
 
     map.on("load", loadHandler);
@@ -403,65 +407,67 @@ function MapMarker({
 }: MapMarkerProps) {
   const { map } = useMap();
 
-  const callbacksRef = useRef({
-    onClick,
-    onMouseEnter,
-    onMouseLeave,
-    onDragStart,
-    onDrag,
-    onDragEnd,
-  });
-  callbacksRef.current = {
-    onClick,
-    onMouseEnter,
-    onMouseLeave,
-    onDragStart,
-    onDrag,
-    onDragEnd,
-  };
+  const emitClick = useEffectEvent((e: MouseEvent) => onClick?.(e));
+  const emitMouseEnter = useEffectEvent((e: MouseEvent) => onMouseEnter?.(e));
+  const emitMouseLeave = useEffectEvent((e: MouseEvent) => onMouseLeave?.(e));
+  const emitDragStart = useEffectEvent((lngLat: { lng: number; lat: number }) =>
+    onDragStart?.(lngLat),
+  );
+  const emitDrag = useEffectEvent((lngLat: { lng: number; lat: number }) =>
+    onDrag?.(lngLat),
+  );
+  const emitDragEnd = useEffectEvent((lngLat: { lng: number; lat: number }) =>
+    onDragEnd?.(lngLat),
+  );
 
   const marker = useMemo(() => {
-    const markerInstance = new MapLibreGL.Marker({
+    return new MapLibreGL.Marker({
       ...markerOptions,
       element: document.createElement("div"),
       draggable,
     }).setLngLat([longitude, latitude]);
 
-    const handleClick = (e: MouseEvent) => callbacksRef.current.onClick?.(e);
-    const handleMouseEnter = (e: MouseEvent) =>
-      callbacksRef.current.onMouseEnter?.(e);
-    const handleMouseLeave = (e: MouseEvent) =>
-      callbacksRef.current.onMouseLeave?.(e);
-
-    markerInstance.getElement()?.addEventListener("click", handleClick);
-    markerInstance
-      .getElement()
-      ?.addEventListener("mouseenter", handleMouseEnter);
-    markerInstance
-      .getElement()
-      ?.addEventListener("mouseleave", handleMouseLeave);
-
-    const handleDragStart = () => {
-      const lngLat = markerInstance.getLngLat();
-      callbacksRef.current.onDragStart?.({ lng: lngLat.lng, lat: lngLat.lat });
-    };
-    const handleDrag = () => {
-      const lngLat = markerInstance.getLngLat();
-      callbacksRef.current.onDrag?.({ lng: lngLat.lng, lat: lngLat.lat });
-    };
-    const handleDragEnd = () => {
-      const lngLat = markerInstance.getLngLat();
-      callbacksRef.current.onDragEnd?.({ lng: lngLat.lng, lat: lngLat.lat });
-    };
-
-    markerInstance.on("dragstart", handleDragStart);
-    markerInstance.on("drag", handleDrag);
-    markerInstance.on("dragend", handleDragEnd);
-
-    return markerInstance;
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Attach interaction listeners outside of render
+  useEffect(() => {
+    const element = marker.getElement();
+
+    const handleClick = (e: MouseEvent) => emitClick(e);
+    const handleMouseEnter = (e: MouseEvent) => emitMouseEnter(e);
+    const handleMouseLeave = (e: MouseEvent) => emitMouseLeave(e);
+
+    element?.addEventListener("click", handleClick);
+    element?.addEventListener("mouseenter", handleMouseEnter);
+    element?.addEventListener("mouseleave", handleMouseLeave);
+
+    const handleDragStart = () => {
+      const lngLat = marker.getLngLat();
+      emitDragStart({ lng: lngLat.lng, lat: lngLat.lat });
+    };
+    const handleDrag = () => {
+      const lngLat = marker.getLngLat();
+      emitDrag({ lng: lngLat.lng, lat: lngLat.lat });
+    };
+    const handleDragEnd = () => {
+      const lngLat = marker.getLngLat();
+      emitDragEnd({ lng: lngLat.lng, lat: lngLat.lat });
+    };
+
+    marker.on("dragstart", handleDragStart);
+    marker.on("drag", handleDrag);
+    marker.on("dragend", handleDragEnd);
+
+    return () => {
+      element?.removeEventListener("click", handleClick);
+      element?.removeEventListener("mouseenter", handleMouseEnter);
+      element?.removeEventListener("mouseleave", handleMouseLeave);
+      marker.off("dragstart", handleDragStart);
+      marker.off("drag", handleDrag);
+      marker.off("dragend", handleDragEnd);
+    };
+  }, [marker]);
 
   useEffect(() => {
     if (!map) return;
@@ -552,18 +558,16 @@ function MarkerPopup({
 }: MarkerPopupProps) {
   const { marker, map } = useMarkerContext();
   const container = useMemo(() => document.createElement("div"), []);
-  const prevPopupOptions = useRef(popupOptions);
+  const { offset, maxWidth } = popupOptions;
 
   const popup = useMemo(() => {
-    const popupInstance = new MapLibreGL.Popup({
+    return new MapLibreGL.Popup({
       offset: 16,
       ...popupOptions,
       closeButton: false,
     })
       .setMaxWidth("none")
       .setDOMContent(container);
-
-    return popupInstance;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -579,18 +583,16 @@ function MarkerPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
 
-  if (popup.isOpen()) {
-    const prev = prevPopupOptions.current;
+  // Sync option changes to the popup instance
+  useEffect(() => {
+    popup.setOffset(offset ?? 16);
+  }, [popup, offset]);
 
-    if (prev.offset !== popupOptions.offset) {
-      popup.setOffset(popupOptions.offset ?? 16);
+  useEffect(() => {
+    if (maxWidth) {
+      popup.setMaxWidth(maxWidth);
     }
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      popup.setMaxWidth(popupOptions.maxWidth ?? "none");
-    }
-
-    prevPopupOptions.current = popupOptions;
-  }
+  }, [popup, maxWidth]);
 
   const handleClose = () => popup.remove();
 
@@ -632,17 +634,15 @@ function MarkerTooltip({
 }: MarkerTooltipProps) {
   const { marker, map } = useMarkerContext();
   const container = useMemo(() => document.createElement("div"), []);
-  const prevTooltipOptions = useRef(popupOptions);
+  const { offset, maxWidth } = popupOptions;
 
   const tooltip = useMemo(() => {
-    const tooltipInstance = new MapLibreGL.Popup({
+    return new MapLibreGL.Popup({
       offset: 16,
       ...popupOptions,
       closeOnClick: true,
       closeButton: false,
     }).setMaxWidth("none");
-
-    return tooltipInstance;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -667,18 +667,16 @@ function MarkerTooltip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
 
-  if (tooltip.isOpen()) {
-    const prev = prevTooltipOptions.current;
+  // Sync option changes to the tooltip instance
+  useEffect(() => {
+    tooltip.setOffset(offset ?? 16);
+  }, [tooltip, offset]);
 
-    if (prev.offset !== popupOptions.offset) {
-      tooltip.setOffset(popupOptions.offset ?? 16);
+  useEffect(() => {
+    if (maxWidth) {
+      tooltip.setMaxWidth(maxWidth);
     }
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      tooltip.setMaxWidth(popupOptions.maxWidth ?? "none");
-    }
-
-    prevTooltipOptions.current = popupOptions;
-  }
+  }, [tooltip, maxWidth]);
 
   return createPortal(
     <div
@@ -960,28 +958,25 @@ function MapPopup({
   ...popupOptions
 }: MapPopupProps) {
   const { map } = useMap();
-  const popupOptionsRef = useRef(popupOptions);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const { offset, maxWidth } = popupOptions;
+  const emitClose = useEffectEvent(() => onClose?.());
   const container = useMemo(() => document.createElement("div"), []);
 
   const popup = useMemo(() => {
-    const popupInstance = new MapLibreGL.Popup({
+    return new MapLibreGL.Popup({
       offset: 16,
       ...popupOptions,
       closeButton: false,
     })
       .setMaxWidth("none")
       .setLngLat([longitude, latitude]);
-
-    return popupInstance;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!map) return;
 
-    const onCloseProp = () => onCloseRef.current?.();
+    const onCloseProp = () => emitClose();
 
     popup.on("close", onCloseProp);
 
@@ -997,24 +992,25 @@ function MapPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
 
-  if (popup.isOpen()) {
-    const prev = popupOptionsRef.current;
-
+  // Sync position and option changes to the popup instance
+  useEffect(() => {
     if (
       popup.getLngLat().lng !== longitude ||
       popup.getLngLat().lat !== latitude
     ) {
       popup.setLngLat([longitude, latitude]);
     }
+  }, [popup, longitude, latitude]);
 
-    if (prev.offset !== popupOptions.offset) {
-      popup.setOffset(popupOptions.offset ?? 16);
+  useEffect(() => {
+    popup.setOffset(offset ?? 16);
+  }, [popup, offset]);
+
+  useEffect(() => {
+    if (maxWidth) {
+      popup.setMaxWidth(maxWidth);
     }
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      popup.setMaxWidth(popupOptions.maxWidth ?? "none");
-    }
-    popupOptionsRef.current = popupOptions;
-  }
+  }, [popup, maxWidth]);
 
   const handleClose = () => {
     popup.remove();

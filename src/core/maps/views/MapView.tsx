@@ -30,7 +30,6 @@ export default function MapView({ className }: MapViewProps = {}) {
         supermarkets,
         setSupermarkets,
         setLastBbox,
-        selectedSupermarket,
         setSelectedSupermarket,
         setUserLocation,
         preferredCity,

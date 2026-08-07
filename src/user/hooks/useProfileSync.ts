@@ -14,16 +14,16 @@ import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 export function useProfileSync() {
     const current = useAuthStore((state) => state.current);
     const allowServerSync = useSettingsStore((state) => state.allowServerSync);
-    const setProfile = useUserStore((state) => state.setProfile);
 
     // On login: hydrate profile from server if sync is enabled
     useEffect(() => {
         if (!current || !allowServerSync) return;
 
-        // TODO: fetch profile from API using current.$id as the key
+        // TODO: fetch profile from API using current.$id as the key,
+        // then store it via useUserStore.getState().setProfile(profile)
         // Example:
         // fetchProfile(current.$id).then((profile) => {
-        //     if (profile) setProfile(profile);
+        //     if (profile) useUserStore.getState().setProfile(profile);
         // });
     }, [current, allowServerSync]);
 }

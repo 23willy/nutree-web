@@ -1,13 +1,12 @@
 import { cn } from "@/lib/utils";
 import React from "react";
 import { createPortal } from "react-dom";
+import { useMounted } from "@/hooks/useMounted";
 
 function Portal({ className, ...props }: React.ComponentProps<"div">) {
-	const [mounted, setMounted] = React.useState(false);
+	const mounted = useMounted();
 
 	React.useEffect(() => {
-		setMounted(true);
-
 		const originalStyle = window.getComputedStyle(document.body).overflow;
 		const scrollbarWidth =
 			window.innerWidth - document.documentElement.clientWidth;

@@ -73,7 +73,6 @@ function TiptapCheckbox({ node, updateAttributes, editor, getPos }: NodeViewProp
     <NodeViewWrapper className={styles.tiptapTaskItem} data-checked={node.attrs.checked}>
       <label className={styles.tiptipTaskItemCheckbox} contentEditable={false}>
         <Checkbox
-          initialValue={false}
           checked={node.attrs.checked}
           onValueChange={handleChange}
         />
