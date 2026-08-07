@@ -38,7 +38,8 @@
       "Bash(python -c ' *)",
       "PowerShell(npx tsc --noEmit)",
       "Bash(npm test *)",
-      "Bash(npx eslint *)"
+      "Bash(npx eslint *)",
+      "Bash(npm run *)"
     ]
   }
 }

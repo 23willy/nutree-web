@@ -1,8 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+
 import { motion } from "framer-motion";
-import { MessageCircle, Map, NotebookPen, HelpCircle } from "lucide-react";
+import {MessageCircle, Map, NotebookPen, HelpCircle} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/nav/MotionFooter";
 import { Header } from "@/components/nav/header";
@@ -45,7 +46,6 @@ const TILES = [
 ] as const;
 
 export function DashboardView() {
-    const router = useRouter();
     const { translations } = useTranslation("dashboard");
 
     return (
@@ -63,7 +63,7 @@ export function DashboardView() {
                     initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.1 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    transition={{ duration: 0.4, ease: "easeOut" }}
                 >
                     <div className="mb-10 text-center space-y-3">
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground/90">nutree</h1>
@@ -75,40 +75,51 @@ export function DashboardView() {
                             const Icon = tile.icon;
                             const label = translations.tiles?.[tile.key]?.label ?? tile.key;
                             const description = translations.tiles?.[tile.key]?.description ?? "";
+
                             return (
-                                <motion.div
+                                <Link
                                     key={tile.href}
+                                    href={tile.href}
                                     className={cn(
-                                        "group relative cursor-pointer rounded-2xl border border-border",
-                                        "bg-foreground/2 backdrop-blur-sm",
-                                        "p-6 flex flex-col gap-4",
-                                        "shadow-2xl transition-shadow duration-300",
-                                        tile.glow,
-                                        "hover:border-foreground/20 hover:bg-foreground/4"
+                                        "rounded-2xl outline-none",
+                                        "focus-visible:ring-2 focus-visible:ring-foreground/40",
+                                        "focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                     )}
-                                    initial={{ opacity: 0, y: 12 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, amount: 0.1 }}
-                                    transition={{ delay: i * 0.08, duration: 0.4, ease: "easeOut" }}
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    onClick={() => router.push(tile.href)}
                                 >
-                                    <div className={cn(
-                                        "absolute inset-0 rounded-2xl bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none",
-                                        tile.accent
-                                    )} />
+                                    <motion.div
+                                        className={cn(
+                                            "group relative h-full rounded-2xl border border-border",
+                                            "bg-foreground/2 backdrop-blur-sm",
+                                            "p-6 flex flex-col gap-4",
+                                            "shadow-2xl transition-shadow duration-300",
+                                            tile.glow,
+                                            "hover:border-foreground/20 hover:bg-foreground/4"
+                                        )}
+                                        initial={{ opacity: 0, y: 12 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true, amount: 0.1 }}
+                                        transition={{ duration: 0.4, delay: i * 0.08, ease: "easeOut" }}
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                    >
+                                        <div
+                                            className={cn(
+                                                "absolute inset-0 rounded-2xl bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none",
+                                                tile.accent
+                                            )}
+                                        />
 
-                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-foreground/5 border border-border text-foreground/80">
-                                        <Icon className="w-5 h-5" />
-                                    </div>
+                                        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-foreground/5 border border-border text-foreground/80">
+                                            <Icon className="w-5 h-5" />
+                                        </div>
 
-                                    <div className="relative">
-                                        <div className="font-semibold text-sm text-foreground/90">{label}</div>
-                                        <div className="text-xs text-foreground/45 mt-0.5 leading-relaxed">{description}</div>
-                                    </div>
-                                </motion.div>
-                            );
+                                        <div className="relative">
+                                            <div className="font-semibold text-sm text-foreground/90">{label}</div>
+                                            <div className="text-xs text-foreground/45 mt-0.5 leading-relaxed">{description}</div>
+                                        </div>
+                                    </motion.div>
+                                </Link>
+                            )
                         })}
                     </div>
                 </motion.div>
