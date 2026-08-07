@@ -1,16 +1,9 @@
 import clsx from "clsx";
-import {
-  ChangeEvent,
-  ComponentProps,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { ChangeEvent, ComponentProps, useCallback } from "react";
 import { CheckIcon } from "@/board/icons";
 import styles from "./Checkbox.module.css";
 
 interface Props extends ComponentProps<"div"> {
-  initialValue: boolean;
   onValueChange?: (value: boolean) => void;
   checked: boolean;
   name?: string;
@@ -18,7 +11,6 @@ interface Props extends ComponentProps<"div"> {
 }
 
 export function Checkbox({
-  initialValue = false,
   onValueChange = () => {},
   checked = false,
   name,
@@ -27,19 +19,12 @@ export function Checkbox({
   className,
   ...props
 }: Props) {
-  const [internalChecked, setInternalChecked] = useState(initialValue);
-
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
-      setInternalChecked(event.target.checked);
       onValueChange(event.target.checked);
     },
     [onValueChange]
   );
-
-  useEffect(() => {
-    setInternalChecked(checked);
-  }, [checked]);
 
   return (
     <div className={clsx(className, styles.container)} {...props}>
@@ -48,7 +33,7 @@ export function Checkbox({
         type="checkbox"
         name={name}
         id={id}
-        checked={internalChecked}
+        checked={checked}
         onChange={handleChange}
         disabled={disabled}
       />

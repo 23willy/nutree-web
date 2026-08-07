@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useMemo, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import Link from "next/link"
 import { Lock, Plus, Trash2, Users } from "lucide-react"
@@ -9,13 +9,17 @@ import { BOARDS, Board } from "@/data/boards"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/core/settings/hooks/useTranslation"
+import { useMounted } from "@/hooks/useMounted"
 
 export default function BoardFolders() {
     const { t } = useTranslation("boards")
     const [boards, setBoards] = useState<Board[]>(BOARDS)
+    const mounted = useMounted()
 
-    useEffect(() => {
-        setBoards(BOARDS.map(b => {
+    // Merge localStorage stats after mount only, to avoid an SSR/client hydration mismatch
+    const displayBoards = useMemo(() => {
+        if (!mounted) return boards
+        return boards.map(b => {
             try {
                 const stored = localStorage.getItem(`nutree:board-stats:${b.slug}`)
                 if (!stored) return b
@@ -24,13 +28,13 @@ export default function BoardFolders() {
             } catch {
                 return b
             }
-        }))
-    }, [])
+        })
+    }, [mounted, boards])
     const [activeTab, setActiveTab] = useState(0)
     const [newTitle, setNewTitle] = useState("")
     const [newShared, setNewShared] = useState(false)
     const isAddTab = activeTab === boards.length
-    const board = isAddTab ? null : boards[activeTab]
+    const board = isAddTab ? null : displayBoards[activeTab]
 
     function handleCreate() {
         const title = newTitle.trim()

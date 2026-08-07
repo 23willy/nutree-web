@@ -204,17 +204,19 @@ export function AIChat() {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isTyping]);
 
-    useEffect(() => {
-        if (value.startsWith('/') && !value.includes(' ')) {
+    // Update the input value and derive command palette state from it
+    const handleValueChange = (next: string) => {
+        setValue(next);
+        if (next.startsWith('/') && !next.includes(' ')) {
             setShowCommandPalette(true);
             const matchingSuggestionIndex = commands.findIndex(
-                (cmd) => cmd.prefix.startsWith(value)
+                (cmd) => cmd.prefix.startsWith(next)
             );
             setActiveSuggestion(matchingSuggestionIndex >= 0 ? matchingSuggestionIndex : -1);
         } else {
             setShowCommandPalette(false);
         }
-    }, [value]);
+    };
 
     useEffect(() => {
         const update = (e: MouseEvent) => {
@@ -261,8 +263,7 @@ export function AIChat() {
             } else if (e.key === 'Tab' || e.key === 'Enter') {
                 e.preventDefault();
                 if (activeSuggestion >= 0) {
-                    setValue(commands[activeSuggestion].prefix + ' ');
-                    setShowCommandPalette(false);
+                    handleValueChange(commands[activeSuggestion].prefix + ' ');
                 }
             } else if (e.key === 'Escape') {
                 e.preventDefault();
@@ -296,7 +297,7 @@ export function AIChat() {
             } else {
                 sendMessage(raw);
             }
-            setValue("");
+            handleValueChange("");
             adjustHeight(true);
         }
     };
@@ -306,8 +307,7 @@ export function AIChat() {
 
         if (cmd.paramHint) {
             // Command expects arguments — fill the input so the user can complete it
-            setValue(cmd.prefix + " ");
-            setShowCommandPalette(false);
+            handleValueChange(cmd.prefix + " ");
             textareaRef.current?.focus();
             return;
         }
@@ -606,7 +606,7 @@ export function AIChat() {
                                 ref={textareaRef}
                                 value={value}
                                 onChange={(e) => {
-                                    setValue(e.target.value);
+                                    handleValueChange(e.target.value);
                                     adjustHeight();
                                 }}
                                 onKeyDown={handleKeyDown}

@@ -31,9 +31,6 @@ export function InteractiveIcon ({startIcon: StartIcon, endIcon: EndIcon, displa
     const startIconRef = useRef<HTMLDivElement>(null);
     const endIconRef = useRef<HTMLDivElement>(null);
 
-    const initialStartIconOpacity = displayedState ? 0 : 1;
-    const initialEndIconOpacity = displayedState ? 1 : 0;
-
     useEffect(() => {
 
         if(!startIconRef.current || !endIconRef.current) {

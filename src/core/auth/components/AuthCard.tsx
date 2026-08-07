@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import GradientText from "@/components/effects/GradientText";
 import { BGPattern } from "@/components/effects/BGPattern";
 import SideRays from "@/components/SideRays";
@@ -75,10 +76,12 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
 
                     {/* Image — 1/3 */}
                     <div className="flex-1 relative overflow-hidden">
-                        <img
+                        <Image
                             src="https://cdn.pixabay.com/photo/2023/09/25/12/49/trees-8274904_1280.jpg"
                             alt=""
-                            className="w-full h-full object-cover object-left scale-110"
+                            fill
+                            sizes="33vw"
+                            className="object-cover object-left scale-110"
                         />
                         {/* bottom blur */}
                         <div className="absolute bottom-0 left-0 right-0 h-1/2 backdrop-blur-[6px] mask-[linear-gradient(to_top,black_30%,transparent)]" />

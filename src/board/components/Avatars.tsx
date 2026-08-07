@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useOthers, useSelf } from "@liveblocks/react/suspense";
 import styles from "./Avatars.module.css";
 
@@ -28,9 +29,11 @@ export function Avatars() {
 export function Avatar({ picture, name }: { picture: string; name: string }) {
   return (
     <div className={styles.avatar} data-tooltip={name}>
-      <img
+      <Image
         alt={name}
         src={picture}
+        width={36}
+        height={36}
         className={styles.avatar_picture}
         data-tooltip={name}
       />

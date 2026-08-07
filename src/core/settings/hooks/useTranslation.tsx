@@ -87,17 +87,20 @@ async function loadTranslations(
 export function useTranslation<T extends Namespace>(namespace: T) {
     const { language } = useLanguage();
 
-    const [translations, setTranslations] = useState<Translations>(() => englishDefaults[namespace] ?? {});
-    const [isLoading, setIsLoading] = useState(true);
+    const loadKey = `${language}:${namespace}`;
+    const [loaded, setLoaded] = useState<{ key: string; translations: Translations }>(
+        () => ({ key: "", translations: englishDefaults[namespace] ?? {} })
+    );
+    const translations = loaded.translations;
+    // Loading until the async import for the current language/namespace has landed
+    const isLoading = loaded.key !== loadKey;
 
     useEffect(() => {
         let isCancelled = false;
-        setIsLoading(true);
 
         const setIfNotCancelled = (next: Translations) => {
             if (!isCancelled) {
-                setTranslations(next);
-                setIsLoading(false);
+                setLoaded({ key: loadKey, translations: next });
             }
         }
 
@@ -126,7 +129,7 @@ export function useTranslation<T extends Namespace>(namespace: T) {
             isCancelled = true;
         }
 
-    }, [language, namespace]);
+    }, [language, namespace, loadKey]);
 
     const t = (key: string) => {
         if(!key) return "";

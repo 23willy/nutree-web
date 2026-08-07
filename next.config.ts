@@ -40,7 +40,8 @@ const csp = [
         "https://api.liveblocks.io",
         "wss://api.liveblocks.io",
     ].filter(Boolean).join(" "),
-    "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
+    // liveblocks.io: loading.svg is loaded directly (unoptimized), bypassing /_next/image
+    "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com https://liveblocks.io",
     "worker-src blob:",
     "frame-src 'none'",
     "object-src 'none'",
@@ -52,6 +53,12 @@ const nextConfig: NextConfig = {
     env: {
         NEXT_PUBLIC_APP_VERSION: pkg.version,
         NEXT_PUBLIC_BUILD_DATE: formattedBuildDate,
+    },
+    images: {
+        remotePatterns: [
+            { protocol: "https", hostname: "liveblocks.io" },
+            { protocol: "https", hostname: "cdn.pixabay.com" },
+        ],
     },
     async headers() {
         return [
