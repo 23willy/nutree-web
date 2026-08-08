@@ -1,0 +1,114 @@
+"use client";
+
+import {
+    ArchiveRestore,
+    ArchiveX,
+    ChartNoAxesColumn,
+    ChartNoAxesColumnIncreasing,
+} from "lucide-react";
+
+import { CommandGroup } from "@/components/ui/command";
+import { getIconElementType } from "@/components/Icon";
+import { InteractiveIcon } from "@/components/InteractiveIcon";
+import { SettingsToggleRow } from "@/core/settings/components/SettingsRow";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
+
+const optionalCookiesStartIcon = getIconElementType("cookie-off");
+const optionalCookiesEndIcon = getIconElementType("cookie");
+
+const serverSyncStartIcon = getIconElementType("server-off");
+const serverSyncEndIcon = getIconElementType("server");
+
+export function SettingsPrivacyGroup() {
+    const {
+        allowOptionalCookies,
+        allowAnalytics,
+        allowLocalStorage,
+        allowServerSync,
+        setAllowOptionalCookies,
+        setAllowAnalytics,
+        setAllowLocalStorage,
+        setAllowServerSync,
+    } = useSettingsStore();
+
+    const { translations } = useTranslation("settings");
+    const t = translations.privacy;
+
+    return (
+        <CommandGroup heading={t?.title}>
+            <SettingsToggleRow
+                icon={
+                    <InteractiveIcon
+                        easing="smooth"
+                        startIcon={optionalCookiesStartIcon}
+                        endIcon={optionalCookiesEndIcon}
+                        displayedState={allowOptionalCookies}
+                    />
+                }
+                label={t?.optionalCookies?.title ?? ""}
+                description={t?.optionalCookies?.description}
+                learnMoreLabel={t?.learnMore}
+                active={allowOptionalCookies}
+                onSelect={() => setAllowOptionalCookies(!allowOptionalCookies)}
+                privacyHref="/faq?category=privacy&open=are-cookies-used"
+            />
+
+            <SettingsToggleRow
+                icon={
+                    <InteractiveIcon
+                        easing="smooth"
+                        startIcon={ChartNoAxesColumn}
+                        endIcon={ChartNoAxesColumnIncreasing}
+                        displayedState={allowAnalytics}
+                    />
+                }
+                label={t?.analytics?.title ?? ""}
+                description={t?.analytics?.description}
+                learnMoreLabel={t?.learnMore}
+                active={allowAnalytics}
+                onSelect={() => setAllowAnalytics(!allowAnalytics)}
+            />
+
+            <SettingsToggleRow
+                icon={
+                    <InteractiveIcon
+                        easing="clean"
+                        startIcon={ArchiveX}
+                        endIcon={ArchiveRestore}
+                        displayedState={allowLocalStorage}
+                    />
+                }
+                label={t?.localStorage?.title ?? ""}
+                description={t?.localStorage?.description}
+                learnMoreLabel={t?.learnMore}
+                active={allowLocalStorage}
+                onSelect={() => setAllowLocalStorage(!allowLocalStorage)}
+                privacyHref="/faq?category=privacy&open=what-data-is-stored"
+            />
+
+            <SettingsToggleRow
+                icon={
+                    <InteractiveIcon
+                        easing="clean"
+                        startIcon={serverSyncStartIcon}
+                        endIcon={serverSyncEndIcon}
+                        displayedState={allowServerSync}
+                    />
+                }
+                label={t?.serverSync?.title ?? ""}
+                description={
+                    allowLocalStorage
+                        ? t?.serverSync?.description
+                        : t?.serverSync?.descriptionStorageOff
+                }
+                learnMoreLabel={t?.learnMore}
+                active={allowServerSync}
+                disabled={!allowLocalStorage}
+                disabledHint={t?.serverSync?.disabledHint}
+                onSelect={() => setAllowServerSync(!allowServerSync)}
+                privacyHref="/faq?category=privacy&open=where-is-data-stored"
+            />
+        </CommandGroup>
+    );
+}
