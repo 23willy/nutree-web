@@ -9,7 +9,7 @@ import { useAccount } from "@/core/auth/hooks/useAccount";
 import { changeNameSchema, changePasswordSchema } from "@/core/auth/auth.schemas";
 import { useNotification } from "@/hooks/useNotification";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
-import { SettingsControlRow } from "@/core/settings/views/SettingsView";
+import { SettingsControlRow } from "@/core/settings/components/SettingsRow";
 import type { AuthUser } from "@/core/auth/stores/AuthStore";
 
 export function SettingsAccountGroup({ user }: { user: AuthUser }) {
