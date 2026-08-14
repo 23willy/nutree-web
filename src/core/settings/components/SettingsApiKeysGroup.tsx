@@ -65,14 +65,30 @@ function APIKeyItem({
                 <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 px-2.5 text-xs"
-                    disabled={validationState === "loading"}
-                    onClick={onValidate}
+                    className="relative h-7 px-2.5 text-xs aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
+                    // The label stays rendered while loading — swapping it for the spinner
+                    // emptied the button's accessible name mid-action.
+                    aria-disabled={validationState === "loading"}
+                    aria-busy={validationState === "loading"}
+                    onClick={() => {
+                        if (validationState === "loading") return;
+                        onValidate();
+                    }}
                 >
-                    {validationState === "loading"
-                        ? <Loader2 className="size-3 animate-spin" />
-                        : validateLabel
-                    }
+                    {/* Ghost sizer: locks the width to the widest state (label + gap +
+                        spinner) so the button never resizes. visibility:hidden keeps the
+                        layout box but drops it from paint and from the a11y tree. */}
+                    <span className="invisible flex items-center gap-1.5" aria-hidden="true">
+                        {validateLabel}
+                        <Loader2 className="size-3" />
+                    </span>
+                    {/* Real content, centred inside that fixed box in both states. */}
+                    <span className="absolute inset-0 flex items-center justify-center gap-1.5">
+                        {validateLabel}
+                        {validationState === "loading" && (
+                            <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                        )}
+                    </span>
                 </Button>
                 <Button
                     size="icon"

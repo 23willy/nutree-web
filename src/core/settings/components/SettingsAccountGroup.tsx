@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { UserPen, KeyRound } from "lucide-react";
+import { UserPen, KeyRound, Loader2 } from "lucide-react";
 import { CommandGroup } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -84,11 +84,25 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
                         />
                         <Button
                             size="sm"
-                            className="h-8"
-                            disabled={savingName || name.trim().length === 0 || name.trim() === user.name}
-                            onClick={handleSaveName}
+                            className="relative h-8 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
+                            disabled={name.trim().length === 0 || name.trim() === user.name}
+                            aria-disabled={savingName}
+                            aria-busy={savingName}
+                            onClick={() => {
+                                if (savingName) return;
+                                handleSaveName();
+                            }}
                         >
-                            {t?.name?.save}
+                            {/* Ghost sizer: locks the width to the widest state (label + gap +
+                                spinner) so the button never resizes. */}
+                            <span className="invisible flex items-center gap-2" aria-hidden="true">
+                                {t?.name?.save}
+                                <Loader2 className="size-3" />
+                            </span>
+                            <span className="absolute inset-0 flex items-center justify-center gap-2">
+                                {t?.name?.save}
+                                {savingName && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
+                            </span>
                         </Button>
                     </div>
                     {nameError && <p className="text-xs text-destructive">{nameError}</p>}
@@ -121,11 +135,25 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
                     />
                     <Button
                         size="sm"
-                        className="h-8 self-start"
-                        disabled={savingPassword || !currentPassword || !newPassword}
-                        onClick={handleChangePassword}
+                        className="relative h-8 self-start aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
+                        disabled={!currentPassword || !newPassword}
+                        aria-disabled={savingPassword}
+                        aria-busy={savingPassword}
+                        onClick={() => {
+                            if (savingPassword) return;
+                            handleChangePassword();
+                        }}
                     >
-                        {t?.password?.submit}
+                        {/* Ghost sizer: locks the width to the widest state (label + gap +
+                            spinner) so the button never resizes. */}
+                        <span className="invisible flex items-center gap-2" aria-hidden="true">
+                            {t?.password?.submit}
+                            <Loader2 className="size-3" />
+                        </span>
+                        <span className="absolute inset-0 flex items-center justify-center gap-2">
+                            {t?.password?.submit}
+                            {savingPassword && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
+                        </span>
                     </Button>
                     {passwordError && <p className="text-xs text-destructive">{passwordError}</p>}
                 </div>
