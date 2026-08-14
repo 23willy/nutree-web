@@ -9,10 +9,10 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 /** Returns true if the session was valid. */
-async function getCurrentUser(): Promise<boolean> {
+async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
     const { setCurrent, setLoading } = useAuthStore.getState();
     try {
-        const response = await fetch("/api/auth/me");
+        const response = await fetch("/api/auth/me", { signal });
         if (!response.ok) {
             setCurrent(null);
             return false;
@@ -21,11 +21,13 @@ async function getCurrentUser(): Promise<boolean> {
         setCurrent(user);
         return true;
     } catch (error) {
+        // Aborted on unmount/bfcache — a newer check owns the state now.
+        if (signal.aborted) return false;
         console.warn("[useAuth] Failed to get current user:", error);
         setCurrent(null);
         return false;
     } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
     }
 }
 
@@ -93,11 +95,13 @@ export function useAuth() {
     };
 
     useEffect(() => {
-        getCurrentUser().then((authenticated) => {
-            if (!authenticated && requiresAuth(pathname)) {
+        const controller = new AbortController();
+        getCurrentUser(controller.signal).then((authenticated) => {
+            if (!controller.signal.aborted && !authenticated && requiresAuth(pathname)) {
                 router.push("/login");
             }
         });
+        return () => controller.abort();
         // Only re-check on mount — a session that dies mid-visit is caught on next navigation.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
