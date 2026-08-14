@@ -93,7 +93,6 @@ export default function ResetPasswordView() {
                                     <FormLabel>New password</FormLabel>
                                     <FormControl>
                                         <Input
-                                            aria-label="new password"
                                             type="password"
                                             placeholder="••••••••"
                                             autoComplete="new-password"
@@ -113,7 +112,6 @@ export default function ResetPasswordView() {
                                     <FormLabel>Confirm password</FormLabel>
                                     <FormControl>
                                         <Input
-                                            aria-label="confirm password"
                                             type="password"
                                             placeholder="••••••••"
                                             autoComplete="new-password"

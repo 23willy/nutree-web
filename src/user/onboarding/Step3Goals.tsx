@@ -111,10 +111,9 @@ export default function Step3Goals({validateRef}: Props) {
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>{t?.weeklyBudget.label}</FieldLabel>
+                        <FieldLabel htmlFor="weeklyBudget">{t?.weeklyBudget.label}</FieldLabel>
                         <Input
                             id="weeklyBudget"
-                            aria-label="weeklyBudget"
                             type="number"
                             min={10}
                             max={10000}
@@ -133,10 +132,9 @@ export default function Step3Goals({validateRef}: Props) {
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>{t?.householdSize.label}</FieldLabel>
+                        <FieldLabel htmlFor="householdSize">{t?.householdSize.label}</FieldLabel>
                         <Input
                             id="householdSize"
-                            aria-label="householdSize"
                             type="number"
                             min={1}
                             max={50}

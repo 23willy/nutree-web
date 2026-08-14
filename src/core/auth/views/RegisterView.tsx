@@ -52,7 +52,6 @@ export default function RegisterView() {
                                     <FormLabel>Email</FormLabel>
                                     <FormControl>
                                         <Input
-                                            aria-label="email"
                                             placeholder="you@example.com"
                                             autoComplete="email"
                                             {...field}
@@ -71,7 +70,6 @@ export default function RegisterView() {
                                     <FormLabel>Password</FormLabel>
                                     <FormControl>
                                         <Input
-                                            aria-label="password"
                                             type="password"
                                             placeholder="••••••••"
                                             autoComplete="new-password"

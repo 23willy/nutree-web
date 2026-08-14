@@ -131,9 +131,9 @@ export function AddRecipeDialog({ open, onOpenChange }: AddRecipeDialogProps) {
                             >
                                 {i === 0 && (
                                     <Field>
-                                        <FieldLabel className="text-foreground/60">Title</FieldLabel>
+                                        <FieldLabel htmlFor="recipe-title" className="text-foreground/60">Title</FieldLabel>
                                         <Input
-                                            aria-label="Recipe title"
+                                            id="recipe-title"
                                             placeholder="e.g. Spaghetti Carbonara"
                                             className="bg-foreground/3 border-foreground/10 placeholder:text-foreground/25"
                                             {...form.register("title")}
@@ -143,12 +143,12 @@ export function AddRecipeDialog({ open, onOpenChange }: AddRecipeDialogProps) {
                                 )}
                                 {i === 1 && (
                                     <Field>
-                                        <FieldLabel className="text-foreground/60">
+                                        <FieldLabel htmlFor="recipe-description" className="text-foreground/60">
                                             Description{" "}
                                             <span className="font-normal text-foreground/30">(optional)</span>
                                         </FieldLabel>
                                         <textarea
-                                            aria-label="Recipe description"
+                                            id="recipe-description"
                                             placeholder="Short description…"
                                             rows={2}
                                             className="w-full resize-none rounded-md border border-foreground/10 bg-foreground/3 px-3 py-2 text-sm outline-none placeholder:text-foreground/25 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 transition-[color,box-shadow]"

@@ -70,7 +70,6 @@ export default function ForgotPasswordView() {
                                     <FormLabel>Email</FormLabel>
                                     <FormControl>
                                         <Input
-                                            aria-label="email"
                                             placeholder="you@example.com"
                                             autoComplete="email"
                                             {...field}

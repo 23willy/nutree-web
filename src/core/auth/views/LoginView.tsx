@@ -52,7 +52,6 @@ export default function LoginView() {
                                     <FormLabel>Email</FormLabel>
                                     <FormControl>
                                         <Input
-                                            aria-label="email"
                                             placeholder="you@example.com"
                                             autoComplete="email"
                                             {...field}
@@ -79,7 +78,6 @@ export default function LoginView() {
                                     </div>
                                     <FormControl>
                                         <Input
-                                            aria-label="password"
                                             type="password"
                                             placeholder="••••••••"
                                             autoComplete="current-password"

@@ -76,7 +76,7 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
                 <div className="flex flex-col gap-1.5">
                     <div className="flex gap-2">
                         <Input
-                            aria-label="display name"
+                            aria-label={t?.name?.title ?? "Display name"}
                             className="h-8 flex-1 text-sm"
                             placeholder={t?.name?.placeholder}
                             value={name}
@@ -102,7 +102,7 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
             >
                 <div className="flex flex-col gap-2">
                     <Input
-                        aria-label="current password"
+                        aria-label={t?.password?.currentPlaceholder ?? "Current password"}
                         type="password"
                         className="h-8 text-sm"
                         placeholder={t?.password?.currentPlaceholder}
@@ -111,7 +111,7 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
                         onChange={(e) => setCurrentPassword(e.target.value)}
                     />
                     <Input
-                        aria-label="new password"
+                        aria-label={t?.password?.newPlaceholder ?? "New password"}
                         type="password"
                         className="h-8 text-sm"
                         placeholder={t?.password?.newPlaceholder}

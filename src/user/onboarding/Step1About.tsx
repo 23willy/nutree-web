@@ -58,10 +58,9 @@ export default function Step1About({ validateRef }: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>{t?.name.label}</FieldLabel>
+                        <FieldLabel htmlFor="name">{t?.name.label}</FieldLabel>
                         <Input
                             id="name"
-                            aria-label="name"
                             type="text"
                             placeholder={t?.name.placeholder}
                             {...form.register("name")}
@@ -77,10 +76,9 @@ export default function Step1About({ validateRef }: Props) {
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>{t?.age.label}</FieldLabel>
+                        <FieldLabel htmlFor="age">{t?.age.label}</FieldLabel>
                         <Input
                             id="age"
-                            aria-label="age"
                             type="number"
                             min={16}
                             max={140}
