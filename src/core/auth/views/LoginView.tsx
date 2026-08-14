@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import AuthCard from "@/core/auth/components/AuthCard";
 import GoogleSignInButton from "@/core/auth/components/GoogleSignInButton";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default function LoginView() {
     const { loginWithPassword } = useAuth();
@@ -91,13 +92,12 @@ export default function LoginView() {
                     </div>
 
                     <div className="px-8 pb-8 mt-4 flex flex-col gap-3">
-                        <button
-                            type="submit"
-                            disabled={form.formState.isSubmitting}
-                            className="w-full rounded-full bg-primary px-5 py-1.5 text-sm font-medium tracking-tight text-primary-foreground transition-opacity hover:opacity-90 active:opacity-75 disabled:pointer-events-none disabled:opacity-50"
+                        <SubmitButton
+                            pending={form.formState.isSubmitting}
+                            pendingLabel="Signing in..."
                         >
-                            {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
-                        </button>
+                            Sign in
+                        </SubmitButton>
 
                         <div className="relative flex items-center gap-3">
                             <div className="flex-1 h-px bg-border" />
