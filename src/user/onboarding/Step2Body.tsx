@@ -55,10 +55,9 @@ export default function Step2Body({validateRef}: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>{t?.weight.label}</FieldLabel>
+                        <FieldLabel htmlFor="weight">{t?.weight.label}</FieldLabel>
                         <Input
                             id="weight"
-                            aria-label="weight"
                             type="number"
                             min={30}
                             max={300}
@@ -77,10 +76,9 @@ export default function Step2Body({validateRef}: Props) {
                 </div>
                 <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>{t?.height.label}</FieldLabel>
+                        <FieldLabel htmlFor="height">{t?.height.label}</FieldLabel>
                         <Input
                             id="height"
-                            aria-label="height"
                             type="number"
                             min={60}
                             max={260}
