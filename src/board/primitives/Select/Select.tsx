@@ -1,7 +1,11 @@
 import * as RadixSelect from "@radix-ui/react-select";
+
 import clsx from "clsx";
+
 import { CSSProperties, useCallback, useState } from "react";
+
 import { CheckIcon, SelectIcon } from "@/board/icons";
+
 import styles from "./Select.module.css";
 
 interface Item extends RadixSelect.SelectItemProps {
@@ -32,7 +36,7 @@ export function Select({
   className,
   ...props
 }: Props) {
-  const [internalValue, setInternalValue] = useState(initialValue);
+  const [internalValue, setInternalValue] = useState(initialValue ?? "");
   // Controlled when a value prop is provided, otherwise fall back to internal state
   const currentValue = value ?? internalValue;
 
@@ -50,7 +54,6 @@ export function Select({
     <RadixSelect.Root
       value={currentValue}
       onValueChange={handleValueChange}
-      defaultValue={initialValue}
       {...props}
     >
       <RadixSelect.Trigger

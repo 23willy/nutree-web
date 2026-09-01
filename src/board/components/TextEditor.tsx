@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { ClientSideSuspense, useThreads } from "@liveblocks/react/suspense";
 import { useStorage, useMutation } from "@liveblocks/react";
 import {
@@ -8,8 +9,9 @@ import {
   FloatingThreads,
   useLiveblocksExtension,
 } from "@liveblocks/react-tiptap";
+
 import { buildIngredientNodes } from "@/board/tiptap/buildIngredientNodes";
-import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
+
 import { Color } from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
 import { Image } from "@tiptap/extension-image";
@@ -22,15 +24,20 @@ import { Typography } from "@tiptap/extension-typography";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+
 import { EditorView } from "prosemirror-view";
+
 import { DocumentSpinner } from "@/board/primitives/Spinner";
 import { CustomTaskItem } from "./CustomTaskItem";
 import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
 import { StaticToolbar, SelectionToolbar } from "./Toolbars";
+
 import styles from "./TextEditor.module.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
+
+import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
 type Props = { slug?: string }
 
@@ -68,6 +75,8 @@ export function Editor({ slug }: Props) {
         },
         codeBlock: false,
         code: false,
+        link: false,
+        underline: false,
         heading: {
           levels: [1, 2, 3],
           HTMLAttributes: {

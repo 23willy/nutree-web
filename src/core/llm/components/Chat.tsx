@@ -83,22 +83,21 @@ export function AIChat() {
                         <div className="pb-2">
                             <RecipeExportCard
                                 recipe={pendingRecipe}
-                                onConfirm={async (recipe, roomId, boardTitle) => {
+                                onConfirm={async (recipe, boardId, boardTitle) => {
                                     clearPendingRecipe();
                                     disableExport();
                                     try {
-                                        await writePendingImport(roomId, recipe);
+                                        await writePendingImport(boardId, recipe);
                                         resolveExport(true, recipe.recipeTitle);
-                                        const slug = roomId.replace("nutree:board:", "");
                                         toast.success(`Added to ${boardTitle}`, {
                                             action: {
                                                 label: "Open board →",
-                                                onClick: () => router.push(`/board?room=${slug}`),
+                                                onClick: () => router.push(`/board?room=${boardId}`),
                                             },
                                         });
                                     } catch {
                                         resolveExport(false);
-                                        toast.error("Export failed — try again");
+                                        toast.error("Export failed — please try again");
                                     }
                                 }}
                                 onSkip={() => {
