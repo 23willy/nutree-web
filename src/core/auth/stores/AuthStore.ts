@@ -18,4 +18,4 @@ export const useAuthStore = create<AuthStoreState>()((set) => ({
     loading: true,
     setCurrent: (user) => set({ current: user }),
     setLoading: (loading) => set({ loading }),
-}));
+}))

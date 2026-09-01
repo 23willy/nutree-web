@@ -25,6 +25,7 @@ const registerSchema = z.object({
 const REGISTER_IP_LIMIT = 5;
 const REGISTER_WINDOW_MS = 60 * 60 * 1000;
 
+// register - with email and password + initiate session
 export async function POST(request: NextRequest) {
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);

@@ -8,7 +8,7 @@ import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } fr
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-/** Returns true if the session was valid. */
+// returns true if the session was valid
 async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
     const { setCurrent, setLoading } = useAuthStore.getState();
     try {
