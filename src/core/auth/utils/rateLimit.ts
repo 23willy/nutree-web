@@ -8,12 +8,13 @@ interface Entry {
     timestamps: number[];
     windowMs: number;
 }
+// in-process only: limits are per instance and reset on deploy
 const entries = new Map<string, Entry>();
 
 const SWEEP_INTERVAL_MS = 5 * 60 * 1000;
 let lastSweep = Date.now();
 
-// drop keys that ...
+// drop keys whose newest hit has already fallen out of their own window
 
 function sweep(now: number): void {
     if ( now - lastSweep <SWEEP_INTERVAL_MS) {
@@ -30,6 +31,7 @@ function sweep(now: number): void {
     }
 }
 
+// todo: add comment
 export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
     const now = Date.now();
     sweep(now);
@@ -58,6 +60,7 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
     }
 }
 
+// call after a success so its cleared after success
 export function clearRateLimit(key: string): void {
     entries.delete(key);
 }
