@@ -6,7 +6,7 @@ import { ClientSideSuspense, useThreads } from "@liveblocks/react/suspense";
 import { useStorage, useMutation } from "@liveblocks/react";
 import {
   FloatingComposer,
-  FloatingThreads,
+  FloatingThreads, useIsEditorReady,
   useLiveblocksExtension,
 } from "@liveblocks/react-tiptap";
 
@@ -53,6 +53,8 @@ export function TextEditor({ slug }: Props) {
 export function Editor({ slug }: Props) {
   const liveblocks = useLiveblocksExtension();
   const pendingImport = useStorage((root) => root.pendingImport);
+  const isReady = useIsEditorReady();
+
   const clearPendingImport = useMutation(({ storage }) => {
     storage.set("pendingImport", null);
   }, []);
@@ -171,10 +173,13 @@ export function Editor({ slug }: Props) {
         <StaticToolbar editor={editor} />
       </div>
       <div className={styles.editorPanel}>
-        <SelectionToolbar editor={editor} />
-        <EditorContent editor={editor} className={styles.editorContainer} />
-        <FloatingComposer editor={editor} style={{ width: 350 }} />
-        <FloatingThreads threads={threads} editor={editor} />
+        {!isReady && <DocumentSpinner />}
+        <div className={styles.editorBody} hidden={!isReady}>
+          <SelectionToolbar editor={editor} />
+          <EditorContent editor={editor} className={styles.editorContainer} />
+          <FloatingComposer editor={editor} style={{ width: 350 }} />
+          <FloatingThreads threads={threads} editor={editor} />
+        </div>
       </div>
     </div>
   );
