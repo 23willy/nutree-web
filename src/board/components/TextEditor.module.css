@@ -9,6 +9,10 @@
   left: 0;
 }
 
+.editorBody {
+  height: 100%
+}
+
 .editorHeader {
   top: 0;
   left: 0;
