@@ -26,6 +26,7 @@ const LOGIN_IP_LIMIT = 10;
 const LOGIN_EMAIL_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
+// login - with email and password
 export async function POST(request: NextRequest) {
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);

@@ -6,7 +6,7 @@ export const ONBOARDING_ROUTES = ["/onboarding"];
 export const AUTH_ROUTES = ["/login", "/forgot-password"];
 
 export const ONBOARDING_COOKIE = "onboarding_complete";
-const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export function setOnboardingCompleteCookie(value: boolean): void {
     if (typeof document === "undefined") return;

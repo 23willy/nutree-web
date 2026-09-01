@@ -1,3 +1,4 @@
+// form schemata shared by the auth views
 import { z } from "zod";
 
 const emailSchema = z
