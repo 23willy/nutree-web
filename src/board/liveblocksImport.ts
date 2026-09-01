@@ -1,12 +1,16 @@
 import { createClient } from "@liveblocks/client";
+
+import { currentUserRoomId } from "@/board/roomId.client";
+
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
+
 
 const client = createClient({
   authEndpoint: "/api/board/liveblocks-auth",
 });
 
-export async function writePendingImport(roomId: string, recipe: ParsedRecipe): Promise<void> {
-  const { room, leave } = client.enterRoom(roomId, {
+export async function writePendingImport(boardId: string, recipe: ParsedRecipe): Promise<void> {
+  const { room, leave } = client.enterRoom(currentUserRoomId(boardId), {
     initialPresence: { cursor: null },
     initialStorage: { pendingImport: null },
   });

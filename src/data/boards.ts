@@ -8,6 +8,8 @@ export interface Board {
     characterCount: number
 }
 
+// TODO: remove dummy data entirely
+
 export const BOARDS: Board[] = [
     {
         slug: "weekly-planning",
@@ -15,8 +17,8 @@ export const BOARDS: Board[] = [
         description: "Meal plan, macro targets, grocery list, and prep schedule for the current week.",
         lastEdited: "May 17, 2026",
         shared: false,
-        wordCount: 842,
-        characterCount: 4891,
+        wordCount: 0,
+        characterCount: 0,
     },
     {
         slug: "research",
@@ -24,7 +26,7 @@ export const BOARDS: Board[] = [
         description: "Notes on protein synthesis, supplement stack, and nutrition science reading.",
         lastEdited: "May 15, 2026",
         shared: true,
-        wordCount: 1204,
-        characterCount: 7318,
+        wordCount: 0,
+        characterCount: 0,
     },
 ]

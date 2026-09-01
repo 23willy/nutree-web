@@ -11,7 +11,7 @@ declare global {
       info: {
         name: string;
         color: string;
-        avatar: string;
+        avatar?: string;
       };
     };
     Storage: {

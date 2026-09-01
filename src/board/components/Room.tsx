@@ -13,7 +13,7 @@ type Props = {
 export function Room({ roomId, children }: Props) {
   return (
     <RoomProvider id={roomId} initialPresence={{ cursor: null }} initialStorage={{ pendingImport: null }}>
-      <ClientSideSuspense fallback={<DocumentSpinner />}>
+      <ClientSideSuspense key={roomId} fallback={<DocumentSpinner />}>
         {children}
       </ClientSideSuspense>
     </RoomProvider>

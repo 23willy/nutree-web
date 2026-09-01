@@ -1,15 +1,24 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+
 import Link from "next/link"
+
+import { AnimatePresence, motion } from "motion/react"
+
 import { Lock, Plus, Trash2, Users } from "lucide-react"
+
 import GooeySvgFilter from "@/components/fancy/filter/gooey-svg-filter"
-import { BOARDS, Board } from "@/data/boards"
+
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+
 import { useTranslation } from "@/core/settings/hooks/useTranslation"
+
 import { useMounted } from "@/hooks/useMounted"
+
+import { BOARDS, Board } from "@/data/boards"
+import {slugifyBoardTitle} from "@/board/roomId";
 
 export default function BoardFolders() {
     const { t } = useTranslation("boards")
@@ -38,9 +47,18 @@ export default function BoardFolders() {
 
     function handleCreate() {
         const title = newTitle.trim()
-        if (!title) return
-        const slug = title.toLowerCase().replace(/\s+/g, "-")
+        const slug = slugifyBoardTitle(title);
+
+        if (!title) {
+            return;
+        }
+
+        if (!slug) {
+            return;
+        }
+
         const created: Board = { slug, title, description: "", lastEdited: "Just now", shared: newShared, wordCount: 0, characterCount: 0 }
+
         setBoards(prev => [...prev, created])
         setActiveTab(boards.length)
         setNewTitle("")

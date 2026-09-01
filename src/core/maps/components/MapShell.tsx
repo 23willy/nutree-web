@@ -104,7 +104,7 @@ function AddToBoardButton({ offer, language }: { offer: FlatOffer; language: str
                     },
                 ],
             };
-            await writePendingImport(`nutree:board:${board.slug}`, recipe);
+            await writePendingImport(board.slug, recipe);
             toast.success(`Zu „${board.title}" hinzugefügt`, {
                 action: {
                     label: "Board öffnen →",

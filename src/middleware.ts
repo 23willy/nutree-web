@@ -3,12 +3,21 @@ import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AU
 
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
+
     const session = request.cookies.get(AUTH_COOKIE);
     const onboardingComplete = request.cookies.get(ONBOARDING_COOKIE)?.value === "true";
 
     const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
     const isOnboardingRoute = ONBOARDING_ROUTES.some(route => pathname.startsWith(route));
     const isAuthRoute = AUTH_ROUTES.some(route => pathname.startsWith(route));
+
+    // asd
+    if (pathname.startsWith("/api/board")) {
+        if (!session) {
+            return NextResponse.json({ error: "auth.unknown"}, { status: 401 })
+        }
+        return NextResponse.next();
+    }
 
     // Not logged in → login
     if ((isProtectedRoute || isOnboardingRoute) && !session) {
@@ -34,5 +43,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/((?!_next|favicon.ico|icons|images|api).*)"]
+    matcher: ["/((?!_next|favicon.ico|icons|images|api).*)", "/api/board/:path*"]
 }

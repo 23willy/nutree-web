@@ -1,5 +1,9 @@
 import Image from "next/image";
+
 import { useOthers, useSelf } from "@liveblocks/react/suspense";
+
+import { initials } from "@/board/initials";
+
 import styles from "./Avatars.module.css";
 
 export function Avatars() {
@@ -17,8 +21,7 @@ export function Avatars() {
       {currentUser && (
         <div className="relative ml-8 first:ml-0">
           <Avatar
-            picture={currentUser.info.avatar}
-            name={currentUser.info.name}
+            picture={currentUser.info.avatar} name={currentUser.info.name}
           />
         </div>
       )}
@@ -26,17 +29,22 @@ export function Avatars() {
   );
 }
 
-export function Avatar({ picture, name }: { picture: string; name: string }) {
+export function Avatar({ picture, name }: { picture?: string; name: string }) {
   return (
-    <div className={styles.avatar} data-tooltip={name}>
-      <Image
-        alt={name}
-        src={picture}
-        width={36}
-        height={36}
-        className={styles.avatar_picture}
-        data-tooltip={name}
-      />
+    <div className={styles.avatar} data-tooltip={name} role="img" aria-label={name}>
+        {picture ? (
+            <Image
+                alt=""
+                src={picture}
+                width={36}
+                height={36}
+                className={styles.avatar_picture}
+            />
+        ) : (
+            <span className={styles.avatar_initials} aria-hidden="true">
+            {initials(name)}
+          </span>
+        )}
     </div>
   );
 }

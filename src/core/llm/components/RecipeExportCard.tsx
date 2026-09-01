@@ -1,19 +1,25 @@
 "use client";
 
 import { useState } from "react";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, X, Check } from "lucide-react";
+
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+
 import ShinyText from "@/components/effects/ShinyText";
+
 import { cn } from "@/lib/utils";
+
 import type { ParsedRecipe, ExportIngredient } from "@/core/recipes/types/recipeExport";
+
 import { BOARDS, type Board } from "@/data/boards";
 
 interface Props {
     recipe: ParsedRecipe;
-    onConfirm: (recipe: ParsedRecipe, roomId: string, boardTitle: string) => void;
+    onConfirm: (recipe: ParsedRecipe, boardId: string, boardTitle: string) => void;
     onSkip: () => void;
 }
 
@@ -28,7 +34,7 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
 
     const handleConfirm = () => {
         setIsExporting(true);
-        setTimeout(() => onConfirm(recipe, `nutree:board:${selectedBoard.slug}`, selectedBoard.title), 700);
+        setTimeout(() => onConfirm(recipe, selectedBoard.slug, selectedBoard.title), 700);
     };
 
     return (
