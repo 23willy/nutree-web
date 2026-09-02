@@ -125,7 +125,8 @@ export function MotionFooter() {
         <>
             <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
-            <div className="w-full border-t border-border/60" />
+            {/* Divider — z-20 keeps it above the fixed footer, which overhangs this wrapper */}
+            <div className="relative z-20 w-full border-t border-border/60" />
 
             <div
                 ref={wrapperRef}
