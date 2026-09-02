@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { PROVIDER_CONFIG, type LLMProvider } from "@/core/llm/types/providers";
 
@@ -125,6 +125,44 @@ interface FAQSectionProps {
     initialItem?: string;
 }
 
+// Locks the answer panel to the tallest height each category has reached so opening or closing an item
+// can't move the CTA or footer below it; the remembered heights reset on viewport resize, where text rewraps.
+function usePanelMinHeight(activeCategoryId: string) {
+    const panelRef = useRef<HTMLDivElement>(null);
+    const maxByCategory = useRef<Record<string, number>>({});
+    const [minHeight, setMinHeight] = useState(0);
+
+    useEffect(() => {
+        setMinHeight(maxByCategory.current[activeCategoryId] ?? 0);
+    }, [activeCategoryId]);
+
+    useEffect(() => {
+        const panel = panelRef.current;
+        if (!panel) return;
+
+        const observer = new ResizeObserver(([entry]) => {
+            const height = entry.contentRect.height;
+            if (height > (maxByCategory.current[activeCategoryId] ?? 0)) {
+                maxByCategory.current[activeCategoryId] = height;
+                setMinHeight(height);
+            }
+        });
+        observer.observe(panel);
+        return () => observer.disconnect();
+    }, [activeCategoryId]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            maxByCategory.current = {};
+            setMinHeight(0);
+        };
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
+    return { panelRef, minHeight };
+}
+
 export function FAQSection({ data, initialCategory, initialItem }: FAQSectionProps) {
     const resolvedCategory = data.categories.find((c) => c.id === initialCategory)?.id ?? data.categories[0]?.id ?? "";
     const [activeCategoryId, setActiveCategoryId] = useState(resolvedCategory);
@@ -138,6 +176,7 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
     const [openIndex, setOpenIndex] = useState<number | null>(resolvedOpenIndex);
     const baseId = useId();
     const pillId = useId();
+    const { panelRef, minHeight } = usePanelMinHeight(activeCategoryId);
 
     const activeCategory = data.categories.find((c) => c.id === activeCategoryId) ?? data.categories[0];
 
@@ -226,9 +265,11 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
 
                     {/* Items panel */}
                     <div
+                        ref={panelRef}
                         role="tabpanel"
                         id={`${pillId}-panel-${activeCategoryId}`}
                         aria-labelledby={`${pillId}-tab-${activeCategoryId}`}
+                        style={{ minHeight }}
                     >
                         <AnimatePresence mode="wait">
                             <motion.div
@@ -248,7 +289,7 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
                                         <div
                                             key={item.id}
                                             className={cn(
-                                                "overflow-hidden rounded-xl border bg-foreground/[0.02] backdrop-blur-sm transition-colors duration-200",
+                                                "overflow-hidden rounded-xl border bg-foreground/2 backdrop-blur-sm transition-colors duration-200",
                                                 isOpen ? "border-border/80" : "border-border/50 hover:border-border/70"
                                             )}
                                         >
