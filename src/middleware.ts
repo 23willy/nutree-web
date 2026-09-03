@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
     const isOnboardingRoute = ONBOARDING_ROUTES.some(route => pathname.startsWith(route));
     const isAuthRoute = AUTH_ROUTES.some(route => pathname.startsWith(route));
 
-    // asd
+    // TODO: comment
     if (pathname.startsWith("/api/board")) {
         if (!session) {
             return NextResponse.json({ error: "auth.unknown"}, { status: 401 })
