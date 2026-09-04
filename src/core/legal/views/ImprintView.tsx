@@ -8,7 +8,6 @@ import RenderContentItem from "@/components/RenderContentItem";
 import { ContentItem } from "@/components/RenderContentItem";
 
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
-import {Skeleton} from "@/components/ui/skeleton";
 
 interface Section {
     id: string;
@@ -29,7 +28,7 @@ interface SubSection {
 export default function ImprintView() {
     const { isMobile } = useSidebar();
 
-    const { t: tImprint, isLoading } = useTranslation("imprint");
+    const { t: tImprint } = useTranslation("imprint");
 
     const sections = contentData.sections as Section[];
 
@@ -40,11 +39,7 @@ export default function ImprintView() {
                     <CardHeader>
                         <CardTitle className="flex items-center">
                             {isMobile && <SidebarTrigger className="mr-2" />}
-                            {isLoading ? (
-                                <Skeleton className="h-6 w-48 rounded-md"></Skeleton>
-                            ): (
-                                <h1>{tImprint(section.header.title)}</h1>
-                            )}
+                            <h1>{tImprint(section.header.title)}</h1>
                         </CardTitle>
                         <CardDescription>{tImprint(section.header.subTitle)}</CardDescription>
                     </CardHeader>

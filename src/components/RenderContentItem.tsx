@@ -1,7 +1,6 @@
 "use client";
 
 import { JSX } from "react";
-import {Skeleton} from "@/components/ui/skeleton";
 
 export type ContentItem =
     | { type: "paragraph"; text: string }
@@ -11,7 +10,6 @@ export type ContentItem =
 interface RenderProps {
     item: ContentItem;
     t: (key: string) => string;
-    isLoading?: boolean;
 }
 
 const renderers = {
@@ -36,37 +34,7 @@ const renderers = {
     )
 };
 
-const skeletionRenderers = {
-    paragraph: () => (
-        <div className="space-y-2 mb-4">
-            <Skeleton className="h-4 w-full"></Skeleton>
-            <Skeleton className="h-4 w-[90%]"></Skeleton>
-            <Skeleton className="h-4 w-[60%]"></Skeleton>
-        </div>
-    ),
-    heading: (item: Extract<ContentItem, {type: "heading"}>) => {
-        const heightClass = item.level === 1 ? "h-8" : item.level === 2 ? "h-7" : "h-6";
-        return <Skeleton className={`mt-6 mb-2 w-1/3 ${heightClass}`}></Skeleton>;
-    },
-    link: () => (
-        <Skeleton className="h-4 w-24 inline-block"></Skeleton>
-    )
-}
-
-
-export default function RenderContentItem({item, t, isLoading}: RenderProps) {
-    if (isLoading) {
-        switch (item.type) {
-            case "paragraph":
-                return skeletionRenderers.paragraph();
-            case "heading":
-                return skeletionRenderers.heading(item);
-            case "link":
-                return skeletionRenderers.link();
-            default:
-                return <Skeleton className="h-4 w-full"></Skeleton>;
-        }
-    }
+export default function RenderContentItem({item, t}: RenderProps) {
     switch (item.type) {
         case "paragraph":
             return renderers.paragraph(item, t);

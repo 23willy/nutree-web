@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { BASE_LOCALE, LOCALE_META, messagesFor, type Locale, type Namespace } from "./registry";
+import { BASE_LOCALE, LOCALE_META, LOCALES, messagesFor, resolveLocale, type Locale, type Namespace } from "./registry";
 
 // English is developer-owned and complete by definition; every other locale is edited by
 // translators and is allowed to lag. So the failures worth catching are the ones TypeScript
@@ -13,10 +13,6 @@ import { BASE_LOCALE, LOCALE_META, messagesFor, type Locale, type Namespace } fr
 
 const LOCALES_DIR = fileURLToPath(new URL("./", import.meta.url));
 
-// namespaces present on disk but deliberately not registered — delete the entry with the file.
-const UNREGISTERED = new Set(["legal"]);
-
-const LOCALES = Object.keys(LOCALE_META) as Locale[];
 const TRANSLATED = LOCALES.filter((locale) => locale !== BASE_LOCALE);
 
 // locale name to folder, the convention src/locales already follows.
@@ -117,7 +113,6 @@ describe("locale files", () => {
 
     it("registers every namespace file the base locale has", () => {
         const unwired = namespacesOnDisk(BASE_LOCALE)
-            .filter((namespace) => !UNREGISTERED.has(namespace))
             .filter((namespace) => {
                 try {
                     return messagesFor(BASE_LOCALE, namespace as Namespace) === undefined;
@@ -200,8 +195,6 @@ describe("messagesFor", () => {
     it("resolves every english key path after merging, so nothing renders blank", () => {
         for (const locale of TRANSLATED) {
             for (const namespace of namespacesOnDisk(BASE_LOCALE)) {
-                if (UNREGISTERED.has(namespace)) continue;
-
                 const merged = messagesFor(locale, namespace as Namespace) as Record<string, unknown>;
 
                 for (const path of leafKinds(readNamespace(BASE_LOCALE, namespace)).keys()) {
@@ -243,8 +236,6 @@ describe("coverage", () => {
             let translated = 0;
 
             for (const namespace of namespacesOnDisk(BASE_LOCALE)) {
-                if (UNREGISTERED.has(namespace)) continue;
-
                 const base = leafKinds(readNamespace(BASE_LOCALE, namespace));
                 total += base.size;
 
@@ -270,5 +261,19 @@ describe("coverage", () => {
         console.info(["", "translation coverage vs " + BASE_LOCALE, ...lines, ""].join("\n"));
 
         expect(untranslated).toEqual([]);
+    });
+});
+
+// ─── resolveLocale ─────────────────────────────────────────────────────────
+
+describe("resolveLocale", () => {
+    it("passes an explicit locale through", () => {
+        for (const locale of LOCALES) {
+            expect(resolveLocale(locale)).toBe(locale);
+        }
+    });
+
+    it("maps Default to the base locale", () => {
+        expect(resolveLocale("Default")).toBe(BASE_LOCALE);
     });
 });

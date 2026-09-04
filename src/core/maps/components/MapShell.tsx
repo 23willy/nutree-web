@@ -14,8 +14,9 @@ import { Header } from "@/components/nav/header";
 
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { SUPERMARKET_BRANDS } from "@/core/maps/types/SuperMarket";
-import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
+import { useLocale, useTranslation } from "@/core/settings/hooks/useTranslation";
 import { flattenOffers, type FlatOffer } from "@/core/maps/types/Offer";
+import type { Locale } from "@/locales/registry";
 
 import { BOARDS, type Board } from "@/data/boards";
 import { writePendingImport } from "@/board/liveblocksImport";
@@ -49,40 +50,44 @@ function getDaysLeft(validUntil: string | undefined): number | null {
     return Math.round((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-function ValidityLabel({ validUntil, isGerman }: { validUntil?: string; isGerman: boolean }) {
+// how long an offer still runs, styled by urgency. the two day-count branches share one pair of
+// messages: singular is only reachable in the <= 3 branch, so the plural choice stays a plain check.
+function ValidityLabel({ validUntil }: { validUntil?: string }) {
+    const { t } = useTranslation("map");
+
     const days = getDaysLeft(validUntil);
     if (days === null) return null;
 
     if (days < 0) {
-        return <span className="flex items-center gap-1 text-[10px] text-foreground/25"><Clock className="h-2.5 w-2.5" />{isGerman ? "Abgelaufen" : "Expired"}</span>;
+        return <span className="flex items-center gap-1 text-[10px] text-foreground/25"><Clock className="h-2.5 w-2.5" />{t("map.validity.expired")}</span>;
     }
     if (days === 0) {
-        return <span className="flex items-center gap-1 text-[10px] font-medium text-red-500"><Clock className="h-2.5 w-2.5" />{isGerman ? "Heute" : "Today"}</span>;
+        return <span className="flex items-center gap-1 text-[10px] font-medium text-red-500"><Clock className="h-2.5 w-2.5" />{t("map.validity.today")}</span>;
     }
     if (days <= 3) {
         return (
             <span className="flex items-center gap-1 text-[10px] font-medium text-amber-500">
                 <Clock className="h-2.5 w-2.5" />
-                {isGerman ? `noch ${days} Tag${days === 1 ? "" : "e"}` : `${days} day${days === 1 ? "" : "s"} left`}
+                {days === 1 ? t("map.validity.dayLeft", { days }) : t("map.validity.daysLeft", { days })}
             </span>
         );
     }
     return (
         <span className="flex items-center gap-1 text-[10px] text-foreground/35">
             <Clock className="h-2.5 w-2.5" />
-            {isGerman ? `noch ${days} Tage` : `${days} days left`}
+            {t("map.validity.daysLeft", { days })}
         </span>
     );
 }
 
 // ─── Add to board button ───────────────────────────────────────────────────────
 
-function AddToBoardButton({ offer, language }: { offer: FlatOffer; language: string }) {
+function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale }) {
     const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
     const router = useRouter();
-    const isGerman = language === "German";
+    const { t } = useTranslation("map");
     const brand = SUPERMARKET_BRANDS.find((b) => b.id === offer.supermarket);
-    const name = isGerman ? offer.product.names.de : offer.product.names.en;
+    const name = locale === "German" ? offer.product.names.de : offer.product.names.en;
     const price = (offer.product.price / 100).toFixed(2).replace(".", ",");
     const today = new Date().toLocaleDateString("de-DE", {
         day: "2-digit",
@@ -105,14 +110,14 @@ function AddToBoardButton({ offer, language }: { offer: FlatOffer; language: str
                 ],
             };
             await writePendingImport(board.slug, recipe);
-            toast.success(`Zu „${board.title}" hinzugefügt`, {
+            toast.success(t("map.offers.addedToBoard", { board: board.title }), {
                 action: {
-                    label: "Board öffnen →",
+                    label: t("map.offers.openBoard"),
                     onClick: () => router.push(`/board?room=${board.slug}`),
                 },
             });
         } catch {
-            toast.error(isGerman ? "Fehler beim Hinzufügen" : "Failed to add to board");
+            toast.error(t("map.offers.addFailed"));
         } finally {
             setLoadingSlug(null);
         }
@@ -123,7 +128,7 @@ function AddToBoardButton({ offer, language }: { offer: FlatOffer; language: str
             <DropdownMenuTrigger asChild>
                 <button
                     className="p-1.5 rounded-md border border-border/40 hover:bg-foreground/5 text-foreground/35 hover:text-foreground/70 transition-colors"
-                    aria-label="Add to board"
+                    aria-label={t("map.offers.addToBoard")}
                 >
                     {loadingSlug ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -149,9 +154,8 @@ function AddToBoardButton({ offer, language }: { offer: FlatOffer; language: str
 
 // ─── Offer card ────────────────────────────────────────────────────────────────
 
-function OfferCard({ offer, language }: { offer: FlatOffer; language: string }) {
-    const isGerman = language === "German";
-    const name = isGerman ? offer.product.names.de : offer.product.names.en;
+function OfferCard({ offer, locale }: { offer: FlatOffer; locale: Locale }) {
+    const name = locale === "German" ? offer.product.names.de : offer.product.names.en;
     const price = (offer.product.price / 100).toFixed(2);
     const originalPrice = offer.product.original_price
         ? (offer.product.original_price / 100).toFixed(2)
@@ -196,7 +200,7 @@ function OfferCard({ offer, language }: { offer: FlatOffer; language: string }) 
 
             {/* Validity + price + add */}
             <div className="flex items-center justify-between gap-2">
-                <ValidityLabel validUntil={offer.product.valid_until} isGerman={isGerman} />
+                <ValidityLabel validUntil={offer.product.valid_until} />
 
                 <div className="flex items-center gap-4">
                     {originalPrice && (
@@ -212,7 +216,7 @@ function OfferCard({ offer, language }: { offer: FlatOffer; language: string }) 
                     >
                         {price.replace(".", ",")} €
                     </span>
-                    <AddToBoardButton offer={offer} language={language} />
+                    <AddToBoardButton offer={offer} locale={locale} />
                 </div>
             </div>
         </div>
@@ -222,7 +226,8 @@ function OfferCard({ offer, language }: { offer: FlatOffer; language: string }) 
 // ─── Offers feed ───────────────────────────────────────────────────────────────
 
 function OffersFeed({ activeBrands, searchQuery }: { activeBrands: string[]; searchQuery: string }) {
-    const { selectedLanguage } = useSettingsStore();
+    const locale = useLocale();
+    const { t } = useTranslation("map");
     const allOffers = flattenOffers(offersData, activeBrands);
     const offers = searchQuery.trim()
         ? allOffers.filter((o) => {
@@ -244,7 +249,7 @@ function OffersFeed({ activeBrands, searchQuery }: { activeBrands: string[]; sea
             <div className="px-4 py-3 border-b border-border/30 shrink-0">
                 <p className="text-xs text-foreground/40">
                     <span className="font-medium text-foreground/70">{offers.length}</span>
-                    {activeLabel ? ` Angebote · ${activeLabel}` : " Angebote"}
+                    {` ${t("map.offers.label")}${activeLabel ? ` · ${activeLabel}` : ""}`}
                 </p>
             </div>
 
@@ -262,13 +267,13 @@ function OffersFeed({ activeBrands, searchQuery }: { activeBrands: string[]; sea
                                 <OfferCard
                                     key={offer.id}
                                     offer={offer}
-                                    language={selectedLanguage}
+                                    locale={locale}
                                 />
                             ))
                         ) : (
                             <div className="flex flex-col items-center justify-center gap-2 py-16 text-center px-6">
                                 <Package className="h-8 w-8 text-foreground/20" />
-                                <p className="text-sm text-foreground/40">Keine Angebote gefunden</p>
+                                <p className="text-sm text-foreground/40">{t("map.offers.empty")}</p>
                             </div>
                         )}
                     </motion.div>
@@ -291,6 +296,8 @@ function BrandFilterBar({
     searchQuery: string;
     onSearchChange: (q: string) => void;
 }) {
+    const { t } = useTranslation("map");
+
     return (
         <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-border/40 bg-background/70 backdrop-blur-xl shrink-0">
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide flex-1 min-w-0">
@@ -331,7 +338,7 @@ function BrandFilterBar({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
-                    placeholder="Suchen…"
+                    placeholder={t("map.offers.search")}
                     className="h-7 w-36 rounded-full border border-border/40 bg-foreground/3 pl-7 pr-3 text-xs text-foreground/70 placeholder:text-foreground/30 focus:outline-none focus:border-border/70 transition-colors"
                 />
             </div>
@@ -370,6 +377,7 @@ function isOpenNow(openingHours?: string): boolean | null {
 
 function SupermarketInfoPanel() {
     const { selectedSupermarket, setSelectedSupermarket } = useMapStore();
+    const { t } = useTranslation("map");
     const s = selectedSupermarket;
 
     return (
@@ -408,7 +416,7 @@ function SupermarketInfoPanel() {
                                                         ? "bg-green-500/10 text-green-600 dark:text-green-400"
                                                         : "bg-foreground/6 text-foreground/40"
                                                 )}>
-                                                    {open ? "Geöffnet" : "Geschlossen"}
+                                                    {open ? t("map.store.open") : t("map.store.closed")}
                                                 </span>
                                             );
                                         })()}

@@ -1,12 +1,14 @@
 import { create } from "zustand";
 
-import languages from "@/data/languages.json"
-import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
+import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
+
 import { API_KEY_STORE_PERSIST_KEY } from "@/core/llm/constants";
 import { createMemoryStorage } from "@/lib/createMemoryStorage";
 import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
 
-export type LanguageKey = keyof typeof languages;
+import { LOCALE_META, type LanguagePreference, LOCALES } from "@/locales/registry";
+
+export type { LanguagePreference } from "@/locales/registry";
 export type DisplayModeKey = "dark" | "light";
 
 const PERSIST_KEY = "settings-store";
@@ -15,7 +17,7 @@ interface SettingsStoreState {
 
     // Appearance
     selectedDisplayMode : DisplayModeKey;
-    selectedLanguage: LanguageKey
+    selectedLanguage: LanguagePreference;
 
     // Privacy
     allowOptionalCookies: boolean;
@@ -25,7 +27,7 @@ interface SettingsStoreState {
 
     // Setters
     setSelectedDisplayMode: (displayMode: DisplayModeKey) => void;
-    setSelectedLanguage: (language: LanguageKey) => void;
+    setSelectedLanguage: (language: LanguagePreference) => void;
 
     setAllowOptionalCookies: (allow: boolean) => void;
     setAllowAnalytics: (allow: boolean) => void;
@@ -41,10 +43,18 @@ interface SettingsStoreState {
 
 }
 
-export const LANGUAGES = Object.entries(languages).map(([value, label]) => ({
-    value: value as LanguageKey,
-    label: label
-}))
+export type LanguageOption = {
+    value: LanguagePreference;
+    label: string
+}
+
+export const LANGUAGE_OPTIONS: LanguageOption[] = [
+    {
+        value: "Default",
+        label: "Default"
+    },
+    ...LOCALES.map((locale) => ({ value: locale, label: LOCALE_META[locale].endonym }))
+]
 
 export function getEffectiveDisplayModeBool(displayMode: DisplayModeKey) {
     if (displayMode === "dark") return true;
@@ -108,7 +118,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
     persist(
         (set) => ({
             selectedDisplayMode: "dark",
-            selectedLanguage: Object.keys(languages)[0] as LanguageKey,
+            selectedLanguage: "Default",
             allowOptionalCookies: false,
             allowAnalytics: false,
             allowLocalStorage: false,

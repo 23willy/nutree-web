@@ -8,6 +8,25 @@
       "cityCenter": "Zentrum",
       "webglUnavailable": "Interaktive Karte nicht verfügbar — nutze den Slider, um deinen Suchradius festzulegen."
     },
-    "webglError": "Karte nicht verfügbar (WebGL nicht unterstützt)"
+    "webglError": "Karte nicht verfügbar (WebGL nicht unterstützt)",
+    "offers": {
+      "label": "Angebote",
+      "empty": "Keine Angebote gefunden",
+      "search": "Suchen…",
+      "addToBoard": "Zum Board hinzufügen",
+      "addedToBoard": "Zu „{board}“ hinzugefügt",
+      "openBoard": "Board öffnen →",
+      "addFailed": "Fehler beim Hinzufügen"
+    },
+    "validity": {
+      "expired": "Abgelaufen",
+      "today": "Heute",
+      "dayLeft": "noch {days} Tag",
+      "daysLeft": "noch {days} Tage"
+    },
+    "store": {
+      "open": "Geöffnet",
+      "closed": "Geschlossen"
+    }
   }
 }

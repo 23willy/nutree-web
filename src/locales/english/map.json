@@ -8,6 +8,25 @@
       "cityCenter": "city center",
       "webglUnavailable": "Interactive map unavailable — drag the slider to set your search radius."
     },
-    "webglError": "Map unavailable (WebGL not supported)"
+    "webglError": "Map unavailable (WebGL not supported)",
+    "offers": {
+      "label": "offers",
+      "empty": "No offers found",
+      "search": "Search…",
+      "addToBoard": "Add to board",
+      "addedToBoard": "Added to “{board}”",
+      "openBoard": "Open board →",
+      "addFailed": "Failed to add to board"
+    },
+    "validity": {
+      "expired": "Expired",
+      "today": "Today",
+      "dayLeft": "{days} day left",
+      "daysLeft": "{days} days left"
+    },
+    "store": {
+      "open": "Open",
+      "closed": "Closed"
+    }
   }
 }

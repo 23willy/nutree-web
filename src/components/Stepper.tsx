@@ -62,7 +62,7 @@ export default function Stepper({
     disableStepIndicators = false,
     renderStepIndicator,
 }: StepperProps) {
-    const { translations } = useTranslation("common");
+    const { translations, t } = useTranslation("common");
     const st = translations.stepper;
 
     const [currentStep, setCurrentStep] = useState(initialStep);
@@ -76,9 +76,7 @@ export default function Stepper({
     const backLabel = backButtonText ?? st?.back ?? 'Back';
     const nextLabel = nextButtonText ?? st?.continue ?? 'Continue';
     const completeLabel = st?.complete ?? 'Complete';
-    const stepOfLabel = (st?.stepOf ?? 'Step {current} of {total}')
-        .replace('{current}', String(currentStep))
-        .replace('{total}', String(totalSteps));
+    const stepOfLabel = t('stepper.stepOf', { current: currentStep, total: totalSteps });
 
     const currentStepEl = stepsArray[currentStep - 1] as React.ReactElement<StepProps>;
     const stepTitle = currentStepEl?.props?.title;
