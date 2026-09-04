@@ -23,11 +23,9 @@ import { useDisplayMode } from "@/core/settings/hooks/useDisplayMode";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import {
     getEffectiveDisplayModeBool,
-    LANGUAGES,
+    LANGUAGE_OPTIONS,
     useSettingsStore,
 } from "@/core/settings/stores/SettingsStore";
-
-type Language = (typeof LANGUAGES)[number]["value"];
 
 const languageStartIcon = getIconElementType("globe");
 const languageEndIcon = getIconElementType("globe-editing");
@@ -36,7 +34,7 @@ export function SettingsAppearanceGroup() {
     const selectedDisplayMode = useSettingsStore((state) => state.selectedDisplayMode);
     const { setDisplayMode } = useDisplayMode();
 
-    const selectedLanguage = useSettingsStore((state) => state.selectedLanguage as Language);
+    const selectedLanguage = useSettingsStore((state) => state.selectedLanguage);
     const setSelectedLanguage = useSettingsStore((state) => state.setSelectedLanguage);
 
     const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
@@ -97,17 +95,17 @@ export function SettingsAppearanceGroup() {
                     value={selectedLanguage}
                     onOpenChange={setLanguageSelectOpen}
                     open={languageSelectOpen}
-                    onValueChange={setSelectedLanguage as (value: string) => void}
+                    onValueChange={setSelectedLanguage}
                 >
                     <SelectTrigger className="h-8 text-sm">
                         <SelectValue>
-                            {LANGUAGES.find((l) => l.value === selectedLanguage)?.label || t?.language?.placeholder}
+                            {LANGUAGE_OPTIONS.find((l) => l.value === selectedLanguage)?.label || t?.language?.placeholder}
                         </SelectValue>
                     </SelectTrigger>
                     <SelectContent position="popper">
                         <SelectGroup>
                             <SelectLabel>{t?.language?.menuTitle}</SelectLabel>
-                            {LANGUAGES.map((option) => (
+                            {LANGUAGE_OPTIONS.map((option) => (
                                 <SelectItem key={option.value} value={option.value}>
                                     {option.label}
                                 </SelectItem>

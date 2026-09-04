@@ -5,7 +5,6 @@ import contentData from "@/data/views/terms-of-service/content.json";
 import {SidebarTrigger, useSidebar} from "@/components/ui/sidebar";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@/components/ui/card";
-import {Skeleton} from "@/components/ui/skeleton";
 
 interface Section {
     id: string;
@@ -27,7 +26,7 @@ export default function TermsOfServiceView() {
 
     const { isMobile } = useSidebar();
 
-    const { t: tTermsOfService, isLoading } = useTranslation("termsOfService");
+    const { t: tTermsOfService } = useTranslation("termsOfService");
 
     const sections = contentData.sections as Section[];
 
@@ -38,11 +37,7 @@ export default function TermsOfServiceView() {
                     <CardHeader>
                         <CardTitle className="flex items-center">
                             {isMobile && <SidebarTrigger className="mr-2" />}
-                            {isLoading ? (
-                                <Skeleton className="h-6 w-48 rounded-md"></Skeleton>
-                            ): (
-                                <h1>{tTermsOfService(section.header.title)}</h1>
-                            )}
+                            <h1>{tTermsOfService(section.header.title)}</h1>
                         </CardTitle>
                         <CardDescription>{tTermsOfService(section.header.subTitle)}</CardDescription>
                     </CardHeader>

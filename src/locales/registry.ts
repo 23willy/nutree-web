@@ -31,6 +31,8 @@ export const LOCALE_META = {
 
 export type Locale = keyof typeof LOCALE_META;
 
+export const LOCALES = Object.keys(LOCALE_META) as Locale[];
+
 export const BASE_LOCALE = "English";
 
 const namespaces = {
@@ -49,6 +51,12 @@ const namespaces = {
 
 export type Namespace = keyof typeof namespaces;
 export type Messages<N extends Namespace> = (typeof namespaces)[N]["English"];
+
+export type LanguagePreference = "Default" | Locale;
+
+export function resolveLocale(preference: LanguagePreference): Locale {
+    return preference === "Default" ? BASE_LOCALE : preference;
+}
 
 export function messagesFor<N extends Namespace>(locale: Locale, namespace: N): Messages<N> {
     const base = namespaces[namespace].English;
