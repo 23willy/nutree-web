@@ -10,6 +10,7 @@ import { changeNameSchema, changePasswordSchema } from "@/core/auth/auth.schemas
 import { useNotification } from "@/hooks/useNotification";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { SettingsControlRow } from "@/core/settings/components/SettingsRow";
+import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
 import type { AuthUser } from "@/core/auth/stores/AuthStore";
 
 export function SettingsAccountGroup({ user }: { user: AuthUser }) {
@@ -69,6 +70,8 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
     return (
         <CommandGroup heading={t?.title}>
             <SettingsControlRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("account.name", "display")}
                 icon={<UserPen className="size-4" />}
                 label={t?.name?.title ?? ""}
                 description={(t?.name?.description ?? "").replace("%email%", user.email)}
@@ -110,6 +113,8 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
             </SettingsControlRow>
 
             <SettingsControlRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("account.password")}
                 icon={<KeyRound className="size-4" />}
                 label={t?.password?.title ?? ""}
                 description={t?.password?.description ?? ""}
