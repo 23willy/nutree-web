@@ -17,6 +17,7 @@ import { SettingsPrivacyGroup } from "@/core/settings/components/SettingsPrivacy
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { useAuthStore } from "@/core/auth/stores/AuthStore";
+import {settingsFilter} from "@/core/settings/utils/settingsSearch";
 
 // TODO: allow user to access all data stored locally. -> visual interface to view and delete stored data (local storage, cookies, indexedDB, etc.) and provided API keys.
 
@@ -40,10 +41,12 @@ export function SettingsView() {
                 </DialogHeader>
 
                 <div className="mb-5">
-                    <Command>
+                    <Command filter={settingsFilter}>
                         <CommandInput placeholder={translations.search} />
                         <CommandList className="max-h-[min(30rem,calc(100svh-14rem))] py-1">
-                            <CommandEmpty />
+                            <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">
+                                {translations.noResults}
+                            </CommandEmpty>
 
                             <SettingsAppearanceGroup />
 

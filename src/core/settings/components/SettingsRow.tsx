@@ -59,6 +59,8 @@ export function SettingsRowDescription({ children, className }: { children: Reac
 
 interface SettingsToggleRowProps {
     icon: React.ReactNode;
+    group: string;
+    keywords?: string[];
     label: string;
     description: React.ReactNode;
     active: boolean;
@@ -71,6 +73,8 @@ interface SettingsToggleRowProps {
 
 export function SettingsToggleRow({
     icon,
+    group,
+    keywords,
     label,
     description,
     active,
@@ -85,6 +89,8 @@ export function SettingsToggleRow({
 
     return (
         <CommandItem
+            value={`${group} ${label}`}
+            keywords={keywords}
             onSelect={disabled ? undefined : onSelect}
             aria-checked={active}
             aria-disabled={disabled}
@@ -137,17 +143,24 @@ export function SettingsToggleRow({
 
 export function SettingsControlRow({
     icon,
+    group,
+    keywords,
     label,
     description,
     children,
 }: {
     icon: React.ReactNode;
+    group: string;
+    keywords?: string[];
     label: string;
     description: string;
     children: React.ReactNode;
 }) {
     return (
-        <CommandItem className="group rounded-lg px-3 py-0 my-0.5 data-[selected=true]:bg-accent/40 hover:bg-accent/40 transition-colors duration-150 cursor-default">
+        <CommandItem
+            value={`${group} ${label}`}
+            keywords={keywords}
+            className="group rounded-lg px-3 py-0 my-0.5 data-[selected=true]:bg-accent/40 hover:bg-accent/40 transition-colors duration-150 cursor-default">
             <div className="flex w-full items-start gap-3 py-2.5">
                 {/* Icon */}
                 <SettingsIconBox className="mt-0.5">

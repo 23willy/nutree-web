@@ -11,6 +11,7 @@ import { CommandGroup } from "@/components/ui/command";
 import { getIconElementType } from "@/components/Icon";
 import { InteractiveIcon } from "@/components/InteractiveIcon";
 import { SettingsToggleRow } from "@/core/settings/components/SettingsRow";
+import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
@@ -38,6 +39,8 @@ export function SettingsPrivacyGroup() {
     return (
         <CommandGroup heading={t?.title}>
             <SettingsToggleRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("privacy.optionalCookies")}
                 icon={
                     <InteractiveIcon
                         easing="smooth"
@@ -55,6 +58,8 @@ export function SettingsPrivacyGroup() {
             />
 
             <SettingsToggleRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("privacy.analytics")}
                 icon={
                     <InteractiveIcon
                         easing="smooth"
@@ -71,6 +76,8 @@ export function SettingsPrivacyGroup() {
             />
 
             <SettingsToggleRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("privacy.localStorage")}
                 icon={
                     <InteractiveIcon
                         easing="clean"
@@ -88,6 +95,8 @@ export function SettingsPrivacyGroup() {
             />
 
             <SettingsToggleRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("privacy.serverSync")}
                 icon={
                     <InteractiveIcon
                         easing="clean"

@@ -1,6 +1,7 @@
 {
   "title": "Settings",
   "search": "Search settings…",
+  "noResults": "No results found.",
 
   "account": {
     "title": "Account",

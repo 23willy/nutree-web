@@ -18,6 +18,7 @@ import { detectProvider } from "@/core/llm/utils/detectProvider";
 import { validateApiKey } from "@/core/llm/utils/validateApiKey";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
 import { useNotification } from "@/hooks/useNotification";
 
 type ValidationState = "idle" | "loading" | "valid" | "invalid";
@@ -244,10 +245,12 @@ export function SettingsApiKeysGroup() {
         />
     );
 
+    const searchTerms = settingsSearchTerm("apiKeys", "gemini", "openrouter");
+
     return (
         <CommandGroup heading={t?.title}>
             {apiKeysItems.length > 0 && (
-                <CommandItem className="cursor-default">
+                <CommandItem value={`${t?.title}`} keywords={searchTerms} className="cursor-default">
                     <div className="flex w-full flex-col gap-2 py-1">
                         {apiKeysItems.map(([provider, apiKey]) => (
                             <APIKeyItem
@@ -268,7 +271,10 @@ export function SettingsApiKeysGroup() {
             )}
 
             {apiKeysItems.length === 0 ? (
-                <CommandItem className="cursor-default">
+                <CommandItem
+                    value={`${t?.title} ${t?.empty?.title}`}
+                    keywords={searchTerms}
+                    className="cursor-default">
                     <Empty>
                         <EmptyHeader>
                             <EmptyMedia />
@@ -286,7 +292,7 @@ export function SettingsApiKeysGroup() {
                     </Empty>
                 </CommandItem>
             ) : (
-                <CommandItem className="cursor-default">
+                <CommandItem value={`${t?.title} ${t?.addAnother}`} keywords={searchTerms} className="cursor-default">
                     <div className="flex w-full flex-col gap-2 py-1">
                         <span className="text-xs text-muted-foreground">{t?.addAnother}</span>
                         {addField}

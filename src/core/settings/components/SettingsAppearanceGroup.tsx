@@ -21,6 +21,7 @@ import { InteractiveIcon } from "@/components/InteractiveIcon";
 import { SettingsControlRow } from "@/core/settings/components/SettingsRow";
 import { useDisplayMode } from "@/core/settings/hooks/useDisplayMode";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
 import {
     getEffectiveDisplayModeBool,
     LANGUAGE_OPTIONS,
@@ -45,6 +46,8 @@ export function SettingsAppearanceGroup() {
     return (
         <CommandGroup heading={t?.title}>
             <SettingsControlRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("appearance.displayMode", "light", "dark", t?.displayMode?.light, t?.displayMode?.dark)}
                 icon={
                     <InteractiveIcon
                         startIcon={Sun}
@@ -80,6 +83,8 @@ export function SettingsAppearanceGroup() {
             </SettingsControlRow>
 
             <SettingsControlRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("appearance.language", ...LANGUAGE_OPTIONS.flatMap((option) => [option.value, option.label]))}
                 icon={
                     <InteractiveIcon
                         easing="smooth"
