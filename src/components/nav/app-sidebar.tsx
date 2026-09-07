@@ -79,7 +79,7 @@ export function AppSidebar(
 
         e.preventDefault();
 
-        const targetElement = document.getElementById(sectionId);
+        const targetElement = document.querySelector(sectionId);
 
         if(!targetElement) {
             return;
