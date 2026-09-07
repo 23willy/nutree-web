@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { z } from "zod";
-
 import { AppwriteException, ID } from "node-appwrite";
 
 import {
@@ -12,14 +10,10 @@ import {
     AUTH_COOKIE_OPTIONS,
 } from "@/core/auth/appwrite.server";
 
+import { registerSchema } from "@/core/auth/auth.schemas";
+import { toSessionUser } from "@/core/auth/session.server";
 import { getClientIp } from "@/core/auth/utils/getClientIp";
 import { rateLimit } from "@/core/auth/utils/rateLimit";
-
-// register - schema
-const registerSchema = z.object({
-    email: z.string().email(),
-    password: z.string().min(8).max(256),
-});
 
 // rate limiting - constants
 const REGISTER_IP_LIMIT = 5;
@@ -27,7 +21,7 @@ const REGISTER_WINDOW_MS = 60 * 60 * 1000;
 
 // register - with email and password + initiate session
 export async function POST(request: NextRequest) {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -59,11 +53,7 @@ export async function POST(request: NextRequest) {
         const session = await account.createEmailPasswordSession(email, password);
         const user = await createSessionAccount(session.secret).get();
 
-        const response = NextResponse.json({
-            $id: user.$id,
-            name: user.name,
-            email: user.email,
-        });
+        const response = NextResponse.json(toSessionUser(user));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
         return response;
     } catch (error) {

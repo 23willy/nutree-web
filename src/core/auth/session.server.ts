@@ -1,12 +1,23 @@
 import { cookies } from "next/headers";
 import { AUTH_COOKIE } from "@/core/auth/auth.constants";
 import { createSessionAccount } from "@/core/auth/appwrite.server";
-import { AppwriteException } from "node-appwrite";
+import { normalizeDisplayName } from "@/core/auth/utils/normalizeDisplayName";
+import { AppwriteException, Models } from "node-appwrite";
 
 export interface SessionUser {
     $id: string;
     name: string;
     email: string;
+}
+
+// the single shape an appwrite account leaves the server in; normalizes here because a name set outside
+// our own form - an oauth provider, or an account predating the schema - never passed changeNameSchema.
+export function toSessionUser(user: Models.User<Models.Preferences>): SessionUser {
+    return {
+        $id: user.$id,
+        name: normalizeDisplayName(user.name),
+        email: user.email
+    }
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -19,11 +30,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     try {
         const user = await createSessionAccount(secret).get();
 
-        return {
-            $id: user.$id,
-            name: user.name,
-            email: user.email
-        }
+        return toSessionUser(user);
 
     } catch (error) {
         if (error instanceof AppwriteException) {

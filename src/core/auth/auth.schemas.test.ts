@@ -6,6 +6,7 @@ import {
     changePasswordSchema,
     forgotPasswordSchema,
     resetPasswordSchema,
+    confirmRecoverySchema,
 } from "./auth.schemas";
 
 // ─── loginSchema ───────────────────────────────────────────────────────────
@@ -52,6 +53,26 @@ describe("changeNameSchema", () => {
     it("rejects a name longer than 50 characters", () => {
         expect(changeNameSchema.safeParse({ name: "a".repeat(51) }).success).toBe(false);
     });
+
+    it("rejects a raw name past the pre-normalization cap", () => {
+        expect(changeNameSchema.safeParse({ name: "\u200B".repeat(5000) }).success).toBe(false);
+    });
+
+    it("rejects a name made only of invisible characters", () => {
+        expect(changeNameSchema.safeParse({ name: "\u200B\u200B" }).success).toBe(false);
+    });
+
+    it("normalizes a name before applying the length limit", () => {
+        const result = changeNameSchema.safeParse({ name: " Willem\u200B\n\u00A0 Kunze " });
+        expect(result.success).toBe(true);
+        if (result.success) expect(result.data.name).toBe("Willem Kunze");
+    });
+
+    it("accepts a name whose invisibles push it past 50 characters", () => {
+        const result = changeNameSchema.safeParse({ name: "a".repeat(40) + "\u200B".repeat(20) });
+        expect(result.success).toBe(true);
+        if (result.success) expect(result.data.name).toBe("a".repeat(40));
+    });
 });
 
 // ─── changePasswordSchema ──────────────────────────────────────────────────
@@ -67,6 +88,10 @@ describe("changePasswordSchema", () => {
 
     it("rejects a new password shorter than 8 characters", () => {
         expect(changePasswordSchema.safeParse({ currentPassword: "old", newPassword: "1234567" }).success).toBe(false);
+    });
+
+    it("rejects a current password longer than 50 characters", () => {
+        expect(changePasswordSchema.safeParse({ currentPassword: "a".repeat(51), newPassword: "12345678" }).success).toBe(false);
     });
 });
 
@@ -97,5 +122,25 @@ describe("resetPasswordSchema", () => {
 
     it("rejects a password shorter than 8 characters", () => {
         expect(resetPasswordSchema.safeParse({ password: "1234567", confirmPassword: "1234567" }).success).toBe(false);
+    });
+});
+
+// ─── confirmRecoverySchema ─────────────────────────────────────────────────
+
+describe("confirmRecoverySchema", () => {
+    it("accepts a complete recovery body", () => {
+        expect(confirmRecoverySchema.safeParse({ userId: "abc", secret: "xyz", password: "12345678" }).success).toBe(true);
+    });
+
+    it("rejects an empty userId", () => {
+        expect(confirmRecoverySchema.safeParse({ userId: "", secret: "xyz", password: "12345678" }).success).toBe(false);
+    });
+
+    it("rejects an empty secret", () => {
+        expect(confirmRecoverySchema.safeParse({ userId: "abc", secret: "", password: "12345678" }).success).toBe(false);
+    });
+
+    it("rejects a password shorter than 8 characters", () => {
+        expect(confirmRecoverySchema.safeParse({ userId: "abc", secret: "xyz", password: "1234567" }).success).toBe(false);
     });
 });
