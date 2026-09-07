@@ -1,16 +1,13 @@
-import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE } from "@/core/auth/auth.constants";
+import { changeNameSchema } from "@/core/auth/auth.schemas";
+import { toSessionUser } from "@/core/auth/session.server";
 
 import { appwriteErrorKey, createSessionAccount } from "@/core/auth/appwrite.server";
 import { AppwriteException } from "node-appwrite";
 
 import { sessionKey } from "@/core/auth/utils/getClientIp";
 import { rateLimit } from "@/core/auth/utils/rateLimit";
-
-const changeNameSchema = z.object({
-    name: z.string().trim().min(1).max(50)
-})
 
 // rate limiting - constants
 const NAME_LIMIT = 10;
@@ -34,7 +31,7 @@ export async function PATCH(request: NextRequest) {
         )
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = changeNameSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -43,11 +40,7 @@ export async function PATCH(request: NextRequest) {
 
     try {
         const user = await createSessionAccount(secret).updateName({name: parsed.data.name});
-        return NextResponse.json({
-            $id: user.$id,
-            name: user.name,
-            email: user.email
-        })
+        return NextResponse.json(toSessionUser(user))
 
     } catch (error) {
         if ( error instanceof AppwriteException ) {

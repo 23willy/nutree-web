@@ -1,21 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AppwriteException } from "node-appwrite";
 
-import { z } from "zod";
-
 import {
     createSessionAccount,
     appwriteErrorKey,
     AUTH_COOKIE,
 } from "@/core/auth/appwrite.server";
 
+import { changePasswordSchema } from "@/core/auth/auth.schemas";
 import { sessionKey } from "@/core/auth/utils/getClientIp";
 import { clearRateLimit, rateLimit } from "@/core/auth/utils/rateLimit";
-
-const changePasswordSchema = z.object({
-    currentPassword: z.string().min(1).max(256),
-    newPassword: z.string().min(8).max(256),
-})
 
 // rate limiting - constants
 const PASSWORD_LIMIT = 5;
@@ -38,7 +32,7 @@ export async function PATCH(request: NextRequest) {
         )
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = changePasswordSchema.safeParse(body);
 
     if (!parsed.success) {

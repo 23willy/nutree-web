@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { z } from "zod";
-
 import { AppwriteException } from "node-appwrite";
 
 import {
@@ -12,14 +10,10 @@ import {
     AUTH_COOKIE_OPTIONS,
 } from "@/core/auth/appwrite.server";
 
+import { loginSchema } from "@/core/auth/auth.schemas";
+import { toSessionUser } from "@/core/auth/session.server";
 import { getClientIp } from "@/core/auth/utils/getClientIp";
 import { rateLimit, clearRateLimit } from "@/core/auth/utils/rateLimit";
-
-// login - schema
-const loginSchema = z.object({
-    email: z.string().email(),
-    password: z.string().min(1).max(256),
-});
 
 // rate limiting - constants
 const LOGIN_IP_LIMIT = 10;
@@ -28,7 +22,7 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 // login - with email and password
 export async function POST(request: NextRequest) {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = loginSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -67,11 +61,7 @@ export async function POST(request: NextRequest) {
         clearRateLimit(ipKey);
         clearRateLimit(emailKey);
 
-        const response = NextResponse.json({
-            $id: user.$id,
-            name: user.name,
-            email: user.email,
-        });
+        const response = NextResponse.json(toSessionUser(user));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
         return response;
 

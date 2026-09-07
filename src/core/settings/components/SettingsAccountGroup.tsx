@@ -39,6 +39,7 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
         setSavingName(true);
         try {
             await updateName(parsed.data.name);
+            setName(parsed.data.name);
             settingSavedNotification(t?.name?.saved ?? "");
         } catch (error: unknown) {
             errorNotification(rt(error instanceof Error ? error.message : "auth.unknown"));

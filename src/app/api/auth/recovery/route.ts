@@ -1,23 +1,11 @@
-import { z } from "zod";
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { AppwriteException } from "node-appwrite";
 import { appwriteErrorKey, createPublicAccount } from "@/core/auth/appwrite.server";
 
+import { confirmRecoverySchema, forgotPasswordSchema } from "@/core/auth/auth.schemas";
 import { rateLimit } from "@/core/auth/utils/rateLimit";
 import { getClientIp } from "@/core/auth/utils/getClientIp";
-
-// recovery - schemata
-const requestRecoverySchema = z.object({
-    email: z.string().email().max(50)
-});
-
-const confirmRecoverySchema = z.object({
-    userId: z.string().min(1),
-    secret: z.string().min(1),
-    password: z.string().min(8).max(50)
-});
 
 // rate limiting - constants
 const RECOVERY_LIMIT = 3;
@@ -28,8 +16,8 @@ const RECOVERY_CONFIRM_WINDOW_MS = 15 * 60 * 1000;
 
 // have appwrite send email with a link to reset password
 export async function POST(request: NextRequest) {
-    const body = await request.json();
-    const parsed = requestRecoverySchema.safeParse(body);
+    const body = await request.json().catch(() => null);
+    const parsed = forgotPasswordSchema.safeParse(body);
 
     if (!parsed.success) {
         return NextResponse.json({error: "auth.invalid_email"}, {status: 400});
@@ -84,7 +72,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = confirmRecoverySchema.safeParse(body);
 
     if (!parsed.success) {

@@ -1,6 +1,8 @@
 // form schemata shared by the auth views
 import { z } from "zod";
 
+import { normalizeDisplayName } from "@/core/auth/utils/normalizeDisplayName";
+
 const emailSchema = z
     .email("Please enter a valid email address.")
     .max(50, "Please enter a valid email address.");
@@ -21,15 +23,25 @@ export const registerSchema = z.object({
     password: newPasswordSchema
 })
 
+// bounds the raw input so normalizing never runs over an unbounded string; a name that is legitimately
+// this long fails the real limit below either way.
+const RAW_NAME_LIMIT = 200;
+
 export const changeNameSchema = z.object({
     name: z.string()
-        .trim()
-        .min(1, "Please enter a name.")
-        .max(50, "Name cannot exceed 50 characters."),
+        .max(RAW_NAME_LIMIT, "Name cannot exceed 50 characters.")
+        .transform(normalizeDisplayName)
+        .pipe(
+            z.string()
+                .min(1, "Please enter a name.")
+                .max(50, "Name cannot exceed 50 characters.")
+        ),
 })
 
 export const changePasswordSchema = z.object({
-    currentPassword: z.string().min(1, "Please enter your current password."),
+    currentPassword: z.string()
+        .min(1, "Please enter your current password.")
+        .max(50, "Password cannot exceed 50 characters."),
     newPassword: newPasswordSchema
 })
 
@@ -43,6 +55,13 @@ export const resetPasswordSchema = z.object({
 }).refine(data => data.password === data.confirmPassword, {
     path: ["confirmPassword"],
     message: "Passwords do not match."
+})
+
+// the recovery link carries the identifiers appwrite needs, so this is the wire body rather than a form.
+export const confirmRecoverySchema = z.object({
+    userId: z.string().min(1),
+    secret: z.string().min(1),
+    password: newPasswordSchema
 })
 
 export type LoginValues = z.infer<typeof loginSchema>;
