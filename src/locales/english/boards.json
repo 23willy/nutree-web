@@ -10,6 +10,10 @@
     "words": "words",
     "chars": "chars",
     "deleteLabel": "Delete board",
-    "openLink": "Open →"
+    "openLink": "Open →",
+    "notFound": {
+      "title": "This board isn't available.",
+      "back": "Back to your boards"
+    }
   }
 }

@@ -39,18 +39,18 @@ import "@liveblocks/react-tiptap/styles.css";
 
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
-type Props = { slug?: string }
+type Props = { boardId?: string }
 
-export function TextEditor({ slug }: Props) {
+export function TextEditor({ boardId }: Props) {
   return (
     <ClientSideSuspense fallback={<DocumentSpinner />}>
-      <Editor slug={slug} />
+      <Editor boardId={boardId} />
     </ClientSideSuspense>
   );
 }
 
 // Collaborative text editor with simple rich text and live cursors
-export function Editor({ slug }: Props) {
+export function Editor({ boardId }: Props) {
   const liveblocks = useLiveblocksExtension();
   const pendingImport = useStorage((root) => root.pendingImport);
   const isReady = useIsEditorReady();
@@ -145,10 +145,10 @@ export function Editor({ slug }: Props) {
       CharacterCount,
     ],
     onUpdate({ editor: e }) {
-      if (!slug) return
+      if (!boardId) return
       const words = e.storage.characterCount.words()
       const chars = e.storage.characterCount.characters()
-      localStorage.setItem(`nutree:board-stats:${slug}`, JSON.stringify({ words, chars }))
+      localStorage.setItem(`nutree:board-stats:${boardId}`, JSON.stringify({ words, chars }))
     },
   });
 
