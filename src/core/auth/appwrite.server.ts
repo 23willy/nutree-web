@@ -1,4 +1,4 @@
-import { Client, Account, AppwriteException } from "node-appwrite";
+import { Client, Account, AppwriteException, TablesDB, Users } from "node-appwrite";
 import { env } from "@/core/auth/env";
 import { serverEnv } from "@/core/auth/env.server";
 import { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE } from "@/core/auth/auth.constants";
@@ -39,4 +39,12 @@ export function appwriteErrorKey(error: AppwriteException): string {
         case "general_rate_limit_exceeded": return "auth.rate_limit";
         default:                            return "auth.unknown";
     }
+}
+
+export function createServerTablesDB(): TablesDB {
+    return new TablesDB(base().setKey(serverEnv.APPWRITE_API_KEY));
+}
+
+export function createServerUsers(): Users {
+    return new Users(base().setKey(serverEnv.APPWRITE_API_KEY));
 }
