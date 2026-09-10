@@ -2,9 +2,11 @@ import "@/board/styles/tokens.css";
 import { Providers } from "./Providers";
 import { Room } from "@/board/components/Room";
 import { TextEditor } from "@/board/components/TextEditor";
-import {buildRoomId, isValidRoomSegment} from "@/board/roomId";
-import { redirect } from "next/navigation";
+import { buildRoomId } from "@/board/roomId";
+import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/core/auth/session.server";
+import { boardIdSchema } from "@/board/board.schemas";
+import { requireBoardAccess } from "@/board/authorize.server";
 
 type Props = {
   searchParams: Promise<{ room?: string }>;
@@ -13,23 +15,35 @@ type Props = {
 // redirect before unnecessary calls and renders
 export default async function Home({ searchParams }: Props) {
   const { room } = await searchParams;
+  const parsed = boardIdSchema.safeParse(room);
 
-  if (!room || !isValidRoomSegment(room)) {
+  if (!parsed.success) {
     redirect("/boards");
   }
+
   const user = await getSessionUser();
 
   if (!user) {
     redirect("/login");
   }
 
-  const roomId = buildRoomId( { ownerId: user.$id, boardId: room });
+  const access = await requireBoardAccess(parsed.data, user.$id, "viewer").catch((error: unknown) => {
+    if (error instanceof Error) {
+      if (error.message === "board.notFound") {
+        notFound();
+      }
+    }
+    throw error;
+  });
+
+
+  const roomId = buildRoomId( { ownerId: access.board.ownerId, boardId: access.board.$id });
 
   return (
     <Providers>
       <main>
         <Room roomId={roomId}>
-          <TextEditor slug={room} />
+          <TextEditor boardId={access.board.$id} />
         </Room>
       </main>
     </Providers>
