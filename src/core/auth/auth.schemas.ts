@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { normalizeDisplayName } from "@/core/auth/utils/normalizeDisplayName";
 
-const emailSchema = z
+export const emailSchema = z
     .email("Please enter a valid email address.")
     .max(50, "Please enter a valid email address.");
 
