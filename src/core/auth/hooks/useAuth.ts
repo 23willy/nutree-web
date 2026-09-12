@@ -7,6 +7,7 @@ import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import {useBoardStore} from "@/board/stores/BoardStore";
 
 // returns true if the session was valid
 async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
@@ -89,6 +90,7 @@ export function useAuth() {
         useMapStore.persist.clearStorage();
         useAPIKeyStore.getState().clearAllAPIKeys();
         useAPIKeyStore.persist.clearStorage();
+        useBoardStore.getState().reset();
         clearOnboardingCompleteCookie();
         setCurrent(null);
         router.push("/login");

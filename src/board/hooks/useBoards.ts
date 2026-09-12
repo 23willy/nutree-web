@@ -1,0 +1,108 @@
+import {BoardSummary} from "@/board/types";
+import {useBoardStore} from "@/board/stores/BoardStore";
+import {useEffect} from "react";
+
+async function errorKey(response: Response): Promise<string> {
+    const body = await response.json().catch(() => null);
+    return body?.error ?? "board.unknown";
+}
+
+// GET /api/board - own boards + roles on em
+async function fetchBoards(): Promise<BoardSummary[]> {
+    const response = await fetch("/api/board");
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    return response.json();
+}
+
+// fetch + status: loading -> ready -> error
+export async function refreshBoards(): Promise<void> {
+    const { setBoards, setStatus, setError } = useBoardStore.getState();
+
+    setStatus("loading");
+    setError(null);
+
+    try {
+        setBoards(await fetchBoards());
+        setStatus("ready");
+
+    } catch (error) {
+        console.warn("[useBoards] Failed to load boards:", error);
+        setError(error instanceof Error ? error.message : "board.unknown");
+        setStatus("error");
+    }
+}
+
+// initial load only
+async function loadBoards(): Promise<void> {
+    if (useBoardStore.getState().status !== "idle") return;
+
+    await refreshBoards();
+}
+
+export async function createBoard(title: string): Promise<BoardSummary> {
+    const response = await fetch("/api/board", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title })
+    });
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    const board: BoardSummary = await response.json();
+    useBoardStore.getState().addBoard(board);
+
+    return board;
+}
+
+export async function renameBoard(boardId: string, title: string): Promise<void> {
+    const response = await fetch(`/api/board/${boardId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title })
+    });
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    const patch: Omit<BoardSummary, "role" | "memberCount"> = await response.json();
+    useBoardStore.getState().updateBoard(boardId, patch);
+}
+
+export async function deleteBoard(boardId: string): Promise<void> {
+    const response = await fetch(`/api/board/${boardId}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    useBoardStore.getState().removeBoard(boardId);
+}
+
+export function useBoards() {
+    const boards = useBoardStore((state) => state.boards);
+    const status = useBoardStore((state) => state.status);
+    const error = useBoardStore((state) => state.error);
+
+    useEffect(() => {
+        void loadBoards();
+    }, []);
+
+    return {
+        boards,
+        status,
+        error,
+        refresh: refreshBoards,
+        create: createBoard,
+        rename: renameBoard,
+        remove: deleteBoard,
+    };
+}
