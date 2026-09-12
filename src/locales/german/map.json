@@ -16,6 +16,7 @@
       "addToBoard": "Zum Board hinzufügen",
       "addedToBoard": "Zu „{board}“ hinzugefügt",
       "openBoard": "Board öffnen →",
+      "noBoards": "Keine Boards gefunden",
       "addFailed": "Fehler beim Hinzufügen"
     },
     "validity": {

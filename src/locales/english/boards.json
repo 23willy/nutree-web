@@ -3,17 +3,31 @@
   "folders": {
     "shared": "Shared",
     "private": "Private",
-    "sharedDesc": "Anyone with the link can view and edit this board.",
-    "privateDesc": "Only you can access this board.",
+    "sharedDesc": "Everyone you invite can open this board.",
+    "privateDesc": "Only you can see this board until you invite someone.",
     "namePlaceholder": "Board name",
     "createButton": "Create board",
+    "creating": "Creating…",
+    "loading": "Loading your boards…",
+    "empty": "You don't have any boards yet. Name one to get started.",
+    "error": "Something went wrong.",
+    "retry": "Try again",
     "words": "words",
-    "chars": "chars",
+    "chars": "characters",
     "deleteLabel": "Delete board",
-    "openLink": "Open →",
+    "openLink": "Open",
     "notFound": {
       "title": "This board isn't available.",
       "back": "Back to your boards"
     }
+  },
+  "export": {
+    "heading": "Export to board",
+    "boardLabel": "Board",
+    "loading": "Loading boards…",
+    "empty": "No board to export to found.",
+    "exporting": "Exporting...",
+    "skip": "Skip",
+    "confirm": "Add to board"
   }
 }

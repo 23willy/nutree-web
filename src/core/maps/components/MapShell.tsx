@@ -18,7 +18,6 @@ import { useLocale, useTranslation } from "@/core/settings/hooks/useTranslation"
 import { flattenOffers, type FlatOffer } from "@/core/maps/types/Offer";
 import type { Locale } from "@/locales/registry";
 
-import { BOARDS, type Board } from "@/data/boards";
 import { writePendingImport } from "@/board/liveblocksImport";
 
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
@@ -30,6 +29,8 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import offersData from "@/data/maps/offers.json";
+import {useBoards} from "@/board/hooks/useBoards";
+import {BoardSummary} from "@/board/types";
 
 const MapView = dynamic(() => import("@/core/maps/views/MapView"), {
     ssr: false,
@@ -83,9 +84,12 @@ function ValidityLabel({ validUntil }: { validUntil?: string }) {
 // ─── Add to board button ───────────────────────────────────────────────────────
 
 function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale }) {
-    const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
+    const [loadingId, setLoadingId] = useState<string | null>(null);
     const router = useRouter();
+
     const { t } = useTranslation("map");
+    const { boards } = useBoards();
+
     const brand = SUPERMARKET_BRANDS.find((b) => b.id === offer.supermarket);
     const name = locale === "German" ? offer.product.names.de : offer.product.names.en;
     const price = (offer.product.price / 100).toFixed(2).replace(".", ",");
@@ -95,8 +99,13 @@ function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale 
         year: "numeric",
     });
 
-    const handleAdd = async (board: Board) => {
-        setLoadingSlug(board.slug);
+    // permission check - viewers can't export
+    const targets  = boards.filter((board) => board.role !== "viewer");
+
+
+    const handleAdd = async (board: BoardSummary) => {
+        setLoadingId(board.id);
+
         try {
             const recipe: ParsedRecipe = {
                 recipeTitle: `${brand?.label ?? offer.supermarket} · ${today}`,
@@ -109,17 +118,18 @@ function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale 
                     },
                 ],
             };
-            await writePendingImport(board.slug, recipe);
+            await writePendingImport(board.id, recipe);
             toast.success(t("map.offers.addedToBoard", { board: board.title }), {
                 action: {
                     label: t("map.offers.openBoard"),
-                    onClick: () => router.push(`/board?room=${board.slug}`),
+                    onClick: () => router.push(`/board?room=${board.id}`),
                 },
             });
         } catch {
             toast.error(t("map.offers.addFailed"));
+
         } finally {
-            setLoadingSlug(null);
+            setLoadingId(null);
         }
     };
 
@@ -130,7 +140,7 @@ function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale 
                     className="p-1.5 rounded-md border border-border/40 hover:bg-foreground/5 text-foreground/35 hover:text-foreground/70 transition-colors"
                     aria-label={t("map.offers.addToBoard")}
                 >
-                    {loadingSlug ? (
+                    {loadingId ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
                         <Plus className="h-3.5 w-3.5" />
@@ -138,15 +148,19 @@ function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale 
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
-                {BOARDS.map((board) => (
-                    <DropdownMenuItem
-                        key={board.slug}
-                        disabled={loadingSlug === board.slug}
-                        onClick={() => handleAdd(board)}
-                    >
-                        {board.title}
-                    </DropdownMenuItem>
-                ))}
+                {targets.length === 0 ? (
+                    <DropdownMenuItem disabled>{t("map.offers.noBoards")}</DropdownMenuItem>
+                ) : (
+                    targets.map((board) => (
+                            <DropdownMenuItem
+                                key={board.id}
+                                disabled={loadingId === board.id}
+                                onClick={() => handleAdd(board)}
+                            >
+                                {board.title}
+                            </DropdownMenuItem>
+                    ))
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );

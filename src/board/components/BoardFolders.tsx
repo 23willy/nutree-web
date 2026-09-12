@@ -1,12 +1,12 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 
 import Link from "next/link"
 
 import { AnimatePresence, motion } from "motion/react"
 
-import { Lock, Plus, Trash2, Users } from "lucide-react"
+import { Loader2, Lock, Plus, Trash2, Users } from "lucide-react"
 
 import GooeySvgFilter from "@/components/fancy/filter/gooey-svg-filter"
 
@@ -14,60 +14,78 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation"
+import { useBoards } from "@/board/hooks/useBoards";
 
-import { useMounted } from "@/hooks/useMounted"
+const PANEL_MOTION = {
+    initial: { opacity: 0, y: 30, filter: "blur(8px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    exit: { opacity: 0, y: -30, filter: "blur(8px)" },
+    transition: { duration: 0.2, ease: "easeOut" },
+} as const;
 
-import { BOARDS, Board } from "@/data/boards"
-import {slugifyBoardTitle} from "@/board/roomId";
+const PANEL_CLASS = "p-6 sm:p-8 md:p-10 h-full flex flex-col justify-between"
 
 export default function BoardFolders() {
-    const { t } = useTranslation("boards")
-    const [boards, setBoards] = useState<Board[]>(BOARDS)
-    const mounted = useMounted()
+    const { t } = useTranslation("boards");
+    const { boards, status, create, remove, refresh } = useBoards();
 
-    // Merge localStorage stats after mount only, to avoid an SSR/client hydration mismatch
-    const displayBoards = useMemo(() => {
-        if (!mounted) return boards
-        return boards.map(b => {
-            try {
-                const stored = localStorage.getItem(`nutree:board-stats:${b.slug}`)
-                if (!stored) return b
-                const { words, chars } = JSON.parse(stored)
-                return { ...b, wordCount: words, characterCount: chars }
-            } catch {
-                return b
-            }
-        })
-    }, [mounted, boards])
-    const [activeTab, setActiveTab] = useState(0)
-    const [newTitle, setNewTitle] = useState("")
-    const [newShared, setNewShared] = useState(false)
-    const isAddTab = activeTab === boards.length
-    const board = isAddTab ? null : displayBoards[activeTab]
+    const [activeTab, setActiveTab] = useState(0);
+    const [newTitle, setNewTitle] = useState("");
+    const [isCreating, setIsCreating] = useState(false);
+    const [actionFailed, setActionFailed] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
-    function handleCreate() {
-        const title = newTitle.trim()
-        const slug = slugifyBoardTitle(title);
+    const isAddTab = activeTab === boards.length;
+    const board = isAddTab ? null : boards[activeTab] ?? null;
 
-        if (!title) {
+
+    async function handleCreate() {
+        const title = newTitle.trim();
+
+        if (!title || isCreating ) {
             return;
         }
 
-        if (!slug) {
-            return;
+        const index = boards.length;
+
+        setIsCreating(true);
+        setActionFailed(false);
+
+        try {
+            await create(title);
+            setNewTitle("");
+            setActiveTab(index);
+
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+            setActionFailed(true);
+        } finally {
+            setIsCreating(false);
         }
-
-        const created: Board = { slug, title, description: "", lastEdited: "Just now", shared: newShared, wordCount: 0, characterCount: 0 }
-
-        setBoards(prev => [...prev, created])
-        setActiveTab(boards.length)
-        setNewTitle("")
-        setNewShared(false)
     }
 
-    function handleDelete(index: number) {
-        setBoards(prev => prev.filter((_, i) => i !== index))
-        setActiveTab(prev => Math.min(prev, boards.length - 2))
+    async function handleDelete(index: number) {
+        const target = boards[index];
+
+        if (!target || isDeleting) {
+            return;
+        }
+
+        setIsDeleting(true);
+        setActionFailed(false);
+
+        try {
+            await remove(target.id);
+            setActiveTab(Math.max(0, Math.min(index, boards.length - 2)));
+
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+            setActionFailed(true);
+
+        } finally {
+            setIsDeleting(false);
+
+        }
     }
 
     return (
@@ -106,7 +124,7 @@ export default function BoardFolders() {
                 <div className="relative flex w-full">
                     {boards.map((b, index) => (
                         <button
-                            key={b.slug}
+                            key={b.id}
                             onClick={() => setActiveTab(index)}
                             className="flex-1 h-12 sm:h-14 px-4 sm:px-6"
                         >
@@ -132,101 +150,112 @@ export default function BoardFolders() {
                 {/* Preview panel */}
                 <div className="w-full h-56 sm:h-64 md:h-72 overflow-hidden">
                     <AnimatePresence mode="popLayout">
-                        {isAddTab ? (
+                        {status === "idle" || status === "loading" ? (
                             <motion.div
-                                key="add"
-                                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
-                                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                                exit={{ opacity: 0, y: -30, filter: "blur(8px)" }}
-                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                className="p-6 sm:p-8 md:p-10 h-full flex flex-col justify-between"
+                                key="loading"
+                                {...PANEL_MOTION}
+                                className="p-6 sm:p-8 md:p-10 h-full flex items-center justify-center gap-2 text-sm text-foreground/35"
                             >
+                                <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+                                {t("folders.loading")}
+                            </motion.div>
+                        ) : status === "error" ? (
+                            <motion.div
+                                key="error"
+                                {...PANEL_MOTION}
+                                className="p-6 sm:p-8 md:p-10 h-full flex flex-col items-center justify-center gap-3"
+                            >
+                                <p className="text-sm text-foreground/45">{t("folders.error")}</p>
+                                <Button size="sm" variant="outline" onClick={() => void refresh()}>
+                                    {t("folders.retry")}
+                                </Button>
+                            </motion.div>
+                        ) : isAddTab ? (
+                            <motion.div key="add" {...PANEL_MOTION} className={PANEL_CLASS}>
                                 <div className="space-y-3">
-                                    <div className="flex items-center justify-between gap-4">
-                                        <Input
-                                            placeholder={t("folders.namePlaceholder")}
-                                            value={newTitle}
-                                            onChange={e => setNewTitle(e.target.value)}
-                                            onKeyDown={e => e.key === "Enter" && handleCreate()}
-                                            className="text-base sm:text-lg font-semibold border-0 border-b rounded-none px-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-foreground/90 h-auto py-0"
-                                            autoFocus
-                                        />
-                                        <button
-                                            onClick={() => setNewShared(s => !s)}
-                                            className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-foreground/6 px-2.5 py-1 text-xs text-foreground/50 hover:bg-foreground/10 transition-colors"
-                                        >
-                                            {newShared ? (
-                                                <><Users className="size-3" strokeWidth={1.5} /> {t("folders.shared")}</>
-                                            ) : (
-                                                <><Lock className="size-3" strokeWidth={1.5} /> {t("folders.private")}</>
-                                            )}
-                                        </button>
-                                    </div>
+                                    <Input
+                                        placeholder={t("folders.namePlaceholder")}
+                                        value={newTitle}
+                                        onChange={e => setNewTitle(e.target.value)}
+                                        onKeyDown={e => e.key === "Enter" && void handleCreate()}
+                                        maxLength={100}
+                                        disabled={isCreating}
+                                        className="text-base sm:text-lg font-semibold border-0 border-b rounded-none px-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-foreground/90 h-auto py-0"
+                                        autoFocus
+                                    />
                                     <p className="text-xs text-foreground/30 leading-relaxed">
-                                        {newShared ? t("folders.sharedDesc") : t("folders.privateDesc")}
+                                        {boards.length === 0 ? t("folders.empty") : t("folders.privateDesc")}
                                     </p>
                                 </div>
 
-                                <div className="flex items-center justify-end">
+                                <div className="flex items-center justify-between gap-4">
+                                      <span className="text-xs text-red-400/80">
+                                          {actionFailed ? t("folders.error") : ""}
+                                      </span>
                                     <Button
                                         size="sm"
-                                        onClick={handleCreate}
-                                        disabled={!newTitle.trim()}
+                                        onClick={() => void handleCreate()}
+                                        disabled={!newTitle.trim() || isCreating}
                                         className="text-sm font-medium"
                                     >
-                                        {t("folders.createButton")}
+                                        {isCreating ? (
+                                            <>
+                                                <Loader2 className="size-3.5 animate-spin" strokeWidth={1.5} />
+                                                {t("folders.creating")}
+                                            </>
+                                        ) : (
+                                            t("folders.createButton")
+                                        )}
                                     </Button>
                                 </div>
                             </motion.div>
-                        ) : (
-                            <motion.div
-                                key={activeTab}
-                                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
-                                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                                exit={{ opacity: 0, y: -30, filter: "blur(8px)" }}
-                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                className="p-6 sm:p-8 md:p-10 h-full flex flex-col justify-between"
-                            >
+                        ) : board ? (
+                            <motion.div key={board.id} {...PANEL_MOTION} className={PANEL_CLASS}>
                                 <div className="space-y-2">
                                     <div className="flex items-start justify-between gap-4">
                                         <h2 className="text-base sm:text-lg font-semibold text-foreground/90 leading-snug">
-                                            {board!.title}
+                                            {board.title}
                                         </h2>
                                         <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-foreground/6 px-2.5 py-1 text-xs text-foreground/50">
-                                            {board!.shared ? (
-                                                <><Users className="size-3" strokeWidth={1.5} /> {t("folders.shared")}</>
-                                            ) : (
-                                                <><Lock className="size-3" strokeWidth={1.5} /> {t("folders.private")}</>
-                                            )}
-                                        </span>
+                                              {board.memberCount > 1 ? (
+                                                  <><Users className="size-3" strokeWidth={1.5} /> {t("folders.shared")}</>
+                                              ) : (
+                                                  <><Lock className="size-3" strokeWidth={1.5} /> {t("folders.private")}</>
+                                              )}
+                                          </span>
                                     </div>
                                     <p className="text-sm text-foreground/45 leading-relaxed">
-                                        {board!.description}
+                                        {board.description}
                                     </p>
                                 </div>
 
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-4 text-xs text-foreground/30">
-                                        <span>{board!.lastEdited}</span>
-                                        <span>{board!.wordCount.toLocaleString()} {t("folders.words")}</span>
-                                        <span>{board!.characterCount.toLocaleString()} {t("folders.chars")}</span>
-                                        <button
-                                            onClick={() => handleDelete(activeTab)}
-                                            className="text-foreground/25 hover:text-red-400 transition-colors"
-                                            aria-label={t("folders.deleteLabel")}
-                                        >
-                                            <Trash2 className="size-3.5" strokeWidth={1.5} />
-                                        </button>
+                                        <span>{board.wordCount.toLocaleString()} {t("folders.words")}</span>
+                                        <span>{board.characterCount.toLocaleString()} {t("folders.chars")}</span>
+                                        {board.role === "owner" && (
+                                            <button
+                                                onClick={() => void handleDelete(activeTab)}
+                                                disabled={isDeleting}
+                                                className="text-foreground/25 hover:text-red-400 transition-colors disabled:opacity-50"
+                                                aria-label={t("folders.deleteLabel")}
+                                            >
+                                                <Trash2 className="size-3.5" strokeWidth={1.5} />
+                                            </button>
+                                        )}
+                                        {actionFailed && (
+                                            <span className="text-red-400/80">{t("folders.error")}</span>
+                                        )}
                                     </div>
                                     <Link
-                                        href={`/board?room=${board!.slug}`}
+                                        href={`/board?room=${board.id}`}
                                         className="text-sm font-medium text-foreground/50 hover:text-foreground/90 transition-colors"
                                     >
                                         {t("folders.openLink")}
                                     </Link>
                                 </div>
                             </motion.div>
-                        )}
+                        ) : null}
                     </AnimatePresence>
                 </div>
             </div>

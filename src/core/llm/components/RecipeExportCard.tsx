@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 
 import type { ParsedRecipe, ExportIngredient } from "@/core/recipes/types/recipeExport";
 
-import { BOARDS, type Board } from "@/data/boards";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useBoards } from "@/board/hooks/useBoards";
 
 interface Props {
     recipe: ParsedRecipe;
@@ -29,12 +30,27 @@ function formatIngredient(i: ExportIngredient): string {
 }
 
 export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
+    const { t } = useTranslation("boards");
+    const { boards, status } = useBoards();
+
     const [isExporting, setIsExporting] = useState(false);
-    const [selectedBoard, setSelectedBoard] = useState<Board>(BOARDS[0]);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+
+    // permission check - viewers can't export
+    const targets = boards.filter((board) => board.role !== "viewer");
+
+    // resolve by id so a deleted board falls back instead of pointing at nothing
+    const selected = targets.find((board) => board.id === selectedId) ?? targets[0] ?? null;
+
+    const isLoading = status === "idle" || status === "loading";
 
     const handleConfirm = () => {
+        if (!selected) {
+            return;
+        }
+
         setIsExporting(true);
-        setTimeout(() => onConfirm(recipe, selectedBoard.slug, selectedBoard.title), 700);
+        setTimeout(() => onConfirm(recipe, selected.id, selected.title), 700);
     };
 
     return (
@@ -49,11 +65,11 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
                 <CardHeader className="px-4 py-3 flex flex-row items-center gap-2.5 space-y-0">
                     <ShoppingCart className="w-3.5 h-3.5 text-green-400 shrink-0" />
                     <span className="text-xs font-semibold text-foreground/70 tracking-wide">
-                        Export to shopping board
-                    </span>
+                          {t("export.heading")}
+                      </span>
                     <span className="ml-auto text-xs text-foreground/40 font-medium truncate max-w-[180px]">
-                        {recipe.recipeTitle}
-                    </span>
+                          {recipe.recipeTitle}
+                      </span>
                 </CardHeader>
 
                 <Separator />
@@ -72,24 +88,30 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
                 <Separator />
 
                 <div className="px-4 py-2.5 flex items-center gap-3">
-                    <span className="text-[11px] text-foreground/35 shrink-0">Board</span>
-                    <div className="flex gap-1.5 flex-wrap">
-                        {BOARDS.map((board) => (
-                            <button
-                                key={board.slug}
-                                type="button"
-                                onClick={() => setSelectedBoard(board)}
-                                className={cn(
-                                    "px-2.5 py-1 rounded-md text-[11px] transition-colors border",
-                                    selectedBoard.slug === board.slug
-                                        ? "bg-green-400/15 text-green-400 border-green-400/30"
-                                        : "bg-foreground/5 text-foreground/45 border-transparent hover:bg-foreground/8 hover:text-foreground/60"
-                                )}
-                            >
-                                {board.title}
-                            </button>
-                        ))}
-                    </div>
+                    <span className="text-[11px] text-foreground/35 shrink-0">{t("export.boardLabel")}</span>
+                    {isLoading ? (
+                        <span className="text-[11px] text-foreground/30">{t("export.loading")}</span>
+                    ) : targets.length === 0 ? (
+                        <span className="text-[11px] text-foreground/30">{t("export.empty")}</span>
+                    ) : (
+                        <div className="flex gap-1.5 flex-wrap">
+                            {targets.map((board) => (
+                                <button
+                                    key={board.id}
+                                    type="button"
+                                    onClick={() => setSelectedId(board.id)}
+                                    className={cn(
+                                        "px-2.5 py-1 rounded-md text-[11px] transition-colors border",
+                                        selected?.id === board.id
+                                            ? "bg-green-400/15 text-green-400 border-green-400/30"
+                                            : "bg-foreground/5 text-foreground/45 border-transparent hover:bg-foreground/8 hover:text-foreground/60"
+                                    )}
+                                >
+                                    {board.title}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 <Separator />
@@ -104,7 +126,7 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
                                 className="flex items-center pr-1"
                             >
                                 <ShinyText
-                                    text="Exporting..."
+                                    text={t("export.exporting")}
                                     speed={0.8}
                                     color="color-mix(in oklch, var(--foreground) 40%, transparent)"
                                     shineColor="color-mix(in oklch, var(--foreground) 90%, transparent)"
@@ -120,11 +142,16 @@ export function RecipeExportCard({ recipe, onConfirm, onSkip }: Props) {
                             >
                                 <Button variant="ghost" size="sm" onClick={onSkip} className="text-xs gap-1.5">
                                     <X className="w-3 h-3" />
-                                    Skip
+                                    {t("export.skip")}
                                 </Button>
-                                <Button size="sm" onClick={handleConfirm} className="text-xs gap-1.5">
+                                <Button
+                                    size="sm"
+                                    onClick={handleConfirm}
+                                    disabled={!selected}
+                                    className="text-xs gap-1.5"
+                                >
                                     <Check className="w-3 h-3" />
-                                    Add to board
+                                    {t("export.confirm")}
                                 </Button>
                             </motion.div>
                         )}
