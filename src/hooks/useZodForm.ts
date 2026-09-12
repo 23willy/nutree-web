@@ -10,7 +10,7 @@ export function useZodForm<T extends z.ZodType<FieldValues, FieldValues>>(
     defaultValues?: DefaultValues<z.infer<T>>
 ) {
     return useForm<z.infer<T>>({
-        resolver: zodResolver(schema) as Resolver<z.infer<T>>,
+        resolver: zodResolver(schema) as unknown as Resolver<z.infer<T>>,
         defaultValues,
     })
 }
