@@ -3,6 +3,7 @@ import { BoardRecord, BoardRole, BoardSummary } from "@/board/types";
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
 import { BOARDS_TABLE, DATABASE_ID, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
+import {deleteRoom, ensureRoom} from "@/board/room.server";
 
 const MAX_BOARDS = 50;
 const MAX_MEMBERS = 5000;
@@ -100,6 +101,7 @@ export async function listBoardsForUser(userId: string): Promise<BoardSummary[]>
 
 export async function createBoard(ownerId: string, title: string): Promise<BoardRecord> {
     const boardId = ID.unique();
+    const memberId = ID.unique();
 
     await runTransaction([
         {
@@ -117,7 +119,7 @@ export async function createBoard(ownerId: string, title: string): Promise<Board
         {
             action: "create",
             tableId: MEMBERS_TABLE,
-            rowId: ID.unique(),
+            rowId: memberId,
             data: {
                 boardId,
                 userId: ownerId,
@@ -126,6 +128,29 @@ export async function createBoard(ownerId: string, title: string): Promise<Board
             },
         }
     ]);
+
+    try {
+        await ensureRoom(boardId, ownerId);
+
+    } catch (error) {
+        console.error("[boards] failed to create room:", error);
+
+        await runTransaction([
+            {
+                action: "delete",
+                tableId: BOARDS_TABLE,
+                rowId: boardId,
+            },
+            {
+                action: "delete",
+                tableId: MEMBERS_TABLE,
+                rowId: memberId,
+            }
+        ]).catch(() => {});
+
+        throw new BoardError(502, "board.roomFailed");
+    }
+
     return getBoard(boardId);
 }
 
@@ -152,24 +177,24 @@ export async function updateBoard(
 }
 
 export async function deleteBoard(boardId: string): Promise<void> {
+    await deleteRoom(boardId);
+
     const members = await createServerTablesDB().listRows({
         databaseId: DATABASE_ID,
         tableId: MEMBERS_TABLE,
         queries: [Query.equal("boardId", boardId), Query.limit(MAX_MEMBERS)]
-        }
-    )
+    });
 
     await runTransaction([
         ...members.rows.map(row => ({
             action: "delete" as const,
             tableId: MEMBERS_TABLE,
-            rowId: row.$id
+            rowId: row.$id,
         })),
         {
             action: "delete" as const,
             tableId: BOARDS_TABLE,
             rowId: boardId,
         }
-    ]);
-
+    ])
 }

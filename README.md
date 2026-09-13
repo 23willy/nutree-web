@@ -12,16 +12,16 @@
 
 ## architecture
 1. frontend
-nextjs, tailwind, motion
+- nextjs, tailwind, motion
 
 2. backend
-nextjs, appwrite
+- nextjs, appwrite
 
 3. deployment
-docker via coolify on kvm in de-fra
+- docker via coolify on kvm in de-fra
 
 4. security
-proxied via cloudflare, tunneled via cloudflared, cloudflare one access control, arbor l7 protection, ...
+ufw, outbound ports closed, proxied via cloudflare, tunneled via cloudflared, cloudflare one access control, arbor l7 protection, ...
 
 ## setup
 1. requirements

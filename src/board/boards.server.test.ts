@@ -1,0 +1,132 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { BoardError } from "./errors";
+
+const runTransaction = vi.fn();
+const getRow = vi.fn();
+const listRows = vi.fn();
+const ensureRoom = vi.fn();
+const deleteRoom = vi.fn();
+
+vi.mock("@/board/tablesdb.server", () => ({
+    DATABASE_ID: "db",
+    BOARDS_TABLE: "boards",
+    MEMBERS_TABLE: "members",
+    runTransaction: (...args: unknown[]) => runTransaction(...args),
+}));
+vi.mock("@/core/auth/appwrite.server", () => ({
+    createServerTablesDB: () => ({
+        getRow: (...args: unknown[]) => getRow(...args),
+        listRows: (...args: unknown[]) => listRows(...args),
+    }),
+}));
+vi.mock("@/board/room.server", () => ({
+    ensureRoom: (...args: unknown[]) => ensureRoom(...args),
+    deleteRoom: (...args: unknown[]) => deleteRoom(...args),
+}));
+
+const { createBoard, deleteBoard } = await import("./boards.server");
+
+const row = { $id: "b1", $updatedAt: "2026-09-14T00:00:00.000Z", ownerId: "u1", title: "board", description: "", wordCount: 0, characterCount: 0 };
+
+beforeEach(() => {
+    runTransaction.mockReset().mockResolvedValue(undefined);
+    getRow.mockReset().mockResolvedValue(row);
+    listRows.mockReset().mockResolvedValue({ rows: [] });
+    ensureRoom.mockReset().mockResolvedValue(undefined);
+    deleteRoom.mockReset().mockResolvedValue(undefined);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+// A board row without a room opens a broken editor, and a room without a board row keeps
+// granting write to a board nobody can see: these tests pin the order and the cleanup.
+
+// ─── createBoard ───────────────────────────────────────────────────────────
+
+describe("createBoard", () => {
+    it("creates the board and owner rows, then the room for that same board id", async () => {
+        await createBoard("u1", "board");
+
+        const [ops] = runTransaction.mock.calls[0];
+        const boardOp = ops.find((op: { tableId: string }) => op.tableId === "boards");
+        const memberOp = ops.find((op: { tableId: string }) => op.tableId === "members");
+
+        expect(boardOp).toMatchObject({ action: "create", data: { ownerId: "u1", title: "board" } });
+        expect(memberOp).toMatchObject({ action: "create", data: { boardId: boardOp.rowId, userId: "u1", role: "owner", invitedBy: "u1" } });
+        expect(ensureRoom).toHaveBeenCalledWith(boardOp.rowId, "u1");
+    });
+
+    it("creates the room only after the rows are committed", async () => {
+        await createBoard("u1", "board");
+
+        expect(runTransaction.mock.invocationCallOrder[0]).toBeLessThan(ensureRoom.mock.invocationCallOrder[0]);
+    });
+
+    it("returns the stored board", async () => {
+        await expect(createBoard("u1", "board")).resolves.toMatchObject({ $id: "b1", title: "board" });
+    });
+
+    it("does not create a room when the transaction fails", async () => {
+        runTransaction.mockRejectedValue(new Error("appwrite down"));
+
+        await expect(createBoard("u1", "board")).rejects.toThrow("appwrite down");
+        expect(ensureRoom).not.toHaveBeenCalled();
+    });
+
+    it("deletes both created rows and answers 502 board.roomFailed when the room fails", async () => {
+        ensureRoom.mockRejectedValue(new Error("liveblocks down"));
+
+        await expect(createBoard("u1", "board")).rejects.toMatchObject({ status: 502, key: "board.roomFailed" });
+
+        const [created] = runTransaction.mock.calls[0];
+        const [cleanup] = runTransaction.mock.calls[1];
+        expect(cleanup).toHaveLength(2);
+        expect(cleanup).toEqual(expect.arrayContaining(
+            created.map((op: { tableId: string; rowId: string }) => ({ action: "delete", tableId: op.tableId, rowId: op.rowId })),
+        ));
+        expect(getRow).not.toHaveBeenCalled();
+    });
+
+    it("still answers board.roomFailed when the cleanup itself fails", async () => {
+        ensureRoom.mockRejectedValue(new Error("liveblocks down"));
+        runTransaction.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("appwrite down"));
+
+        const error = await createBoard("u1", "board").catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(BoardError);
+        expect(error).toMatchObject({ status: 502, key: "board.roomFailed" });
+    });
+});
+
+// ─── deleteBoard ───────────────────────────────────────────────────────────
+
+describe("deleteBoard", () => {
+    beforeEach(() => {
+        listRows.mockResolvedValue({ rows: [{ $id: "m1" }, { $id: "m2" }] });
+    });
+
+    it("deletes the room before deleting any rows", async () => {
+        await deleteBoard("b1");
+
+        expect(deleteRoom).toHaveBeenCalledWith("b1");
+        expect(deleteRoom.mock.invocationCallOrder[0]).toBeLessThan(runTransaction.mock.invocationCallOrder[0]);
+    });
+
+    it("deletes every member row and the board row in one transaction", async () => {
+        await deleteBoard("b1");
+
+        expect(runTransaction).toHaveBeenCalledTimes(1);
+        const [ops] = runTransaction.mock.calls[0];
+        expect(ops).toHaveLength(3);
+        expect(ops).toEqual(expect.arrayContaining([
+            { action: "delete", tableId: "members", rowId: "m1" },
+            { action: "delete", tableId: "members", rowId: "m2" },
+            { action: "delete", tableId: "boards", rowId: "b1" },
+        ]));
+    });
+
+    it("keeps the rows when the room delete fails, so the delete can be retried", async () => {
+        deleteRoom.mockRejectedValue(new Error("liveblocks down"));
+
+        await expect(deleteBoard("b1")).rejects.toThrow("liveblocks down");
+        expect(runTransaction).not.toHaveBeenCalled();
+    });
+});
