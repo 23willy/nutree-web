@@ -153,17 +153,32 @@ export function Editor({ boardId }: Props) {
   });
 
   useEffect(() => {
-    if (!pendingImport || !editor || editor.isDestroyed) return;
-    try {
-      const payload = JSON.parse(pendingImport as string) as ParsedRecipe & { timestamp: number };
-      const nodes = buildIngredientNodes(payload);
-      editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
-    } catch {
-      // malformed Liveblocks payload — discard silently
-    } finally {
-      clearPendingImport();
+    if (!pendingImport || !editor || editor.isDestroyed || !isReady) return;
+
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (cancelled || editor.isDestroyed) {
+        return;
+      }
+
+      try {
+        const payload = JSON.parse(pendingImport as string) as ParsedRecipe & { timestamp: number };
+        const nodes = buildIngredientNodes(payload);
+
+        editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
+      } catch {
+        // malformed Liveblocks payload — discard silently
+      } finally {
+        clearPendingImport();
+      }
+    });
+
+    return () => {
+      cancelled = true;
     }
-  }, [pendingImport, editor, clearPendingImport]);
+
+  }, [pendingImport, editor, clearPendingImport, isReady]);
 
   const { threads } = useThreads();
 

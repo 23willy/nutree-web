@@ -36,8 +36,7 @@ export default async function Home({ searchParams }: Props) {
     throw error;
   });
 
-
-  const roomId = buildRoomId( { ownerId: access.board.ownerId, boardId: access.board.$id });
+  const roomId = buildRoomId(access.board.$id);
 
   return (
     <Providers>
@@ -47,5 +46,5 @@ export default async function Home({ searchParams }: Props) {
         </Room>
       </main>
     </Providers>
-  );
+  )
 }
