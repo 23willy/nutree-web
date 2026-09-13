@@ -1,19 +1,50 @@
 ## nutree 🌱
 **_Mindful nutrition made easy._**
 
-please note: this is a private prototype project, no commercial use or publication intended.
+## what it does
+
+- ...
+
+## key features
+1. store map
+2. nutrition chat
+3. collaborative boards
+
+## architecture
+1. frontend
+nextjs, tailwind, motion
+
+2. backend
+nextjs, appwrite
+
+3. deployment
+docker via coolify on kvm in de-fra
+
+4. security
+proxied via cloudflare, tunneled via cloudflared, cloudflare one access control, arbor l7 protection, ...
+
+## setup
+1. requirements
+- ...
+
+2. installation
+- ...
+
+3. environment variables
+- NEXT_PUBLIC_APPWRITE_PROJECT_ID
+- NEXT_PUBLIC_APPWRITE_PROJECT_NAME
+- NEXT_PUBLIC_APPWRITE_ENDPOINT
+- APPWRITE_API_KEY
+- APPWRITE_DATABASE_ID
+- APPWRITE_BOARDS_TABLE_ID
+- APPWRITE_BOARD_MEMBERS_TABLE_ID
+- LIVEBLOCKS_API_KEY
+- LIVEBLOCKS_SECRET_KEY
 
 ## philosophy
 
-- tbd
+- ...
 
-## stack
-- next.js (frontend) and encore (backend)
-- tailwindcss, shadcnui and gsap
-- postgresql, appwrite and redis
-- various cloudflare solutions
-- your chosen llm with your own api key
+## license
 
-## features
-
-- tbd
+- ... 
