@@ -2,11 +2,9 @@ import { AppwriteException, ID, Models, Query } from "node-appwrite";
 
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
 
-import { BoardRole, MemberRecord } from "@/board/types";
+import { BoardRole, MemberRecord, MAX_MEMBERS } from "@/board/types";
 import { DATABASE_ID, MEMBERS_TABLE } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
-
-const MAX_MEMBERS = 1000;
 
 function toMemberRecord(row: Models.DefaultRow): MemberRecord {
     return {
@@ -70,7 +68,7 @@ export async function updateRole(boardId: string, userId: string, role: BoardRol
     const membership = await getMembership(boardId, userId);
 
     if (!membership) {
-        throw new BoardError(404,"board.userNotFound");
+        throw new BoardError(404,"board.memberNotFound");
     }
 
     const row = await createServerTablesDB().updateRow({
@@ -87,7 +85,7 @@ export async function removeMember(boardId: string, userId: string): Promise<voi
     const membership = await getMembership(boardId, userId);
 
     if (!membership) {
-        throw new BoardError(404,"board.userNotFound");
+        throw new BoardError(404,"board.memberNotFound");
     }
 
     await createServerTablesDB().deleteRow({
