@@ -47,3 +47,5 @@ export interface MemberSummary {
     email: string;
     role: BoardRole;
 }
+
+export const MAX_MEMBERS = 100;

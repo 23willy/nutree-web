@@ -1,19 +1,10 @@
-import {BoardError, boardErrorResponse} from "@/board/errors";
-import {boardIdSchema, updateBoardSchema} from "@/board/board.schemas";
-import {NextRequest, NextResponse} from "next/server";
-import {requireBoardAccess, requireSessionUser} from "@/board/authorize.server";
-import {deleteBoard, updateBoard} from "@/board/boards.server";
-import {BoardSummary} from "@/board/types";
+import { NextRequest, NextResponse } from "next/server";
 
-function parseBoardId(id: string): string {
-    const parsed = boardIdSchema.safeParse(id);
-
-    if (!parsed.success) {
-        throw new BoardError(404, "board.notFound");
-    }
-
-    return parsed.data;
-}
+import { boardErrorResponse } from "@/board/errors";
+import { updateBoardSchema } from "@/board/board.schemas";
+import { parseBoardId, requireBoardAccess, requireSessionUser } from "@/board/authorize.server";
+import { deleteBoard, updateBoard } from "@/board/boards.server";
+import { BoardSummary } from "@/board/types";
 
 export async function PATCH(request: NextRequest, context: RouteContext<"/api/board/[id]">) {
     try {

@@ -30,3 +30,7 @@ export const inviteSchema = z.object({
     email: z.string().trim().toLowerCase().pipe(emailSchema),
     role: roleSchema
 });
+
+export const updateRoleSchema = z.object({
+    role: roleSchema
+});

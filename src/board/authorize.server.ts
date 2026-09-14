@@ -1,13 +1,26 @@
-import {BoardRecord, BoardRole, ROLE_RANK} from "@/board/types";
-import {getSessionUser, SessionUser} from "@/core/auth/session.server";
-import {BoardError} from "@/board/errors";
-import {getMembership} from "@/board/membership.server";
-import {getBoard} from "@/board/boards.server";
+import { BoardRecord, BoardRole, ROLE_RANK } from "@/board/types";
+import { BoardError } from "@/board/errors";
+import { getMembership } from "@/board/membership.server";
+import { getBoard } from "@/board/boards.server";
+
+import { getSessionUser, SessionUser } from "@/core/auth/session.server";
+import { boardIdSchema } from "@/board/board.schemas";
 
 export interface BoardAccess {
     board: BoardRecord;
     role: BoardRole;
 }
+
+export function parseBoardId(id: string): string {
+    const parsed = boardIdSchema.safeParse(id);
+
+    if (!parsed.success) {
+        throw new BoardError(404, "board.notFound");
+    }
+
+    return parsed.data;
+}
+
 
 export function hasRole(role: BoardRole, minRole: BoardRole): boolean {
     return ROLE_RANK[role] >= ROLE_RANK[minRole];

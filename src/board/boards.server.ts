@@ -1,12 +1,11 @@
 import { AppwriteException, ID, Models, Query } from "node-appwrite";
-import { BoardRecord, BoardRole, BoardSummary } from "@/board/types";
+import { BoardRecord, BoardRole, BoardSummary, MAX_MEMBERS } from "@/board/types";
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
 import { BOARDS_TABLE, DATABASE_ID, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 import {deleteRoom, ensureRoom} from "@/board/room.server";
 
 const MAX_BOARDS = 50;
-const MAX_MEMBERS = 5000;
 
 function toBoardRecord(row: Models.DefaultRow): BoardRecord {
     return {
@@ -62,7 +61,7 @@ export async function listBoardsForUser(userId: string): Promise<BoardSummary[]>
     const allMembers = await tables.listRows({
         databaseId: DATABASE_ID,
         tableId: MEMBERS_TABLE,
-        queries: [Query.equal("boardId", boardIds), Query.limit(MAX_MEMBERS)]
+        queries: [Query.equal("boardId", boardIds), Query.limit(MAX_BOARDS * MAX_MEMBERS)]
     });
 
     const counts = new Map<string, number>();
@@ -148,7 +147,7 @@ export async function createBoard(ownerId: string, title: string): Promise<Board
             }
         ]).catch(() => {});
 
-        throw new BoardError(502, "board.roomFailed");
+        throw new BoardError(502, "board.roomCreationFailed");
     }
 
     return getBoard(boardId);
