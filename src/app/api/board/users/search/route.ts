@@ -1,24 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getUsers } from "@/board/database";
 
-/**
- * Returns a list of user IDs from a partial search input
- * For `resolveMentionSuggestions` in liveblocks.config.ts
- */
+import { parseBoardId, requireBoardAccess, requireSessionUser } from "@/board/authorize.server";
+import { listMemberSummaries } from "@/board/membership.server";
+import { boardErrorResponse } from "@/board/errors";
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const text = searchParams.get("text");
+  try {
+    const { searchParams } = request.nextUrl;
+    const boardId = parseBoardId(searchParams.get("board") ?? "");
+    const text = (searchParams.get("text") ?? "").toLowerCase();
+    const user = await requireSessionUser();
 
-  if (text === null) {
-    return new NextResponse("Missing text param", { status: 400 });
+    await requireBoardAccess(boardId, user.$id, "viewer");
+
+    const members = await listMemberSummaries(boardId);
+
+    return NextResponse.json(
+        members.filter((member) => member.name.toLowerCase().startsWith(text)).map((member) => member.userId)
+    );
+
+
+  } catch (error) {
+    return boardErrorResponse(error);
   }
-
-  const filteredUserIds = getUsers()
-    .filter((user) => {
-      return user.info.name.toLowerCase().includes(text.toLowerCase());
-    })
-    .map((user) => user.id);
-
-  return NextResponse.json(filteredUserIds);
 }

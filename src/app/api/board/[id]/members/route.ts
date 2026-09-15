@@ -2,7 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {parseBoardId, requireBoardAccess, requireSessionUser} from "@/board/authorize.server";
 import {createServerUsers} from "@/core/auth/appwrite.server";
 import {MAX_MEMBERS, MemberSummary} from "@/board/types";
-import {addMember, listMembers, removeMember} from "@/board/membership.server";
+import {addMember, listMembers, listMemberSummaries, removeMember} from "@/board/membership.server";
 import {BoardError, boardErrorResponse} from "@/board/errors";
 import {inviteSchema} from "@/board/board.schemas";
 import {rateLimit} from "@/core/auth/utils/rateLimit";
@@ -19,21 +19,7 @@ export async function GET(_request: NextRequest, context: RouteContext<"/api/boa
 
         await requireBoardAccess(boardId, user.$id, "viewer");
 
-        const members = await listMembers(boardId);
-        const users = createServerUsers();
-
-        const summaries: MemberSummary[] = await Promise.all(members.map(async (member) => {
-            const account = await users.get({ userId: member.userId }).catch(() => null);
-
-            return {
-                userId: member.userId,
-                name: account?.name ?? "",
-                email: account?.email ?? "",
-                role: member.role
-            }
-        }));
-
-        return NextResponse.json(summaries);
+        return NextResponse.json(await listMemberSummaries(boardId));
 
     } catch (error) {
         return boardErrorResponse(error);

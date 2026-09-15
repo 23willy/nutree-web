@@ -39,7 +39,7 @@ export default async function Home({ searchParams }: Props) {
   const roomId = buildRoomId(access.board.$id);
 
   return (
-    <Providers>
+    <Providers boardId={access.board.$id}>
       <main>
         <Room roomId={roomId}>
           <TextEditor boardId={access.board.$id} />
