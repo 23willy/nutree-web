@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 
-import { ClientSideSuspense, useThreads } from "@liveblocks/react/suspense";
-import { useStorage, useMutation } from "@liveblocks/react";
+import { ClientSideSuspense, useThreads, useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
 import {
   FloatingComposer,
   FloatingThreads, useIsEditorReady,
@@ -11,6 +10,8 @@ import {
 } from "@liveblocks/react-tiptap";
 
 import { buildIngredientNodes } from "@/board/tiptap/buildIngredientNodes";
+import { DocumentSpinner } from "@/board/primitives/Spinner";
+import { ShareDialog } from "@/board/components/ShareDialog";
 
 import { Color } from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
@@ -27,7 +28,6 @@ import StarterKit from "@tiptap/starter-kit";
 
 import { EditorView } from "prosemirror-view";
 
-import { DocumentSpinner } from "@/board/primitives/Spinner";
 import { CustomTaskItem } from "./CustomTaskItem";
 import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
 import { StaticToolbar, SelectionToolbar } from "./Toolbars";
@@ -37,23 +37,33 @@ import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
 
+import type { BoardRole } from "@/board/types";
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
-type Props = { boardId?: string }
 
-export function TextEditor({ boardId }: Props) {
+type Props = { boardId: string, role: BoardRole }
+
+export function TextEditor({ boardId, role }: Props) {
   return (
     <ClientSideSuspense fallback={<DocumentSpinner />}>
-      <Editor boardId={boardId} />
+      <Editor key={role} boardId={boardId} role={role} />
     </ClientSideSuspense>
   );
 }
 
-// Collaborative text editor with simple rich text and live cursors
-export function Editor({ boardId }: Props) {
+// Collaborative text editor with simple rich text and live cursors, read-only for viewers
+export function Editor({ boardId, role }: Props) {
+  const editable = role !== "viewer";
   const liveblocks = useLiveblocksExtension();
+
   const pendingImport = useStorage((root) => root.pendingImport);
   const isReady = useIsEditorReady();
+
+  const selfWriterId = useSelf((me) => (me.canWrite ? me.connectionId : null));
+  const lowestOtherWriterId = useOthers((others) =>
+      others.reduce((min, other) => (other.canWrite ? Math.min(min, other.connectionId) : min), Infinity));
+
+  const isImportLeader = selfWriterId !== null && selfWriterId < lowestOtherWriterId;
 
   const clearPendingImport = useMutation(({ storage }) => {
     storage.set("pendingImport", null);
@@ -61,6 +71,7 @@ export function Editor({ boardId }: Props) {
 
   const editor = useEditor({
     immediatelyRender: false,
+    editable,
     editorProps: {
       attributes: {
         // Add styles to editor element
@@ -125,7 +136,7 @@ export function Editor({ boardId }: Props) {
         },
       }),
       Placeholder.configure({
-        placeholder: "Start writing…",
+        placeholder: editable ? "Start writing..." : "",
         emptyEditorClass: "tiptap-empty",
       }),
       CustomTaskItem,
@@ -153,7 +164,9 @@ export function Editor({ boardId }: Props) {
   });
 
   useEffect(() => {
-    if (!pendingImport || !editor || editor.isDestroyed || !isReady) return;
+    if (!editable || !isImportLeader || !pendingImport || !editor || editor.isDestroyed || !isReady) {
+      return;
+    }
 
     let cancelled = false;
 
@@ -178,21 +191,22 @@ export function Editor({ boardId }: Props) {
       cancelled = true;
     }
 
-  }, [pendingImport, editor, clearPendingImport, isReady]);
+  }, [editable, isImportLeader, pendingImport, editor, clearPendingImport, isReady]);
 
   const { threads } = useThreads();
 
   return (
     <div className={`${styles.container} tiptap-root`}>
       <div className={styles.editorHeader}>
-        <StaticToolbar editor={editor} />
+        {editable && <StaticToolbar editor={editor} />}
+        <ShareDialog boardId={boardId} role={role} />
       </div>
       <div className={styles.editorPanel}>
         {!isReady && <DocumentSpinner />}
         <div className={styles.editorBody} hidden={!isReady}>
-          <SelectionToolbar editor={editor} />
+          {editable && <SelectionToolbar editor={editor} />}
           <EditorContent editor={editor} className={styles.editorContainer} />
-          <FloatingComposer editor={editor} style={{ width: 350 }} />
+          {editable && <FloatingComposer editor={editor} style={{ width: "min(350px, calc(100vw - 32px))" }}/>}
           <FloatingThreads threads={threads} editor={editor} />
         </div>
       </div>

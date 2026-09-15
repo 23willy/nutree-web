@@ -27,6 +27,8 @@
     "memberLimit": "Dieses Board hat die maximale Anzahl von 100 Mitgliedern erreicht.",
     "selfInvite": "Du kannst dich nicht selbst einladen.",
     "ownerRole": "Die Rolle des Owners kann nicht geändert werden.",
-    "ownerLeave": "Du als Owner kannst dein eigenes Board nicht verlassen."
+    "ownerLeave": "Du als Owner kannst dein eigenes Board nicht verlassen.",
+    "accessRevoked": "Du hast keinen Zugriff mehr auf dieses Board.",
+    "roleChanged": "Deine Rolle in diesem Board wurde geändert."
   }
 }

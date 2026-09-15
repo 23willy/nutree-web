@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/core/auth/session.server";
 import { boardIdSchema } from "@/board/board.schemas";
 import { requireBoardAccess } from "@/board/authorize.server";
+import { BoardAccessGuard } from "@/board/components/BoardAccessGuard";
 
 type Props = {
   searchParams: Promise<{ room?: string }>;
@@ -42,7 +43,8 @@ export default async function Home({ searchParams }: Props) {
     <Providers boardId={access.board.$id}>
       <main>
         <Room roomId={roomId}>
-          <TextEditor boardId={access.board.$id} />
+          <BoardAccessGuard boardId={access.board.$id} role={access.role} />
+          <TextEditor boardId={access.board.$id} role={access.role} />
         </Room>
       </main>
     </Providers>

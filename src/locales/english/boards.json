@@ -29,5 +29,21 @@
     "exporting": "Exporting...",
     "skip": "Skip",
     "confirm": "Add to board"
+  },
+  "share": {
+    "button": "Share",
+    "title": "Share board",
+    "emailPlaceholder": "Email address",
+    "invite": "Invite",
+    "loading": "Loading members…",
+    "you": "(you)",
+    "remove": "Remove member",
+    "leave": "Leave board",
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    }
   }
+
 }

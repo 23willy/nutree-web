@@ -29,5 +29,20 @@
     "exporting": "Wird exportiert...",
     "skip": "Überspringen",
     "confirm": "Zum Board hinzufügen"
+  },
+  "share": {
+    "button": "Teilen",
+    "title": "Board teilen",
+    "emailPlaceholder": "E-Mail Adresse",
+    "invite": "Einladen",
+    "loading": "Mitglieder werden geladen…",
+    "you": "(du)",
+    "remove": "Mitglied entfernen",
+    "leave": "Board verlassen",
+    "roles": {
+      "owner": "Besitzer",
+      "editor": "Editor",
+      "viewer": "Betrachter"
+    }
   }
 }

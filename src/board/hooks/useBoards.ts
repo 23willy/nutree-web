@@ -2,7 +2,7 @@ import {BoardSummary} from "@/board/types";
 import {useBoardStore} from "@/board/stores/BoardStore";
 import {useEffect} from "react";
 
-async function errorKey(response: Response): Promise<string> {
+export async function errorKey(response: Response): Promise<string> {
     const body = await response.json().catch(() => null);
     return body?.error ?? "board.unknown";
 }
