@@ -12,5 +12,21 @@
     "recovery_invalid": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
     "password_recently_used": "Du hast dieses Passwort kürzlich verwendet. Bitte wähle ein anderes.",
     "invalid_input": "Ungültige Eingabe. Bitte überprüfe deine Angaben und versuche es erneut."
+  },
+  "board": {
+    "notFound": "Dieses Board existiert nicht oder du hast keinen Zugriff darauf.",
+    "forbidden": "Du bist nicht berechtigt, dies auf diesem Board zu tun.",
+    "invalid": "Ungültige Eingabe. Bitte überprüfe deine Angaben und versuche es erneut.",
+    "rateLimit": "Zu viele Anfragen. Bitte versuche es später erneut.",
+    "unknown": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+    "roomCreationFailed": "Das Board konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "roomAccessFailed": "Dein Zugriff konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+    "userNotFound": "Es existiert kein Konto mit dieser E-Mail-Adresse.",
+    "memberAlreadyExists": "Diese Person hat bereits Zugriff auf das Board.",
+    "memberNotFound": "Diese Person hat keinen Zugriff auf das Board.",
+    "memberLimit": "Dieses Board hat die maximale Anzahl von 100 Mitgliedern erreicht.",
+    "selfInvite": "Du kannst dich nicht selbst einladen.",
+    "ownerRole": "Die Rolle des Owners kann nicht geändert werden.",
+    "ownerLeave": "Du als Owner kannst dein eigenes Board nicht verlassen."
   }
 }

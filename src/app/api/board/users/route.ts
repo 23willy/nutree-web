@@ -1,16 +1,32 @@
-import { getUser } from "@/board/database";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const userIds = searchParams.getAll("userIds");
+import { parseBoardId, requireBoardAccess, requireSessionUser } from "@/board/authorize.server";
+import { listMemberSummaries } from "@/board/membership.server";
+import { boardErrorResponse } from "@/board/errors";
+import { userColorFromId } from "@/board/userColor";
 
-  if (!userIds || !Array.isArray(userIds)) {
-    return new NextResponse("Missing or invalid userIds", { status: 400 });
+export async function GET(request: NextRequest) {
+
+  try {
+    const {searchParams} = request.nextUrl;
+    const boardId = parseBoardId(searchParams.get("board") ?? "");
+    const user = await requireSessionUser();
+
+    await requireBoardAccess(boardId, user.$id, "viewer");
+
+    const members = new Map((await listMemberSummaries(boardId)).map((member) => [member.userId, member]));
+
+    return NextResponse.json(searchParams.getAll("userIds").map((userId) => {
+      const member = members.get(userId);
+
+      return member ? {
+        name: member.name,
+        color: userColorFromId(member.userId),
+      } : null;
+    }));
+
+  } catch (error) {
+    return boardErrorResponse(error);
   }
 
-  return NextResponse.json(
-    userIds.map((userId) => getUser(userId)?.info || null),
-    { status: 200 }
-  );
 }

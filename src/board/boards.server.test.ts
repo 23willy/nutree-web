@@ -72,10 +72,10 @@ describe("createBoard", () => {
         expect(ensureRoom).not.toHaveBeenCalled();
     });
 
-    it("deletes both created rows and answers 502 board.roomFailed when the room fails", async () => {
+    it("deletes both created rows and answers 502 board.roomCreationFailed when the room fails", async () => {
         ensureRoom.mockRejectedValue(new Error("liveblocks down"));
 
-        await expect(createBoard("u1", "board")).rejects.toMatchObject({ status: 502, key: "board.roomFailed" });
+        await expect(createBoard("u1", "board")).rejects.toMatchObject({ status: 502, key: "board.roomCreationFailed" });
 
         const [created] = runTransaction.mock.calls[0];
         const [cleanup] = runTransaction.mock.calls[1];
@@ -86,13 +86,13 @@ describe("createBoard", () => {
         expect(getRow).not.toHaveBeenCalled();
     });
 
-    it("still answers board.roomFailed when the cleanup itself fails", async () => {
+    it("still answers board.roomCreationFailed when the cleanup itself fails", async () => {
         ensureRoom.mockRejectedValue(new Error("liveblocks down"));
         runTransaction.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("appwrite down"));
 
         const error = await createBoard("u1", "board").catch((e: unknown) => e);
         expect(error).toBeInstanceOf(BoardError);
-        expect(error).toMatchObject({ status: 502, key: "board.roomFailed" });
+        expect(error).toMatchObject({ status: 502, key: "board.roomCreationFailed" });
     });
 });
 

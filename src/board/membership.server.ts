@@ -1,8 +1,8 @@
 import { AppwriteException, ID, Models, Query } from "node-appwrite";
 
-import { createServerTablesDB } from "@/core/auth/appwrite.server";
+import {createServerTablesDB, createServerUsers} from "@/core/auth/appwrite.server";
 
-import { BoardRole, MemberRecord, MAX_MEMBERS } from "@/board/types";
+import {BoardRole, MemberRecord, MAX_MEMBERS, MemberSummary} from "@/board/types";
 import { DATABASE_ID, MEMBERS_TABLE } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 
@@ -14,6 +14,23 @@ function toMemberRecord(row: Models.DefaultRow): MemberRecord {
         role: row.role,
         invitedBy: row.invitedBy
     }
+}
+
+// join of board member row and appwrite user account
+export async function listMemberSummaries(boardId: string): Promise<MemberSummary[]> {
+    const members = await listMembers(boardId);
+    const users = createServerUsers();
+
+    return Promise.all(members.map(async member => {
+        const account = await users.get({ userId: member.userId }).catch(() => null);
+
+        return {
+            userId: member.userId,
+            name: account?.name ?? "",
+            email: account?.email ?? "",
+            role: member.role
+        }
+    }));
 }
 
 export async function getMembership(boardId: string, userId: string): Promise<MemberRecord | null> {

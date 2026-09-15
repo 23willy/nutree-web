@@ -12,5 +12,21 @@
     "recovery_invalid": "This reset link is invalid or has expired. Please request a new one.",
     "password_recently_used": "You used this password recently. Please choose a different one.",
     "invalid_input": "Invalid input. Please check your entries and try again."
+  },
+  "board": {
+    "notFound": "This board doesn't exist or you don't have access to it.",
+    "forbidden": "You don't have permission to do that on this board.",
+    "invalid": "Invalid input. Please check your entries and try again.",
+    "rateLimit": "Too many requests. Please try again later.",
+    "unknown": "Something went wrong. Please try again.",
+    "roomCreationFailed": "The board couldn't be created. Please try again.",
+    "roomAccessFailed": "Access couldn't be updated. Please try again.",
+    "userNotFound": "No account exists with this email address.",
+    "memberAlreadyExists": "This person already has access to the board.",
+    "memberNotFound": "This person has no access to the board.",
+    "memberLimit": "This board has reached the maximum of 100 members.",
+    "selfInvite": "You can't invite yourself.",
+    "ownerRole": "The owner's role can't be changed.",
+    "ownerLeave": "The owner can't leave their own board."
   }
 }
