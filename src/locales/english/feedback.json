@@ -27,6 +27,8 @@
     "memberLimit": "This board has reached the maximum of 100 members.",
     "selfInvite": "You can't invite yourself.",
     "ownerRole": "The owner's role can't be changed.",
-    "ownerLeave": "The owner can't leave their own board."
+    "ownerLeave": "The owner can't leave their own board.",
+    "accessRevoked": "You no longer have access to this board.",
+    "roleChanged": "Your role on this board has changed."
   }
 }

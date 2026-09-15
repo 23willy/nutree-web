@@ -37,3 +37,7 @@ Thumbs.db
 
 # TypeScript
 tsconfig.tsbuildinfo
+
+# Agents / Claude
+AGENTS.md
+CLAUDE.md
