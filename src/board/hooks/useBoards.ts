@@ -20,9 +20,15 @@ async function fetchBoards(): Promise<BoardSummary[]> {
 
 // fetch + status: loading -> ready -> error
 export async function refreshBoards(): Promise<void> {
-    const { setBoards, setStatus, setError } = useBoardStore.getState();
+    const { status, setBoards, setStatus, setError } = useBoardStore.getState();
 
-    setStatus("loading");
+    if (status === "loading") {
+        return;
+    }
+
+    if (status !== "ready") {
+        setStatus("loading");
+    }
     setError(null);
 
     try {
@@ -31,8 +37,10 @@ export async function refreshBoards(): Promise<void> {
 
     } catch (error) {
         console.warn("[useBoards] Failed to load boards:", error);
-        setError(error instanceof Error ? error.message : "board.unknown");
-        setStatus("error");
+        if (status !== "ready") {
+            setError(error instanceof Error ? error.message : "board.unknown");
+            setStatus("error");
+        }
     }
 }
 

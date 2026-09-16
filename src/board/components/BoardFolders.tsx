@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import Link from "next/link"
 
@@ -34,6 +34,20 @@ export default function BoardFolders() {
     const [isCreating, setIsCreating] = useState(false);
     const [actionFailed, setActionFailed] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    useEffect(() => {
+        void refresh();
+
+        function onVisible() {
+            if (document.visibilityState === "visible") {
+                void refresh();
+            }
+        }
+
+        document.addEventListener("visibilitychange", onVisible);
+        return () => document.removeEventListener("visibilitychange", onVisible);
+
+    }, [refresh]);
 
     const isAddTab = activeTab === boards.length;
     const board = isAddTab ? null : boards[activeTab] ?? null;

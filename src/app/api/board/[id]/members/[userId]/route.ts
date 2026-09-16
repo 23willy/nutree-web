@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { setRoomAccess } from "@/board/room.server";
+import {notifyAccessChanged, setRoomAccess} from "@/board/room.server";
 import { BoardRole, MemberSummary, ROLE_RANK } from "@/board/types";
 import { BoardError, boardErrorResponse } from "@/board/errors";
 import { updateRoleSchema } from "@/board/board.schemas";
@@ -62,6 +62,10 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
             await updateRole(boardId, target.userId, role);
         }
 
+        if (role !== target.role) {
+            await notifyAccessChanged(boardId, target.userId);
+        }
+
         const account = await createServerUsers().get({ userId: target.userId }).catch(() => null);
 
         const summary:MemberSummary = {
@@ -102,6 +106,10 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
 
         await syncRoomAccess(boardId, params.userId, null);
         await removeMember(boardId, params.userId);
+
+        if (params.userId !== user.$id) {
+            await notifyAccessChanged(boardId, params.userId);
+        }
 
         return new NextResponse(null, { status: 204 });
     } catch (error) {

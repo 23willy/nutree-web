@@ -18,6 +18,9 @@ declare global {
       // JSON-encoded { recipeTitle, ingredients, timestamp } — string avoids LiveObject nesting
       pendingImport: string | null;
     };
+    RoomEvent: {
+      type: "accessChanged"; userId: string
+    }
   }
 }
 
