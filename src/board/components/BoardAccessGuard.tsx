@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
-import { useSelf, useErrorListener, useRoom } from "@liveblocks/react/suspense";
+import {useSelf, useErrorListener, useEventListener} from "@liveblocks/react/suspense";
 
 import { refreshBoards } from "@/board/hooks/useBoards";
 import { fetchMembers } from "@/board/hooks/useMembers";
@@ -15,11 +15,12 @@ import { toast } from "@/components/ui/sonner";
 
 const NOT_ALLOWED = 4001;
 
+const ROLE_CHANGED_KEY = "nutree:board-role-changed";
+
 type Props = { boardId: string, role: BoardRole };
 
 export function BoardAccessGuard({ boardId, role }: Props) {
     const router = useRouter();
-    const room = useRoom();
     const selfId = useSelf((me) => me.id);
     const hasLeft = useRef(false);
 
@@ -44,38 +45,60 @@ export function BoardAccessGuard({ boardId, role }: Props) {
         }
     });
 
-    // re-checks membership whenever the tab becomes visible
-    useEffect(() => {
-        async function recheck() {
-            if (document.visibilityState !== "visible" || hasLeft.current) {
+    // recheck the own role has changed
+    const recheck = useCallback(async () => {
+        if (hasLeft.current) {
+            return;
+        }
+
+        try {
+            const members = await fetchMembers(boardId);
+            const currentRole = members.find((member) => member.userId === selfId)?.role;
+
+            if (!currentRole) {
+                leave();
                 return;
             }
 
-            try {
-                const members = await fetchMembers(boardId);
-                const currentRole = members.find((member) => member.userId === selfId)?.role;
+            if (currentRole !== role) {
+                sessionStorage.setItem(ROLE_CHANGED_KEY, "1");
+                window.location.reload();
+            }
 
-                if (!currentRole) {
-                    leave();
-                    return;
-                }
+        } catch (error) {
+            if (error instanceof Error && (error.message === "board.notFound" || error.message === "board.forbidden")) {
+                leave();
+            }
+        }
+    }, [boardId, role, selfId, leave]);
 
-                if (currentRole !== role) {
-                    toast(t("board.roleChanged"));
-                    router.refresh();
-                    room.reconnect()
-                }
+    // recheck when accessChanged is broadcasted
+    useEventListener(({ event, connectionId }) => {
+        if (connectionId === -1 && event.type === "accessChanged" && event.userId === selfId ) {
+            void recheck();
+        }
+    });
 
-            } catch (error) {
-                if (error instanceof Error && (error.message === "board.notFound" || error.message === "board.forbidden")) {
-                    leave();
-                }
+    // recheck when the tab becomes visible
+    useEffect(() => {
+        if (sessionStorage.getItem(ROLE_CHANGED_KEY)) {
+            sessionStorage.removeItem(ROLE_CHANGED_KEY);
+            toast(t("board.roleChanged"));
+        }
+
+    }, [t]);
+
+    useEffect(() => {
+        function onVisible() {
+            if (document.visibilityState === "visible") {
+                void recheck();
             }
         }
 
-        document.addEventListener("visibilitychange", recheck);
-        return () => document.removeEventListener("visibilitychange", recheck);
-    }, [boardId, role, selfId, router, room, leave, t]);
+        document.addEventListener("visibilitychange", onVisible);
+        return () => document.removeEventListener("visibilitychange", onVisible);
+    }, [recheck]);
 
     return null;
+
 }

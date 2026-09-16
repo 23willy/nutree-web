@@ -37,3 +37,9 @@ export async function deleteRoom(boardId: string): Promise<void> {
         throw error;
     }
 }
+
+// broadcast to all users in the room to trigger AuthGuard / re-render when access has changed
+export async function notifyAccessChanged(boardId: string, userId: string): Promise<void> {
+    await liveblocks.broadcastEvent(buildRoomId(boardId), { type: "accessChanged", userId })
+        .catch((error) => console.error("[room.server] Failed to broadcast accessChanged event:", error))
+}
