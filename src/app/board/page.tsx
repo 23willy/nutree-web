@@ -44,7 +44,12 @@ export default async function Home({ searchParams }: Props) {
       <main>
         <Room roomId={roomId}>
           <BoardAccessGuard boardId={access.board.$id} role={access.role} />
-          <TextEditor boardId={access.board.$id} role={access.role} />
+          <TextEditor
+              boardId={access.board.$id}
+              role={access.role}
+              wordCount={access.board.wordCount}
+              characterCount={access.board.characterCount}
+          />
         </Room>
       </main>
     </Providers>
