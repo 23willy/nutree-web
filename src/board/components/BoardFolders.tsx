@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import {useEffect, useMemo, useState} from "react"
 
 import Link from "next/link"
 
@@ -13,8 +13,9 @@ import GooeySvgFilter from "@/components/fancy/filter/gooey-svg-filter"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
-import { useTranslation } from "@/core/settings/hooks/useTranslation"
+import {useLocale, useTranslation} from "@/core/settings/hooks/useTranslation"
 import { useBoards } from "@/board/hooks/useBoards";
+import {LOCALE_META} from "@/locales/registry";
 
 const PANEL_MOTION = {
     initial: { opacity: 0, y: 30, filter: "blur(8px)" },
@@ -28,6 +29,15 @@ const PANEL_CLASS = "p-6 sm:p-8 md:p-10 h-full flex flex-col justify-between"
 export default function BoardFolders() {
     const { t } = useTranslation("boards");
     const { boards, status, create, remove, refresh } = useBoards();
+
+    const locale = useLocale();
+
+    const dateFormat = useMemo(
+        () => new Intl.DateTimeFormat(LOCALE_META[locale].tag, {
+            dateStyle: "medium",
+            timeStyle: "short",
+        }), [locale]
+    );
 
     const [activeTab, setActiveTab] = useState(0);
     const [newTitle, setNewTitle] = useState("");
@@ -247,6 +257,7 @@ export default function BoardFolders() {
                                     <div className="flex items-center gap-4 text-xs text-foreground/30">
                                         <span>{board.wordCount.toLocaleString()} {t("folders.words")}</span>
                                         <span>{board.characterCount.toLocaleString()} {t("folders.chars")}</span>
+                                        <span>{t("folders.lastEdited", { date: dateFormat.format(new Date(board.updatedAt)) })}</span>
                                         {board.role === "owner" && (
                                             <button
                                                 onClick={() => void handleDelete(activeTab)}

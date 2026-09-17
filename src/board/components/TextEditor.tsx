@@ -23,7 +23,7 @@ import { TaskList } from "@tiptap/extension-list";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Typography } from "@tiptap/extension-typography";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
-import { EditorContent, useEditor } from "@tiptap/react";
+import {EditorContent, useEditor} from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
 import { EditorView } from "prosemirror-view";
@@ -37,22 +37,26 @@ import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
 
+import type { EditorEvents } from "@tiptap/core";
+
 import type { BoardRole } from "@/board/types";
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
+import {saveBoardStats} from "@/board/hooks/useBoards";
 
+const STATS_DEBOUNCE_MS = 5000;
 
-type Props = { boardId: string, role: BoardRole }
+type Props = { boardId: string, role: BoardRole, wordCount: number, characterCount: number }
 
-export function TextEditor({ boardId, role }: Props) {
+export function TextEditor({ boardId, role, wordCount, characterCount }: Props) {
   return (
     <ClientSideSuspense fallback={<DocumentSpinner />}>
-      <Editor key={role} boardId={boardId} role={role} />
+      <Editor key={role} boardId={boardId} role={role} wordCount={wordCount} characterCount={characterCount}/>
     </ClientSideSuspense>
   );
 }
 
 // Collaborative text editor with simple rich text and live cursors, read-only for viewers
-export function Editor({ boardId, role }: Props) {
+export function Editor({ boardId, role, wordCount, characterCount }: Props) {
   const editable = role !== "viewer";
   const liveblocks = useLiveblocksExtension();
 
@@ -155,12 +159,6 @@ export function Editor({ boardId, role }: Props) {
       Underline,
       CharacterCount,
     ],
-    onUpdate({ editor: e }) {
-      if (!boardId) return
-      const words = e.storage.characterCount.words()
-      const chars = e.storage.characterCount.characters()
-      localStorage.setItem(`nutree:board-stats:${boardId}`, JSON.stringify({ words, chars }))
-    },
   });
 
   useEffect(() => {
@@ -192,6 +190,55 @@ export function Editor({ boardId, role }: Props) {
     }
 
   }, [editable, isImportLeader, pendingImport, editor, clearPendingImport, isReady]);
+
+  // debounced save of word and character counts
+  useEffect(() => {
+    if (!editor || !editable) {
+      return;
+    }
+
+    let saved = { wordCount, characterCount };
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const flush = () => {
+      timer = null;
+      const next = {
+        wordCount: editor.storage.characterCount.words(),
+        characterCount: editor.storage.characterCount.characters()
+      }
+
+      if (next.wordCount === saved.wordCount && next.characterCount === saved.characterCount) {
+        return;
+      }
+
+      saveBoardStats(boardId, next)
+          .then(() => { saved = next })
+          .catch((error) => console.warn("[TextEditor] Failed to save board stats:", error));
+    };
+
+    const onUpdate = ({ transaction }: EditorEvents["update"]) => {
+      if (transaction.getMeta("y-sync$")) {
+        return;
+      }
+
+      if (timer) {
+        clearTimeout(timer);
+      }
+
+      timer = setTimeout(flush, STATS_DEBOUNCE_MS);
+    };
+
+    editor.on("update", onUpdate);
+
+    return () => {
+      editor.off("update", onUpdate);
+      if (timer) {
+        clearTimeout(timer);
+        flush();
+      }
+    }
+
+  }, [editor, editable, boardId, wordCount, characterCount]);
 
   const { threads } = useThreads();
 

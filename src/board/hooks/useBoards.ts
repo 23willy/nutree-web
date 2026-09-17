@@ -95,6 +95,23 @@ export async function deleteBoard(boardId: string): Promise<void> {
     useBoardStore.getState().removeBoard(boardId);
 }
 
+// keepalive so the save on leaving still lands
+export async function saveBoardStats(boardId: string, stats: Pick<BoardSummary, "wordCount" | "characterCount">): Promise<void> {
+    const response = await fetch(`/api/board/${boardId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stats),
+        keepalive: true
+    });
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    const patch: Omit<BoardSummary, "role" | "memberCount"> = await response.json();
+    useBoardStore.getState().updateBoard(boardId, patch);
+}
+
 export function useBoards() {
     const boards = useBoardStore((state) => state.boards);
     const status = useBoardStore((state) => state.status);
