@@ -7,6 +7,8 @@ import {deleteRoom, ensureRoom} from "@/board/room.server";
 
 const MAX_BOARDS = 50;
 
+const MAX_OWNED_BOARDS = 3;
+
 function toBoardRecord(row: Models.DefaultRow): BoardRecord {
     return {
         $id: row.$id,
@@ -98,7 +100,24 @@ export async function listBoardsForUser(userId: string): Promise<BoardSummary[]>
     return summaries;
 }
 
+// number of boards the user owns - limit(1) keeps the payload small, total carries the count
+async function countOwnedBoards(ownerId: string): Promise<number> {
+    const owned = await createServerTablesDB().listRows({
+        databaseId: DATABASE_ID,
+        tableId: BOARDS_TABLE,
+        queries: [Query.equal("ownerId", ownerId), Query.limit(1)]
+    });
+
+    return owned.total;
+
+}
+
 export async function createBoard(ownerId: string, title: string): Promise<BoardRecord> {
+
+    if (await countOwnedBoards(ownerId) >= MAX_OWNED_BOARDS) {
+        throw new BoardError(409, "board.maxOwnedBoardsReached");
+    }
+
     const boardId = ID.unique();
     const memberId = ID.unique();
 

@@ -3,7 +3,7 @@ import {createBoard, listBoardsForUser} from "@/board/boards.server";
 import {requireSessionUser} from "@/board/authorize.server";
 import {boardErrorResponse} from "@/board/errors";
 import {createBoardSchema} from "@/board/board.schemas";
-import {rateLimit} from "@/core/auth/utils/rateLimit";
+import {boardRateLimit} from "@/board/rateLimit.server";
 import {BoardSummary} from "@/board/types";
 
 const CREATE_LIMIT = 20;
@@ -31,16 +31,10 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "board.invalid" }, { status: 400 });
         }
 
-        const limit = rateLimit(`board:create:${user.$id}`, CREATE_LIMIT, CREATE_WINDOW_MS);
+        const limited = boardRateLimit(`board:create:${user.$id}`, CREATE_LIMIT, CREATE_WINDOW_MS);
 
-        if (limit.limited) {
-            return NextResponse.json(
-                { error: "board.rateLimit" },
-                {
-                    status: 429,
-                    headers: { "Retry-After": String(limit.retryAfterSeconds) }
-                }
-            );
+        if (limited) {
+            return limited;
         }
 
         const board = await createBoard(user.$id, parsed.data.title);

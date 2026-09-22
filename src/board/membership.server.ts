@@ -6,6 +6,11 @@ import {BoardRole, MemberRecord, MAX_MEMBERS, MemberSummary} from "@/board/types
 import { DATABASE_ID, MEMBERS_TABLE } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 
+const ACCOUNT_TTL_MS = 1000 * 60;
+
+const accounts = new Map<string, { at: number; value: { name: string; email: string } | null }>();
+
+
 function toMemberRecord(row: Models.DefaultRow): MemberRecord {
     return {
         $id: row.$id,
@@ -16,13 +21,38 @@ function toMemberRecord(row: Models.DefaultRow): MemberRecord {
     }
 }
 
+// appwrite account + ttl cache
+async function getAccount(userid: string): Promise<{name: string, email: string} | null> {
+    const hit = accounts.get(userid);
+
+    if (hit && Date.now() - hit.at < ACCOUNT_TTL_MS) {
+        return hit.value;
+    }
+
+    const account = await createServerUsers().get({ userId: userid }).catch(() => null);
+    const value = account ? { name: account.name, email: account.email } : null;
+
+    accounts.set(userid, { at: Date.now(), value });
+
+    return value;
+}
+
+export async function listMembers(boardId: string): Promise<MemberRecord[]> {
+    const members = await createServerTablesDB().listRows({
+        databaseId: DATABASE_ID,
+        tableId: MEMBERS_TABLE,
+        queries: [Query.equal("boardId", boardId), Query.limit(MAX_MEMBERS)]
+    });
+
+    return members.rows.map(toMemberRecord);
+}
+
 // join of board member row and appwrite user account
 export async function listMemberSummaries(boardId: string): Promise<MemberSummary[]> {
     const members = await listMembers(boardId);
-    const users = createServerUsers();
 
     return Promise.all(members.map(async member => {
-        const account = await users.get({ userId: member.userId }).catch(() => null);
+        const account = await getAccount(member.userId);
 
         return {
             userId: member.userId,
@@ -45,16 +75,6 @@ export async function getMembership(boardId: string, userId: string): Promise<Me
     }
 
     return toMemberRecord(membership.rows[0]);
-}
-
-export async function listMembers(boardId: string): Promise<MemberRecord[]> {
-    const members = await createServerTablesDB().listRows({
-        databaseId: DATABASE_ID,
-        tableId: MEMBERS_TABLE,
-        queries: [Query.equal("boardId", boardId), Query.limit(MAX_MEMBERS)]
-    });
-
-    return members.rows.map(toMemberRecord);
 }
 
 export async function addMember(boardId: string, userId: string, role: BoardRole, invitedBy: string): Promise<MemberRecord> {

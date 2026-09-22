@@ -1,23 +1,32 @@
 import {NextRequest, NextResponse} from "next/server";
-import {parseBoardId, requireBoardAccess, requireSessionUser} from "@/board/authorize.server";
+import {parseBoardId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
 import {createServerUsers} from "@/core/auth/appwrite.server";
 import {MAX_MEMBERS, MemberSummary} from "@/board/types";
 import {addMember, listMembers, listMemberSummaries, removeMember} from "@/board/membership.server";
 import {BoardError, boardErrorResponse} from "@/board/errors";
 import {inviteSchema} from "@/board/board.schemas";
-import {rateLimit} from "@/core/auth/utils/rateLimit";
+import {boardRateLimit} from "@/board/rateLimit.server";
 import {Query} from "node-appwrite";
 import {setRoomAccess} from "@/board/room.server";
 
 const INVITE_LIMIT = 10;
 const INVITE_WINDOW_MS = 60 * 60 * 1000;
 
+const MEMBERS_LIMIT = 60;
+const MEMBERS_WINDOW_MS = 60 * 1000;
+
 export async function GET(_request: NextRequest, context: RouteContext<"/api/board/[id]/members">) {
     try {
         const boardId = parseBoardId((await context.params).id);
         const user = await requireSessionUser();
 
-        await requireBoardAccess(boardId, user.$id, "viewer");
+        await requireBoardRole(boardId, user.$id, "viewer");
+
+        const limited = boardRateLimit(`board:members:${user.$id}:${boardId}`, MEMBERS_LIMIT, MEMBERS_WINDOW_MS);
+
+        if (limited) {
+            return limited;
+        }
 
         return NextResponse.json(await listMemberSummaries(boardId));
 
@@ -31,7 +40,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/boa
         const boardId = parseBoardId((await context.params).id);
         const user = await requireSessionUser();
 
-        await requireBoardAccess(boardId, user.$id, "owner");
+        await requireBoardRole(boardId, user.$id, "owner");
 
         const body = await request.json().catch(() => null);
         const parsed = inviteSchema.safeParse(body);
@@ -40,16 +49,10 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/boa
             return NextResponse.json({ error: "board.invalid" }, { status: 400 });
         }
 
-        const limit = rateLimit(`board:invite:${user.$id}`, INVITE_LIMIT, INVITE_WINDOW_MS);
+        const limited = boardRateLimit(`board:invite:${user.$id}`, INVITE_LIMIT, INVITE_WINDOW_MS);
 
-        if (limit.limited) {
-            return NextResponse.json(
-                { error: "board.rateLimit"},
-                {
-                    status: 429,
-                    headers: { "Retry-After": String(limit.retryAfterSeconds) }
-                }
-            );
+        if (limited) {
+            return limited;
         }
 
         const { users } = await createServerUsers().list({

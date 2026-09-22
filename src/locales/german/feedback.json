@@ -25,6 +25,7 @@
     "memberAlreadyExists": "Diese Person hat bereits Zugriff auf das Board.",
     "memberNotFound": "Diese Person hat keinen Zugriff auf das Board.",
     "memberLimit": "Dieses Board hat die maximale Anzahl von 100 Mitgliedern erreicht.",
+    "maxOwnedBoardsReached": "Du hast die maximale Anzahl an eigenen Boards erreicht.",
     "selfInvite": "Du kannst dich nicht selbst einladen.",
     "ownerRole": "Die Rolle des Owners kann nicht geändert werden.",
     "ownerLeave": "Du als Owner kannst dein eigenes Board nicht verlassen.",
