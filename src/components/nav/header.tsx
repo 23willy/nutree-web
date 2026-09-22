@@ -95,10 +95,11 @@ function NavLinks() {
     );
 }
 
+export type NavAuth = Pick<ReturnType<typeof useAuth>, "current" | "loading" | "logout">;
 
-function UserMenu() {
-    const { current, loading, logout } = useAuth();
+function UserMenu({ current, loading, logout }: NavAuth) {
     const { setSettingsDialogOpened } = useSettingsStore();
+
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -138,7 +139,7 @@ function UserMenu() {
                 onMouseEnter={cancelClose}
                 onMouseLeave={scheduleClose}
                 className={cn(
-                    "transition-opacity duration-150 absolute top-full right-0 mt-[10px] z-50 w-52 rounded-md border border-border/60 bg-background p-1",
+                    "transition-opacity duration-150 absolute top-full right-0 mt-2.5 z-50 w-52 rounded-md border border-border/60 bg-background p-1",
                     open ? "opacity-100 pointer-events-auto visible" : "opacity-0 pointer-events-none invisible"
                 )}
             >
@@ -166,6 +167,7 @@ function UserMenu() {
 
 export function Header() {
     const scrolled = useScroll(10);
+    const { current, loading, logout } = useAuth();
 
     return (
         <header
@@ -182,12 +184,12 @@ export function Header() {
                     <span className="text-base text-green-400">.</span>
                 </Link>
                 <div className="hidden items-center gap-1 md:flex">
-                    <NavLinks />
+                    <NavLinks></NavLinks>
                     <div className="ml-3">
-                        <UserMenu />
+                        <UserMenu current={current} loading={loading} logout={logout}></UserMenu>
                     </div>
                 </div>
-                <MobileNav />
+                <MobileNav current={current} loading={loading} logout={logout}></MobileNav>
             </nav>
         </header>
     );
