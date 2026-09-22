@@ -68,11 +68,14 @@ export async function createBoard(title: string): Promise<BoardSummary> {
     return board;
 }
 
-export async function renameBoard(boardId: string, title: string): Promise<void> {
+export type BoardDetails = Pick<BoardSummary, "title" | "description">;
+
+// PATCH title and/or description, the store takes the returned row
+export async function updateBoardDetails(boardId: string, details: Partial<BoardDetails>): Promise<BoardDetails> {
     const response = await fetch(`/api/board/${boardId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title })
+        body: JSON.stringify(details)
     });
 
     if (!response.ok) {
@@ -81,6 +84,8 @@ export async function renameBoard(boardId: string, title: string): Promise<void>
 
     const patch: Omit<BoardSummary, "role" | "memberCount"> = await response.json();
     useBoardStore.getState().updateBoard(boardId, patch);
+
+    return { title: patch.title, description: patch.description };
 }
 
 export async function deleteBoard(boardId: string): Promise<void> {
@@ -127,7 +132,7 @@ export function useBoards() {
         error,
         refresh: refreshBoards,
         create: createBoard,
-        rename: renameBoard,
+        updateDetails: updateBoardDetails,
         remove: deleteBoard,
     };
 }

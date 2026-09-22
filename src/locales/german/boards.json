@@ -16,6 +16,7 @@
     "chars": "Zeichen",
     "lastEdited": "Zuletzt bearbeitet: {date}",
     "deleteLabel": "Board löschen",
+    "deleteConfirm": "Löschen?",
     "openLink": "Öffnen →",
     "notFound": {
       "title": "Dieses Board ist nicht verfügbar.",
@@ -31,15 +32,64 @@
     "skip": "Überspringen",
     "confirm": "Zum Board hinzufügen"
   },
-  "share": {
-    "button": "Teilen",
-    "title": "Board teilen",
-    "emailPlaceholder": "E-Mail Adresse",
-    "invite": "Einladen",
-    "loading": "Mitglieder werden geladen…",
-    "you": "(du)",
-    "remove": "Mitglied entfernen",
-    "leave": "Board verlassen",
+  "header": {
+    "readOnly": "Nur lesen",
+    "online": "{count} online"
+  },
+  "access": {
+    "button": "Board-Einstellungen",
+    "tooltip": "Personen und Board-Details verwalten",
+    "title": "Board-Einstellungen",
+    "description": "Personen und Details verwalten",
+    "roleLabel": "Rolle",
+    "people": {
+      "heading": "Personen"
+    },
+    "invite": {
+      "label": "Personen einladen",
+      "description": "Benötigt ein nutree-Konto. Editoren können schreiben, Betrachter nur lesen.",
+      "placeholder": "E-Mail-Adresse",
+      "submit": "Einladen",
+      "limit": "Mitgliederlimit erreicht.",
+      "success": "{name} als {role} hinzugefügt"
+    },
+    "members": {
+      "label": "Mitglieder",
+      "count": "{count} / {max}",
+      "you": "(du)",
+      "unknown": "Unbekannter Nutzer",
+      "remove": "Mitglied entfernen",
+      "confirmRemove": "Entfernen?",
+      "roleUpdated": "{name} ist jetzt {role}",
+      "removed": "{name} entfernt",
+      "loading": "Mitglieder werden geladen…",
+      "retry": "Erneut versuchen"
+    },
+    "self": {
+      "label": "Dein Zugriff",
+      "description": "Du bist {role} auf diesem Board.",
+      "leave": "Board verlassen",
+      "confirmLeave": "Verlassen?",
+      "left": "Du hast das Board verlassen"
+    },
+    "board": {
+      "heading": "Board"
+    },
+    "details": {
+      "label": "Name & Beschreibung",
+      "description": "Für alle mit Zugriff sichtbar.",
+      "titlePlaceholder": "Board-Name",
+      "descriptionPlaceholder": "Wofür ist dieses Board?",
+      "save": "Speichern",
+      "saved": "Board aktualisiert"
+    },
+    "delete": {
+      "label": "Board löschen",
+      "description": "Löscht das Board und seinen Inhalt für alle Mitglieder. Kann nicht rückgängig gemacht werden.",
+      "submit": "Board löschen",
+      "confirm": "Endgültig löschen?",
+      "deleted": "Board gelöscht"
+    },
     "roles": {
       "owner": "Besitzer",
       "editor": "Editor",

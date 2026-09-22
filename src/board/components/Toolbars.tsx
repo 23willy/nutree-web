@@ -4,6 +4,10 @@ import { ToolbarMedia } from "./ToolbarMedia";
 import { ToolbarInlineAdvanced, ToolbarHighlightColor, ToolbarFontColor } from "./TextInlineAdvanced";
 import { ToolbarAlignment } from "./ToolbarAlignment";
 import { ToolbarBlockSelector } from "./ToolbarBlockSelector";
+import { Avatars } from "./Avatars";
+import { BoardAccessView } from "@/board/views/BoardAccessView";
+import type { BoardRole } from "@/board/types";
+import type { BoardDetails } from "@/board/hooks/useBoards";
 
 type Props = {
   editor: Editor | null;
@@ -53,5 +57,17 @@ export function SelectionToolbar({ editor }: Props) {
       <Toolbar.Separator />
       <Toolbar.SectionCollaboration />
     </FloatingToolbar>
+  );
+}
+
+type MetaProps = Props & BoardDetails & { boardId: string; role: BoardRole };
+
+// right side of the header: who is online and board settings
+export function BoardMetaToolbar({ editor, boardId, role, title, description }: MetaProps) {
+  return (
+    <Toolbar editor={editor} data-toolbar="meta" aria-label="Board">
+      <Avatars />
+      <BoardAccessView boardId={boardId} role={role} title={title} description={description} />
+    </Toolbar>
   );
 }

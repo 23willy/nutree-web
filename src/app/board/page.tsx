@@ -47,6 +47,8 @@ export default async function Home({ searchParams }: Props) {
           <TextEditor
               boardId={access.board.$id}
               role={access.role}
+              title={access.board.title}
+              description={access.board.description}
               wordCount={access.board.wordCount}
               characterCount={access.board.characterCount}
           />
