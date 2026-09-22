@@ -11,14 +11,16 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
         const boardId = parseBoardId((await context.params).id);
         const user = await requireSessionUser();
 
-        await requireBoardAccess(boardId, user.$id, "editor");
-
         const body = await request.json().catch(() => null);
         const parsed = updateBoardSchema.safeParse(body);
 
         if (!parsed.success) {
             return NextResponse.json({ error: "board.invalid" }, { status: 400 });
         }
+
+        const changesDetails = parsed.data.title !== undefined || parsed.data.description !== undefined;
+
+        await requireBoardAccess(boardId, user.$id, changesDetails ? "owner" : "editor");
 
         const board = await updateBoard(boardId, parsed.data);
 

@@ -11,7 +11,8 @@ import {
 
 import { buildIngredientNodes } from "@/board/tiptap/buildIngredientNodes";
 import { DocumentSpinner } from "@/board/primitives/Spinner";
-import { ShareDialog } from "@/board/components/ShareDialog";
+import { EyeIcon } from "@/board/icons";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 import { Color } from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
@@ -30,7 +31,7 @@ import { EditorView } from "prosemirror-view";
 
 import { CustomTaskItem } from "./CustomTaskItem";
 import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
-import { StaticToolbar, SelectionToolbar } from "./Toolbars";
+import { StaticToolbar, SelectionToolbar, BoardMetaToolbar } from "./Toolbars";
 
 import styles from "./TextEditor.module.css";
 import "@liveblocks/react-ui/styles.css";
@@ -45,18 +46,18 @@ import {saveBoardStats} from "@/board/hooks/useBoards";
 
 const STATS_DEBOUNCE_MS = 5000;
 
-type Props = { boardId: string, role: BoardRole, wordCount: number, characterCount: number }
+type Props = { boardId: string, role: BoardRole, title: string, description: string, wordCount: number, characterCount: number }
 
-export function TextEditor({ boardId, role, wordCount, characterCount }: Props) {
+export function TextEditor({ boardId, role, title, description, wordCount, characterCount }: Props) {
   return (
     <ClientSideSuspense fallback={<DocumentSpinner />}>
-      <Editor key={role} boardId={boardId} role={role} wordCount={wordCount} characterCount={characterCount}/>
+      <Editor key={role} boardId={boardId} role={role} title={title} description={description} wordCount={wordCount} characterCount={characterCount}/>
     </ClientSideSuspense>
   );
 }
 
 // Collaborative text editor with simple rich text and live cursors, read-only for viewers
-export function Editor({ boardId, role, wordCount, characterCount }: Props) {
+export function Editor({ boardId, role, title, description, wordCount, characterCount }: Props) {
   const editable = role !== "viewer";
   const liveblocks = useLiveblocksExtension();
 
@@ -245,8 +246,8 @@ export function Editor({ boardId, role, wordCount, characterCount }: Props) {
   return (
     <div className={`${styles.container} tiptap-root`}>
       <div className={styles.editorHeader}>
-        {editable && <StaticToolbar editor={editor} />}
-        <ShareDialog boardId={boardId} role={role} />
+        {editable ? <StaticToolbar editor={editor} /> : <ReadOnlyBadge />}
+        <BoardMetaToolbar editor={editor} boardId={boardId} role={role} title={title} description={description} />
       </div>
       <div className={styles.editorPanel}>
         {!isReady && <DocumentSpinner />}
@@ -258,6 +259,17 @@ export function Editor({ boardId, role, wordCount, characterCount }: Props) {
         </div>
       </div>
     </div>
+  );
+}
+
+function ReadOnlyBadge() {
+  const { t } = useTranslation("boards");
+
+  return (
+    <span className={styles.readOnly}>
+      <EyeIcon style={{ width: "16px" }} />
+      {t("header.readOnly")}
+    </span>
   );
 }
 

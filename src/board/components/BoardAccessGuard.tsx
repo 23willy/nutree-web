@@ -10,6 +10,7 @@ import {useSelf, useErrorListener, useEventListener} from "@liveblocks/react/sus
 import { refreshBoards } from "@/board/hooks/useBoards";
 import { fetchMembers } from "@/board/hooks/useMembers";
 import { BoardRole } from "@/board/types";
+import { isIntentionalExit, resetIntentionalExit } from "@/board/intentionalExit";
 
 import { toast } from "@/components/ui/sonner";
 
@@ -27,7 +28,7 @@ export function BoardAccessGuard({ boardId, role }: Props) {
     const { t } = useTranslation("feedback");
 
     const leave = useCallback(() => {
-        if (hasLeft.current) {
+        if (hasLeft.current || isIntentionalExit()) {
             return;
         }
 
@@ -44,6 +45,10 @@ export function BoardAccessGuard({ boardId, role }: Props) {
             leave();
         }
     });
+
+    useEffect(() => {
+        resetIntentionalExit();
+    }, []);
 
     // recheck the own role has changed
     const recheck = useCallback(async () => {

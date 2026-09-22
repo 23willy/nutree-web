@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 
 import {useLocale, useTranslation} from "@/core/settings/hooks/useTranslation"
 import { useBoards } from "@/board/hooks/useBoards";
+import { useConfirmClick } from "@/board/hooks/useConfirmClick";
 import {LOCALE_META} from "@/locales/registry";
 
 const PANEL_MOTION = {
@@ -44,6 +45,8 @@ export default function BoardFolders() {
     const [isCreating, setIsCreating] = useState(false);
     const [actionFailed, setActionFailed] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    const { armed, confirmClick } = useConfirmClick();
 
     useEffect(() => {
         void refresh();
@@ -260,12 +263,19 @@ export default function BoardFolders() {
                                         <span>{t("folders.lastEdited", { date: dateFormat.format(new Date(board.updatedAt)) })}</span>
                                         {board.role === "owner" && (
                                             <button
-                                                onClick={() => void handleDelete(activeTab)}
+                                                onClick={() => {
+                                                    if (confirmClick(board.id)) {
+                                                        void handleDelete(activeTab);
+                                                    }
+                                                }}
                                                 disabled={isDeleting}
-                                                className="text-foreground/25 hover:text-red-400 transition-colors disabled:opacity-50"
-                                                aria-label={t("folders.deleteLabel")}
+                                                className={`inline-flex items-center gap-1 transition-colors disabled:opacity-50 ${
+                                                    armed === board.id ? "text-red-400" : "text-foreground/25 hover:text-red-400"
+                                                }`}
+                                                aria-label={armed === board.id ? t("folders.deleteConfirm") : t("folders.deleteLabel")}
                                             >
                                                 <Trash2 className="size-3.5" strokeWidth={1.5} />
+                                                {armed === board.id && <span>{t("folders.deleteConfirm")}</span>}
                                             </button>
                                         )}
                                         {actionFailed && (

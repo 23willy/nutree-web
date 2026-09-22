@@ -16,6 +16,7 @@
     "chars": "characters",
     "lastEdited": "Last edited {date}",
     "deleteLabel": "Delete board",
+    "deleteConfirm": "Delete?",
     "openLink": "Open",
     "notFound": {
       "title": "This board isn't available.",
@@ -31,20 +32,68 @@
     "skip": "Skip",
     "confirm": "Add to board"
   },
-  "share": {
-    "button": "Share",
-    "title": "Share board",
-    "emailPlaceholder": "Email address",
-    "invite": "Invite",
-    "loading": "Loading members…",
-    "you": "(you)",
-    "remove": "Remove member",
-    "leave": "Leave board",
+  "header": {
+    "readOnly": "Read only",
+    "online": "{count} online"
+  },
+  "access": {
+    "button": "Board settings",
+    "tooltip": "Manage people and board details",
+    "title": "Board settings",
+    "description": "Manage people and details",
+    "roleLabel": "Role",
+    "people": {
+      "heading": "People"
+    },
+    "invite": {
+      "label": "Invite people",
+      "description": "Needs a nutree account. Editors can write, viewers can only read.",
+      "placeholder": "Email address",
+      "submit": "Invite",
+      "limit": "Member limit reached.",
+      "success": "{name} added as {role}"
+    },
+    "members": {
+      "label": "Members",
+      "count": "{count} / {max}",
+      "you": "(you)",
+      "unknown": "Unknown user",
+      "remove": "Remove member",
+      "confirmRemove": "Remove?",
+      "roleUpdated": "{name} is now {role}",
+      "removed": "{name} removed",
+      "loading": "Loading members…",
+      "retry": "Try again"
+    },
+    "self": {
+      "label": "Your access",
+      "description": "You're {role} on this board.",
+      "leave": "Leave board",
+      "confirmLeave": "Leave?",
+      "left": "You left the board"
+    },
+    "board": {
+      "heading": "Board"
+    },
+    "details": {
+      "label": "Name & description",
+      "description": "Visible to everyone with access.",
+      "titlePlaceholder": "Board name",
+      "descriptionPlaceholder": "What's this board for?",
+      "save": "Save",
+      "saved": "Board updated"
+    },
+    "delete": {
+      "label": "Delete board",
+      "description": "Deletes the board and its content for all members. This can't be undone.",
+      "submit": "Delete board",
+      "confirm": "Delete for good?",
+      "deleted": "Board deleted"
+    },
     "roles": {
       "owner": "Owner",
       "editor": "Editor",
       "viewer": "Viewer"
     }
   }
-
 }
