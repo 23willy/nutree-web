@@ -3,11 +3,23 @@ import React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Portal, PortalBackdrop } from "@/components/nav/portal";
-import { navLinks } from "@/components/nav/header";
+import { type NavAuth, navLinks} from "@/components/nav/header";
 import { XIcon, MenuIcon } from "lucide-react";
+import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
+import {useIsMobile} from "@/hooks/useMobile";
 
-export function MobileNav() {
+export function MobileNav({ current, loading, logout }: NavAuth) {
 	const [open, setOpen] = React.useState(false);
+
+	const { setSettingsDialogOpened } = useSettingsStore();
+
+	const close = () => setOpen(false);
+
+	const isMobile = useIsMobile();
+
+	if (open && !isMobile) {
+		setOpen(false);
+	}
 
 	return (
 		<div className="md:hidden">
@@ -48,12 +60,33 @@ export function MobileNav() {
 								</Button>
 							))}
 						</div>
-						<div className="mt-12 flex flex-col gap-2">
-							<Button className="w-full" variant="outline">
-								Sign In
-							</Button>
-							<Button className="w-full">Get Started</Button>
-						</div>
+						{!loading && (
+							<div className="mt-12 flex flex-col gap-2">
+								{current ? (
+									<>
+										<div className="mb-2 px-1">
+											<p className="truncate text-sm font-medium text-foreground/90">{current.name || "User"}</p>
+											<p className="truncate text-xs text-foreground/40">{current.email}</p>
+										</div>
+										<Button className="w-full" variant="outline" onClick={() => { close(); setSettingsDialogOpened(); }}>
+											Settings
+										</Button>
+										<Button className="w-full" variant="destructive" onClick={() => { close(); void logout(); }}>
+											Log out
+										</Button>
+									</>
+								) : (
+									<>
+										<Button asChild className="w-full" variant="outline" onClick={close}>
+											<Link href="/login">Sign in</Link>
+										</Button>
+										<Button asChild className="w-full" onClick={close}>
+											<Link href="/register">Get started</Link>
+										</Button>
+									</>
+								)}
+							</div>
+						)}
 					</div>
 				</Portal>
 			)}
