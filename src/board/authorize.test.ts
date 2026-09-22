@@ -10,7 +10,7 @@ vi.mock("@/board/membership.server", () => ({ getMembership: (...args: unknown[]
 vi.mock("@/board/boards.server", () => ({ getBoard: (...args: unknown[]) => getBoard(...args) }));
 vi.mock("@/core/auth/session.server", () => ({ getSessionUser: () => getSessionUser() }));
 
-const { hasRole, requireSessionUser, requireBoardAccess } = await import("./authorize.server");
+const { hasRole, requireSessionUser, requireBoardRole, requireBoardAccess } = await import("./authorize.server");
 
 const board = { $id: "b1", $updatedAt: "2026-09-10T00:00:00.000Z", ownerId: "u1", title: "board", description: "", wordCount: 0, characterCount: 0 };
 
@@ -67,6 +67,35 @@ describe("requireSessionUser", () => {
         getSessionUser.mockResolvedValue(null);
 
         await expect(requireSessionUser()).rejects.toBeInstanceOf(BoardError);
+    });
+});
+
+// ─── requireBoardRole ──────────────────────────────────────────────────────
+
+describe("requireBoardRole", () => {
+    it("returns the caller's membership record", async () => {
+        getMembership.mockResolvedValue(membership("editor"));
+
+        await expect(requireBoardRole("b1", "u1", "editor")).resolves.toEqual(membership("editor"));
+    });
+
+    it("answers 404 board.notFound when the caller is not a member", async () => {
+        getMembership.mockResolvedValue(null);
+
+        await expect(requireBoardRole("b1", "u2", "viewer")).rejects.toMatchObject({ status: 404, key: "board.notFound" });
+    });
+
+    it("answers 403 board.forbidden when the role is below the minimum", async () => {
+        getMembership.mockResolvedValue(membership("viewer"));
+
+        await expect(requireBoardRole("b1", "u1", "editor")).rejects.toMatchObject({ status: 403, key: "board.forbidden" });
+    });
+
+    it("never loads the board row", async () => {
+        getMembership.mockResolvedValue(membership("owner"));
+
+        await requireBoardRole("b1", "u1", "owner");
+        expect(getBoard).not.toHaveBeenCalled();
     });
 });
 

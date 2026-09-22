@@ -1,13 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
+import {after, NextRequest, NextResponse} from "next/server";
 
 import {notifyAccessChanged, setRoomAccess} from "@/board/room.server";
 import { BoardRole, MemberSummary, ROLE_RANK } from "@/board/types";
 import { BoardError, boardErrorResponse } from "@/board/errors";
 import { updateRoleSchema } from "@/board/board.schemas";
 import {getMembership, removeMember, updateRole } from "@/board/membership.server";
-import { parseBoardId, requireBoardAccess, requireSessionUser } from "@/board/authorize.server";
+import {parseBoardId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
 
 import {createServerUsers } from "@/core/auth/appwrite.server";
+import {boardRateLimit} from "@/board/rateLimit.server";
+
+const MEMBERSHIP_LIMIT = 60;
+const MEMBERSHIP_WINDOW_MS = 60 * 60 * 1000;
 
 async function syncRoomAccess(boardId: string, userId: string, role: BoardRole | null): Promise<void> {
     try {
@@ -25,7 +29,13 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
         const boardId = parseBoardId(params.id);
         const user = await requireSessionUser();
 
-        await requireBoardAccess(boardId, user.$id, "owner");
+        await requireBoardRole(boardId, user.$id, "owner");
+
+        const limited = boardRateLimit(`board:membership:${user.$id}`, MEMBERSHIP_LIMIT, MEMBERSHIP_WINDOW_MS);
+
+        if (limited) {
+            return limited;
+        }
 
         const body = await request.json().catch(() => null);
         const parsed = updateRoleSchema.safeParse(body);
@@ -63,7 +73,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
         }
 
         if (role !== target.role) {
-            await notifyAccessChanged(boardId, target.userId);
+            after(() => notifyAccessChanged(boardId, target.userId));
         }
 
         const account = await createServerUsers().get({ userId: target.userId }).catch(() => null);
@@ -88,20 +98,27 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
         const user = await requireSessionUser();
 
         if (params.userId === user.$id) {
-            const access = await requireBoardAccess(boardId, user.$id, "viewer");
+            const membership = await requireBoardRole(boardId, user.$id, "viewer");
 
-            if (access.role === "owner") {
+            if (membership.role === "owner") {
                 throw new BoardError(400, "board.ownerLeave");
             }
 
         } else {
-            await requireBoardAccess(boardId, user.$id, "owner");
+            await requireBoardRole(boardId, user.$id, "owner");
 
             const target = await getMembership(boardId, params.userId);
 
             if (!target) {
                 throw new BoardError(404, "board.memberNotFound");
             }
+
+        }
+
+        const limited = boardRateLimit(`board:membership:${user.$id}`, MEMBERSHIP_LIMIT, MEMBERSHIP_WINDOW_MS);
+
+        if (limited) {
+            return limited;
         }
 
         await syncRoomAccess(boardId, params.userId, null);

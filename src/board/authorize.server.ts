@@ -1,4 +1,4 @@
-import { BoardRecord, BoardRole, ROLE_RANK } from "@/board/types";
+import {BoardRecord, BoardRole, MemberRecord, ROLE_RANK} from "@/board/types";
 import { BoardError } from "@/board/errors";
 import { getMembership } from "@/board/membership.server";
 import { getBoard } from "@/board/boards.server";
@@ -36,8 +36,8 @@ export async function requireSessionUser(): Promise<SessionUser> {
     return user;
 }
 
-// gate for access - returns 404 and not 403 to prevent scanning for board ids
-export async function requireBoardAccess(boardId: string, userId: string, minRole: BoardRole): Promise<BoardAccess> {
+// membership gate - returns 404 and not 403 to prevent scanning for board ids
+export async function requireBoardRole(boardId: string, userId: string, minRole: BoardRole): Promise<MemberRecord> {
     const membership = await getMembership(boardId, userId);
 
     if (!membership) {
@@ -48,10 +48,15 @@ export async function requireBoardAccess(boardId: string, userId: string, minRol
         throw new BoardError(403, "board.forbidden");
     }
 
-    const board = await getBoard(boardId);
+    return membership;
+}
+
+// membership gate + board row
+export async function requireBoardAccess(boardId: string, userId: string, minRole: BoardRole): Promise<BoardAccess> {
+    const membership = await requireBoardRole(boardId, userId, minRole);
 
     return {
-        board,
+        board: await getBoard(boardId),
         role: membership.role
-    };
+    }
 }
