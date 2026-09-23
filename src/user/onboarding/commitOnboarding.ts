@@ -30,7 +30,7 @@ export function commitOnboarding(snapshot: OnboardingData): CommitResult {
     const validation = validate(snapshot);
     if (!validation.ok) return validation;
 
-    // All validations passed — writes below are not expected to throw
+    // all validations passed — writes below are not expected to throw
     useUserStore.getState().setProfile(profile);
 
     if (apiKey && llmProvider) {

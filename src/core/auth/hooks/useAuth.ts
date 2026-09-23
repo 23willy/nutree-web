@@ -7,7 +7,7 @@ import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import {useBoardStore} from "@/board/stores/BoardStore";
+import { useBoardStore } from "@/board/stores/BoardStore";
 
 // returns true if the session was valid
 async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
@@ -56,7 +56,7 @@ export function useAuth() {
         }
         const user: AuthUser = await response.json();
         setCurrent(user);
-        router.push("/dashboard");
+        router.push("/onboarding");
     };
 
     const loginWithPassword = async (email: string, password: string): Promise<void> => {
