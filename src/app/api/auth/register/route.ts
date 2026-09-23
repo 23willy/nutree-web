@@ -14,6 +14,7 @@ import { registerSchema } from "@/core/auth/auth.schemas";
 import { toSessionUser } from "@/core/auth/session.server";
 import { getClientIp } from "@/core/auth/utils/getClientIp";
 import { rateLimit } from "@/core/auth/utils/rateLimit";
+import { ONBOARDING_COOKIE } from "@/core/auth/auth.constants";
 
 // rate limiting - constants
 const REGISTER_IP_LIMIT = 5;
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
 
         const response = NextResponse.json(toSessionUser(user));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
+        response.cookies.delete(ONBOARDING_COOKIE);
         return response;
     } catch (error) {
         if (error instanceof AppwriteException) {
