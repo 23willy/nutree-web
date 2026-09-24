@@ -9,7 +9,8 @@ interface Entry {
     windowMs: number;
 }
 
-// in-process only: limits are per instance and reset on deploy
+// NOTE: in-process only: limits are per instance and reset on deployment
+// -> so for multi-instance deployment a different approach should be implemented!
 const entries = new Map<string, Entry>();
 
 const SWEEP_INTERVAL_MS = 5 * 60 * 1000;
@@ -31,7 +32,7 @@ function sweep(now: number): void {
     }
 }
 
-// todo: add comment
+// rate limiter - counts hit per key in the last windowMs, only per instance -> see comment above entries map
 export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
     const now = Date.now();
     sweep(now);
@@ -65,7 +66,7 @@ export function clearRateLimit(key: string): void {
     entries.delete(key);
 }
 
-// for tests
+// for testing
 export function resetRateLimits(): void {
     entries.clear();
 }
