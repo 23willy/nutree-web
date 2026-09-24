@@ -125,7 +125,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
         await removeMember(boardId, params.userId);
 
         if (params.userId !== user.$id) {
-            await notifyAccessChanged(boardId, params.userId);
+            after(() => notifyAccessChanged(boardId, params.userId));
         }
 
         return new NextResponse(null, { status: 204 });

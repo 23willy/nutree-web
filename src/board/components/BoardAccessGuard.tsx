@@ -8,7 +8,7 @@ import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import {useSelf, useErrorListener, useEventListener} from "@liveblocks/react/suspense";
 
 import { refreshBoards } from "@/board/hooks/useBoards";
-import { fetchMembers } from "@/board/hooks/useMembers";
+import { fetchOwnRole } from "@/board/hooks/useMembers";
 import { BoardRole } from "@/board/types";
 import { isIntentionalExit, resetIntentionalExit } from "@/board/intentionalExit";
 
@@ -57,13 +57,7 @@ export function BoardAccessGuard({ boardId, role }: Props) {
         }
 
         try {
-            const members = await fetchMembers(boardId);
-            const currentRole = members.find((member) => member.userId === selfId)?.role;
-
-            if (!currentRole) {
-                leave();
-                return;
-            }
+            const currentRole = await fetchOwnRole(boardId);
 
             if (currentRole !== role) {
                 sessionStorage.setItem(ROLE_CHANGED_KEY, "1");
@@ -75,7 +69,7 @@ export function BoardAccessGuard({ boardId, role }: Props) {
                 leave();
             }
         }
-    }, [boardId, role, selfId, leave]);
+    }, [boardId, role, leave]);
 
     // recheck when accessChanged is broadcasted
     useEventListener(({ event, connectionId }) => {
