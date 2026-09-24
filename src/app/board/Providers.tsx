@@ -2,6 +2,8 @@
 
 import type { PropsWithChildren } from "react";
 import { TextEditorProviders } from "@/board/components/TextEditorProviders";
+import {getMemberDirectory} from "@/board/memberDirectory";
+import {userColorFromId} from "@/board/userColor";
 
 export function Providers({ boardId, children }: PropsWithChildren<{ boardId: string }>) {
 
@@ -9,27 +11,19 @@ export function Providers({ boardId, children }: PropsWithChildren<{ boardId: st
     <TextEditorProviders
       authEndpoint="/api/board/liveblocks-auth"
       resolveUsers={async ({ userIds }) => {
-        const searchParams = new URLSearchParams([
-            ["board", boardId],
-            ...userIds.map((userId) => ["userIds", userId])
-        ]);
-        const response = await fetch(`/api/board/users?${searchParams}`);
+          const members = new Map((await getMemberDirectory(boardId)).map((member) => [member.userId, member]));
 
-        if (!response.ok) {
-            throw new Error("Problem resolving users");
-        }
+          return userIds.map((userId) => {
+              const member = members.get(userId);
 
-        return response.json();
+              return member ? { name: member.name, color: userColorFromId(member.userId) } : undefined;
+          });
       }}
       resolveMentionSuggestions={async ({ text }) => {
-          const searchParams = new URLSearchParams({ board: boardId, text})
-          const response = await fetch(`/api/board/users/search?${ searchParams}`);
+          const query = text.toLowerCase();
+          const members = await getMemberDirectory(boardId);
 
-          if (!response.ok) {
-              throw new Error("Problem resolving mention suggestions");
-          }
-
-          return response.json();
+          return members.filter((member) => member.name.toLowerCase().includes(query)).map((member) => member.userId);
       }}
     >
       {children}

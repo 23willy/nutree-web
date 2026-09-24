@@ -15,6 +15,18 @@ export async function fetchMembers(boardId: string): Promise<MemberSummary[]> {
     return response.json();
 }
 
+// GET own role on a specific board
+export async function fetchOwnRole(boardId: string): Promise<BoardRole> {
+    const response = await fetch(`/api/board/${boardId}/role`);
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    const { role } = await response.json();
+    return role;
+}
+
 export async function inviteMember(boardId: string, email: string, role: AssignableRole): Promise<MemberSummary> {
     const response = await fetch(`/api/board/${boardId}/members`, {
         method: "POST",
