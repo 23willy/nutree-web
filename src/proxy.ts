@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/core/auth/auth.constants";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     const session = request.cookies.get(AUTH_COOKIE);

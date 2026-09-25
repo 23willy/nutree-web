@@ -6,6 +6,7 @@
     "sharedDesc": "Alle, die du einlädst, können dieses Board öffnen.",
     "privateDesc": "Nur du siehst dieses Board, bis du jemanden einlädst.",
     "namePlaceholder": "Board-Name",
+    "descriptionPlaceholder": "Beschreibung (optional)",
     "createButton": "Board erstellen",
     "creating": "Wird erstellt…",
     "loading": "Deine Boards werden geladen…",
@@ -56,7 +57,7 @@
     "members": {
       "label": "Mitglieder",
       "count": "{count} / {max}",
-      "you": "(du)",
+      "you": "(Du)",
       "unknown": "Unbekannter Nutzer",
       "remove": "Mitglied entfernen",
       "confirmRemove": "Entfernen?",

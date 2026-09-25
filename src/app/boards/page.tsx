@@ -13,7 +13,7 @@ export default function BoardsPage() {
         <div>
             <Header />
             <section className="relative min-h-[88vh] overflow-hidden">
-                <div className="relative z-10 flex flex-col gap-6 p-6">
+                <div className="relative z-10 mx-auto flex w-full flex-col gap-6 p-6 md:w-5/6 lg:w-2/3">
 
                     {/* Header */}
                     <motion.div

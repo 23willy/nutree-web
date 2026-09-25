@@ -51,11 +51,11 @@ async function loadBoards(): Promise<void> {
     await refreshBoards();
 }
 
-export async function createBoard(title: string): Promise<BoardSummary> {
+export async function createBoard(title: string, description?: string): Promise<BoardSummary> {
     const response = await fetch("/api/board", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title })
+        body: JSON.stringify({ title, description })
     });
 
     if (!response.ok) {

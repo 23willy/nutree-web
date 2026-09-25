@@ -1,13 +1,11 @@
 import { AppwriteException, ID, Models, Query } from "node-appwrite";
-import { BoardRecord, BoardRole, BoardSummary, MAX_MEMBERS } from "@/board/types";
+import { BoardRecord, BoardRole, BoardSummary, MAX_MEMBERS, MAX_OWNED_BOARDS } from "@/board/types";
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
 import { BOARDS_TABLE, DATABASE_ID, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
-import {deleteRoom, ensureRoom} from "@/board/room.server";
+import { deleteRoom, ensureRoom } from "@/board/room.server";
 
 const MAX_BOARDS = 50;
-
-const MAX_OWNED_BOARDS = 3;
 
 function toBoardRecord(row: Models.DefaultRow): BoardRecord {
     return {
@@ -112,7 +110,7 @@ async function countOwnedBoards(ownerId: string): Promise<number> {
 
 }
 
-export async function createBoard(ownerId: string, title: string): Promise<BoardRecord> {
+export async function createBoard(ownerId: string, title: string, description = ""): Promise<BoardRecord> {
 
     if (await countOwnedBoards(ownerId) >= MAX_OWNED_BOARDS) {
         throw new BoardError(409, "board.maxOwnedBoardsReached");
@@ -129,7 +127,7 @@ export async function createBoard(ownerId: string, title: string): Promise<Board
             data: {
                 ownerId,
                 title,
-                description: "",
+                description,
                 wordCount: 0,
                 characterCount: 0,
             }

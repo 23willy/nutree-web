@@ -8,7 +8,10 @@ export const createBoardSchema = z.object({
     title: z.string()
         .trim()
         .min(1, "Please enter a title.")
-        .max(100, "Title cannot exceed 100 characters.")
+        .max(100, "Title cannot exceed 100 characters."),
+    description: z.string()
+        .max(500, "Description cannot exceed 500 characters.")
+        .optional()
 });
 
 export const updateBoardSchema = z.object({

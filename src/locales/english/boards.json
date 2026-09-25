@@ -6,6 +6,7 @@
     "sharedDesc": "Everyone you invite can open this board.",
     "privateDesc": "Only you can see this board until you invite someone.",
     "namePlaceholder": "Board name",
+    "descriptionPlaceholder": "Description (optional)",
     "createButton": "Create board",
     "creating": "Creating…",
     "loading": "Loading your boards…",
@@ -56,7 +57,7 @@
     "members": {
       "label": "Members",
       "count": "{count} / {max}",
-      "you": "(you)",
+      "you": "(You)",
       "unknown": "Unknown user",
       "remove": "Remove member",
       "confirmRemove": "Remove?",

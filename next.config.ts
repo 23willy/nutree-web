@@ -21,7 +21,7 @@ const appwriteOrigin = (() => {
 // next/font/google inlines fonts via fonts.gstatic.com / fonts.googleapis.com.
 // MapLibre GL fetches tile styles + tiles from Carto CDN and uses blob: web workers.
 // 'unsafe-inline' for script/style is required by Next.js without a nonce setup — a
-// nonce-based policy (via middleware) would be the next hardening step.
+// nonce-based policy (via proxy) would be the next hardening step.
 // 'unsafe-eval' is required by React in development mode only (callstack reconstruction).
 const isDev = process.env.NODE_ENV === "development";
 const csp = [

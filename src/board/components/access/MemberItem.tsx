@@ -44,10 +44,7 @@ export function MemberItem({ member, isSelf, canManage, busy, pending, armed, er
                 </span>
 
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-foreground/90">
-                        {label}
-                        {isSelf && <span className="text-foreground/50"> {t("access.members.you")}</span>}
-                    </p>
+                    <p className="truncate text-sm text-foreground/90">{label}</p>
                     {member.name && member.email && <p className="truncate text-xs text-foreground/40">{member.email}</p>}
                 </div>
 
@@ -68,7 +65,10 @@ export function MemberItem({ member, isSelf, canManage, busy, pending, armed, er
                     </>
                 ) : (
                     <>
-                        <span className="min-w-32 shrink-0 px-3 text-xs text-foreground/50">{t(`access.roles.${member.role}`)}</span>
+                        <span className="min-w-32 shrink-0 px-3 text-xs text-foreground/50">
+                            {t(`access.roles.${member.role}`)}
+                            {isSelf && ` ${t("access.members.you")}`}
+                        </span>
                         {canManage && <span className="size-8 shrink-0" aria-hidden="true" />}
                     </>
                 )}
