@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
             return limited;
         }
 
-        const board = await createBoard(user.$id, parsed.data.title);
+        const board = await createBoard(user.$id, parsed.data.title, parsed.data.description);
 
         const summary: BoardSummary = {
             id: board.$id,

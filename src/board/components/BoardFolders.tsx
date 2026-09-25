@@ -1,6 +1,6 @@
 "use client"
 
-import {useEffect, useMemo, useState} from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import Link from "next/link"
 
@@ -16,7 +16,9 @@ import { Button } from "@/components/ui/button"
 import {useLocale, useTranslation} from "@/core/settings/hooks/useTranslation"
 import { useBoards } from "@/board/hooks/useBoards";
 import { useConfirmClick } from "@/board/hooks/useConfirmClick";
-import {LOCALE_META} from "@/locales/registry";
+import { LOCALE_META } from "@/locales/registry";
+import { MAX_OWNED_BOARDS } from "@/board/types";
+import { Textarea } from "@/components/ui/textarea";
 
 const PANEL_MOTION = {
     initial: { opacity: 0, y: 30, filter: "blur(8px)" },
@@ -42,6 +44,7 @@ export default function BoardFolders() {
 
     const [activeTab, setActiveTab] = useState(0);
     const [newTitle, setNewTitle] = useState("");
+    const [newDescription, setNewDescription] = useState("");
     const [isCreating, setIsCreating] = useState(false);
     const [actionFailed, setActionFailed] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -62,9 +65,11 @@ export default function BoardFolders() {
 
     }, [refresh]);
 
-    const isAddTab = activeTab === boards.length;
-    const board = isAddTab ? null : boards[activeTab] ?? null;
+    const canCreate = boards.filter(b => b.role === "owner").length < MAX_OWNED_BOARDS;
+    const currentTab = Math.min(activeTab, canCreate ? boards.length : boards.length - 1);
 
+    const isAddTab = canCreate && currentTab === boards.length;
+    const board = isAddTab ? null : boards[activeTab] ?? null;
 
     async function handleCreate() {
         const title = newTitle.trim();
@@ -79,13 +84,15 @@ export default function BoardFolders() {
         setActionFailed(false);
 
         try {
-            await create(title);
+            await create(title, newDescription.trim());
             setNewTitle("");
+            setNewDescription("");
             setActiveTab(index);
 
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
             setActionFailed(true);
+
         } finally {
             setIsCreating(false);
         }
@@ -125,7 +132,7 @@ export default function BoardFolders() {
                     <div className="flex w-full">
                         {boards.map((_, index) => (
                             <div key={index} className="relative flex-1 h-12 sm:h-14">
-                                {activeTab === index && (
+                                {currentTab === index && (
                                     <motion.div
                                         layoutId="board-tab-indicator"
                                         className="absolute inset-0 bg-sidebar/70"
@@ -134,17 +141,19 @@ export default function BoardFolders() {
                                 )}
                             </div>
                         ))}
-                        <div className="relative w-12 sm:w-14 h-12 sm:h-14">
-                            {isAddTab && (
-                                <motion.div
-                                    layoutId="board-tab-indicator"
-                                    className="absolute inset-0 bg-sidebar/70"
-                                    transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                                />
-                            )}
-                        </div>
+                        {canCreate && (
+                            <div className="relative w-24 sm:w-28 h-12 sm:h-14">
+                                {isAddTab && (
+                                    <motion.div
+                                        layoutId="board-tab-indicator"
+                                        className="absolute inset-0 bg-sidebar/70"
+                                        transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+                                    ></motion.div>
+                                )}
+                            </div>
+                        )}
                     </div>
-                    <div className="w-full h-56 sm:h-64 md:h-72 bg-sidebar/70" />
+                    <div className="w-full h-80 sm:h-104 md:h-128 bg-sidebar/70" />
                 </div>
 
                 {/* Tab buttons — first in flow = top, no filter */}
@@ -164,18 +173,19 @@ export default function BoardFolders() {
                             </span>
                         </button>
                     ))}
-                    <button
-                        onClick={() => setActiveTab(boards.length)}
-                        className="w-12 sm:w-14 h-12 sm:h-14 flex items-center justify-center shrink-0"
-                    >
-                        <Plus className={`size-4 transition-colors ${
-                            isAddTab ? "text-foreground/70" : "text-foreground/30 hover:text-foreground/60"
-                        }`} />
-                    </button>
+                    { canCreate && (
+                        <button
+                            onClick={() => setActiveTab(boards.length)}
+                            className="w-24 sm:w-28 h-12 sm:h-14 flex items-center justify-center shrink-0"
+                        >
+                            <Plus className={`size-4 transition-colors ${
+                                isAddTab ? "text-foreground/70" : "text-foreground/30 hover:text-foreground/60"
+                            }`} />
+                        </button>
+                    )}
                 </div>
-
                 {/* Preview panel */}
-                <div className="w-full h-56 sm:h-64 md:h-72 overflow-hidden">
+                <div className="w-full h-80 sm:h-104 md:h-128 overflow-hidden">
                     <AnimatePresence mode="popLayout">
                         {status === "idle" || status === "loading" ? (
                             <motion.div
@@ -199,7 +209,7 @@ export default function BoardFolders() {
                             </motion.div>
                         ) : isAddTab ? (
                             <motion.div key="add" {...PANEL_MOTION} className={PANEL_CLASS}>
-                                <div className="space-y-3">
+                                <div className="flex min-h-0 flex-1 flex-col gap-4 pb-4">
                                     <Input
                                         placeholder={t("folders.namePlaceholder")}
                                         value={newTitle}
@@ -207,23 +217,32 @@ export default function BoardFolders() {
                                         onKeyDown={e => e.key === "Enter" && void handleCreate()}
                                         maxLength={100}
                                         disabled={isCreating}
-                                        className="text-base sm:text-lg font-semibold border-0 border-b rounded-none px-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-foreground/90 h-auto py-0"
+                                        className="h-auto shrink-0 border-0 border-b rounded-none bg-transparent px-0 pt-0 pb-2 text-base sm:text-lg font-semibold shadow-none focus-visible:ring-0 placeholder:text-foreground/90"
                                         autoFocus
                                     />
-                                    <p className="text-xs text-foreground/30 leading-relaxed">
-                                        {boards.length === 0 ? t("folders.empty") : t("folders.privateDesc")}
-                                    </p>
+                                    <Textarea
+                                        placeholder={t("folders.descriptionPlaceholder")}
+                                        value={newDescription}
+                                        onChange={e => setNewDescription(e.target.value)}
+                                        maxLength={500}
+                                        disabled={isCreating}
+                                        className="min-h-0 flex-1 resize-none border-0 rounded-none bg-transparent p-0 text-sm leading-relaxed text-foreground/70 shadow-none focus-visible:ring-0"
+                                    />
                                 </div>
 
                                 <div className="flex items-center justify-between gap-4">
-                                      <span className="text-xs text-red-400/80">
-                                          {actionFailed ? t("folders.error") : ""}
-                                      </span>
+                                    {actionFailed ? (
+                                        <span className="text-xs text-red-400/80">{t("folders.error")}</span>
+                                    ) : (
+                                        <p className="min-w-0 text-xs text-foreground/30 leading-relaxed">
+                                            {boards.length === 0 ? t("folders.empty") : t("folders.privateDesc")}
+                                        </p>
+                                    )}
                                     <Button
                                         size="sm"
                                         onClick={() => void handleCreate()}
                                         disabled={!newTitle.trim() || isCreating}
-                                        className="text-sm font-medium"
+                                        className="shrink-0 text-sm font-medium"
                                     >
                                         {isCreating ? (
                                             <>
@@ -265,7 +284,7 @@ export default function BoardFolders() {
                                             <button
                                                 onClick={() => {
                                                     if (confirmClick(board.id)) {
-                                                        void handleDelete(activeTab);
+                                                        void handleDelete(currentTab);
                                                     }
                                                 }}
                                                 disabled={isDeleting}

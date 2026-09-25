@@ -49,3 +49,5 @@ export interface MemberSummary {
 }
 
 export const MAX_MEMBERS = 100;
+
+export const MAX_OWNED_BOARDS = 3;
