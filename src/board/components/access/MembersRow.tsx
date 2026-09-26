@@ -2,17 +2,18 @@ import { Loader2, Users } from "lucide-react";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
-import { AssignableRole } from "@/board/hooks/useMembers";
 import { BoardStatus } from "@/board/stores/BoardStore";
-import { MAX_MEMBERS, MemberSummary } from "@/board/types";
+import { AssignableRole, InviteRecord, MAX_MEMBERS, MemberSummary } from "@/board/types";
 
 import { Button } from "@/components/ui/button";
 
 import { AccessRow } from "./AccessRow";
+import { InviteItem } from "./InviteItem";
 import { MemberItem } from "./MemberItem";
 
 type Props = {
     members: MemberSummary[];
+    invites: InviteRecord[];
     status: BoardStatus;
     loadError: string | null;
     selfId: string;
@@ -23,9 +24,10 @@ type Props = {
     onReload: () => void;
     onRoleChange: (member: MemberSummary, role: AssignableRole) => void;
     onRemove: (member: MemberSummary) => void;
+    onRevoke: (invite: InviteRecord) => void;
 };
 
-export function MembersRow({ members, status, loadError, selfId, canManage, pending, armed, errors, onReload, onRoleChange, onRemove }: Props) {
+export function MembersRow({ members, invites, status, loadError, selfId, canManage, pending, armed, errors, onReload, onRoleChange, onRemove, onRevoke }: Props) {
     const { t } = useTranslation("boards");
     const { rt } = useTranslation("feedback");
 
@@ -38,7 +40,7 @@ export function MembersRow({ members, status, loadError, selfId, canManage, pend
             label={t("access.members.label")}
             description={members.length > 0 ? (
                 <span className="inline-flex items-center gap-1.5">
-                    {t("access.members.count", { count: members.length, max: MAX_MEMBERS })}
+                    {t("access.members.count", { count: members.length + invites.length, max: MAX_MEMBERS })}
                     {refreshing && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
                 </span>
             ) : undefined}
@@ -69,6 +71,17 @@ export function MembersRow({ members, status, loadError, selfId, canManage, pend
                             error={errors[member.userId]}
                             onRoleChange={(role) => onRoleChange(member, role)}
                             onRemove={() => onRemove(member)}
+                        />
+                    ))}
+                    {invites.map((invite) => (
+                        <InviteItem
+                            key={invite.$id}
+                            invite={invite}
+                            busy={pending !== null}
+                            pending={pending === invite.$id}
+                            armed={armed === invite.$id}
+                            error={errors[invite.$id]}
+                            onRevoke={() => onRevoke(invite)}
                         />
                     ))}
                 </ul>

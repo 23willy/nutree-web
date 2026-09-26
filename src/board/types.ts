@@ -1,6 +1,9 @@
 // board roles - matching appwrite roles
 export type BoardRole = "owner" | "editor" | "viewer";
 
+// roles an owner can hand out
+export type AssignableRole = Exclude<BoardRole, "owner">;
+
 // numeric order to prevent "===" rank comparisons -> scalability with potential more ranks
 export const ROLE_RANK: Record<BoardRole, number> = {
     owner: 2,
@@ -46,6 +49,23 @@ export interface MemberSummary {
     name: string;
     email: string;
     role: BoardRole;
+}
+
+// invite row - pending access for an email until the invitee accepts
+export interface InviteRecord {
+    $id: string;
+    boardId: string;
+    email: string;
+    role: AssignableRole;
+    invitedBy: string;
+}
+
+// pending invite - invitee perspective
+export interface ReceivedInvite {
+    id: string;
+    title: string;
+    role: AssignableRole;
+    from: string;
 }
 
 export const MAX_MEMBERS = 100;

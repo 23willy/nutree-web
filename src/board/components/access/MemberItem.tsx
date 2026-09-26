@@ -2,7 +2,7 @@ import { Loader2, Trash2 } from "lucide-react";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
-import { AssignableRole } from "@/board/hooks/useMembers";
+import { AssignableRole } from "@/board/types";
 import { initials } from "@/board/initials";
 import { memberName } from "@/board/memberName";
 import { MemberSummary } from "@/board/types";

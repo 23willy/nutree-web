@@ -5,6 +5,7 @@ const serverEnvSchema = z.object({
     APPWRITE_DATABASE_ID: z.string().min(1),
     APPWRITE_BOARDS_TABLE_ID: z.string().min(1),
     APPWRITE_BOARD_MEMBERS_TABLE_ID: z.string().min(1),
+    APPWRITE_BOARD_INVITES_TABLE_ID: z.string().min(1),
     LIVEBLOCKS_SECRET_KEY: z.string().min(1).startsWith("sk_")
 })
 
@@ -13,6 +14,7 @@ const parsed = serverEnvSchema.safeParse({
     APPWRITE_DATABASE_ID: process.env.APPWRITE_DATABASE_ID,
     APPWRITE_BOARDS_TABLE_ID: process.env.APPWRITE_BOARDS_TABLE_ID,
     APPWRITE_BOARD_MEMBERS_TABLE_ID: process.env.APPWRITE_BOARD_MEMBERS_TABLE_ID,
+    APPWRITE_BOARD_INVITES_TABLE_ID: process.env.APPWRITE_BOARD_INVITES_TABLE_ID,
     LIVEBLOCKS_SECRET_KEY: process.env.LIVEBLOCKS_SECRET_KEY
 })
 

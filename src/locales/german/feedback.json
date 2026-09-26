@@ -21,7 +21,6 @@
     "unknown": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
     "roomCreationFailed": "Das Board konnte nicht erstellt werden. Bitte versuche es erneut.",
     "roomAccessFailed": "Dein Zugriff konnte nicht aktualisiert werden. Bitte versuche es erneut.",
-    "userNotFound": "Es existiert kein Konto mit dieser E-Mail-Adresse.",
     "memberAlreadyExists": "Diese Person hat bereits Zugriff auf das Board.",
     "memberNotFound": "Diese Person hat keinen Zugriff auf das Board.",
     "memberLimit": "Dieses Board hat die maximale Anzahl von 100 Mitgliedern erreicht.",
@@ -30,6 +29,8 @@
     "ownerRole": "Die Rolle des Owners kann nicht geändert werden.",
     "ownerLeave": "Du als Owner kannst dein eigenes Board nicht verlassen.",
     "accessRevoked": "Du hast keinen Zugriff mehr auf dieses Board.",
-    "roleChanged": "Deine Rolle in diesem Board wurde geändert."
+    "roleChanged": "Deine Rolle in diesem Board wurde geändert.",
+    "inviteExists": "Diese E-Mail wurde bereits eingeladen.",
+    "inviteNotFound": "Diese Einladung existiert nicht mehr."
   }
 }

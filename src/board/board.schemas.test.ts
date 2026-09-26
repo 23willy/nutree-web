@@ -86,6 +86,10 @@ describe("updateBoardSchema", () => {
         expect(updateBoardSchema.safeParse({ characterCount: 1.5 }).success).toBe(false);
     });
 
+    it("rejects counts above the cap", () => {
+        expect(updateBoardSchema.safeParse({ wordCount: 10_000_001 }).success).toBe(false);
+    });
+
     it("rejects a description over 500 characters", () => {
         expect(updateBoardSchema.safeParse({ description: "a".repeat(501) }).success).toBe(false);
     });

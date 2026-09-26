@@ -48,11 +48,11 @@
     },
     "invite": {
       "label": "Personen einladen",
-      "description": "Benötigt ein nutree-Konto. Editoren können schreiben, Betrachter nur lesen.",
+      "description": "Sie treten bei, sobald sie annehmen. Editoren können schreiben, Betrachter nur lesen.",
       "placeholder": "E-Mail-Adresse",
       "submit": "Einladen",
       "limit": "Mitgliederlimit erreicht.",
-      "success": "{name} als {role} hinzugefügt"
+      "success": "Einladung an {email} gesendet"
     },
     "members": {
       "label": "Mitglieder",
@@ -64,7 +64,11 @@
       "roleUpdated": "{name} ist jetzt {role}",
       "removed": "{name} entfernt",
       "loading": "Mitglieder werden geladen…",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "invited": "Eingeladen",
+      "revoke": "Einladung zurückziehen",
+      "confirmRevoke": "Zurückziehen?",
+      "revoked": "Einladung an {email} zurückgezogen"
     },
     "self": {
       "label": "Dein Zugriff",
@@ -96,5 +100,12 @@
       "editor": "Editor",
       "viewer": "Betrachter"
     }
+  },
+  "invites": {
+    "received": "{from} hat dich als {role} zu {title} eingeladen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "accepted": "Du bist {title} beigetreten",
+    "declined": "Einladung abgelehnt"
   }
 }

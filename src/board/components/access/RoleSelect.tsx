@@ -1,6 +1,6 @@
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
-import { AssignableRole } from "@/board/hooks/useMembers";
+import { AssignableRole } from "@/board/types";
 import { roleSchema } from "@/board/board.schemas";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

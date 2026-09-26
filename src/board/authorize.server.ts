@@ -11,11 +11,11 @@ export interface BoardAccess {
     role: BoardRole;
 }
 
-export function parseBoardId(id: string): string {
+export function parseId(id: string, notFoundKey = "board.notFound"): string {
     const parsed = boardIdSchema.safeParse(id);
 
     if (!parsed.success) {
-        throw new BoardError(404, "board.notFound");
+        throw new BoardError(404, notFoundKey);
     }
 
     return parsed.data;

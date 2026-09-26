@@ -69,7 +69,7 @@ export default function BoardFolders() {
     const currentTab = Math.min(activeTab, canCreate ? boards.length : boards.length - 1);
 
     const isAddTab = canCreate && currentTab === boards.length;
-    const board = isAddTab ? null : boards[activeTab] ?? null;
+    const board = isAddTab ? null : boards[currentTab] ?? null;
 
     async function handleCreate() {
         const title = newTitle.trim();
@@ -165,7 +165,7 @@ export default function BoardFolders() {
                             className="flex-1 h-12 sm:h-14 px-4 sm:px-6"
                         >
                             <span className={`text-xs sm:text-sm font-medium transition-colors ${
-                                activeTab === index
+                                currentTab === index
                                     ? "text-foreground/90"
                                     : "text-foreground/35 hover:text-foreground/60"
                             }`}>

@@ -11,8 +11,8 @@ import { inviteSchema } from "@/board/board.schemas";
 import { withIntentionalExit } from "@/board/intentionalExit";
 import { memberName } from "@/board/memberName";
 import { BoardDetails, deleteBoard, refreshBoards, updateBoardDetails } from "@/board/hooks/useBoards";
-import { AssignableRole, changeMemberRole, inviteMember, removeBoardMember, useMembers } from "@/board/hooks/useMembers";
-import { MemberSummary } from "@/board/types";
+import { changeMemberRole, inviteMember, removeBoardMember, revokeInvite, useMembers } from "@/board/hooks/useMembers";
+import { AssignableRole, InviteRecord, MemberSummary } from "@/board/types";
 
 type Outcome = "reload" | "stay" | "exit";
 
@@ -23,10 +23,10 @@ function withoutKey(errors: Record<string, string>, key: string): Record<string,
 }
 
 // members, details and every mutation of the board settings dialog, one mutation at a time with errors per action key
-export function useBoardAccess(boardId: string, selfId: string, initialDetails: BoardDetails) {
+export function useBoardAccess(boardId: string, selfId: string, initialDetails: BoardDetails, isOwner: boolean) {
     const router = useRouter();
     const { t } = useTranslation("boards");
-    const { members, status, error: loadError, refresh } = useMembers(boardId);
+    const { members, invites, status, error: loadError, refresh } = useMembers(boardId, isOwner);
 
     const [details, setDetails] = useState(initialDetails);
     const [pending, setPending] = useState<string | null>(null);
@@ -85,10 +85,15 @@ export function useBoardAccess(boardId: string, selfId: string, initialDetails: 
         }
 
         return run("invite", async () => {
-            const member = await inviteMember(boardId, parsed.data.email, parsed.data.role);
-            toast.success(t("access.invite.success", { name: displayName(member), role: t(`access.roles.${member.role}`) }));
+            const invite = await inviteMember(boardId, parsed.data.email, parsed.data.role);
+            toast.success(t("access.invite.success", { email: invite.email }));
         });
-    }, [boardId, displayName, run, t]);
+    }, [boardId, run, t]);
+
+    const revoke = useCallback((invite: InviteRecord) => run(invite.$id, async () => {
+        await revokeInvite(boardId, invite.$id);
+        toast.success(t("access.members.revoked", { email: invite.email }));
+    }), [boardId, run, t]);
 
     const changeRole = useCallback((member: MemberSummary, role: AssignableRole) => run(member.userId, async () => {
         await changeMemberRole(boardId, member.userId, role);
@@ -134,6 +139,7 @@ export function useBoardAccess(boardId: string, selfId: string, initialDetails: 
 
     return {
         members: sortedMembers,
+        invites,
         status,
         loadError,
         reload: refresh,
@@ -143,6 +149,7 @@ export function useBoardAccess(boardId: string, selfId: string, initialDetails: 
         invite,
         changeRole,
         remove,
+        revoke,
         leave,
         saveDetails,
         removeBoard,

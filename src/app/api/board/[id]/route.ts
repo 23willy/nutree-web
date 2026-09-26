@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import {BoardError, boardErrorResponse} from "@/board/errors";
 import { updateBoardSchema } from "@/board/board.schemas";
-import {hasRole, parseBoardId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
+import {hasRole, parseId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
 import { deleteBoard, updateBoard } from "@/board/boards.server";
 import { BoardSummary } from "@/board/types";
 import {boardRateLimit} from "@/board/rateLimit.server";
@@ -18,7 +18,7 @@ const DELETE_WINDOW_MS = 60 * 60 * 1000;
 
 export async function PATCH(request: NextRequest, context: RouteContext<"/api/board/[id]">) {
     try {
-        const boardId = parseBoardId((await context.params).id);
+        const boardId = parseId((await context.params).id);
         const user = await requireSessionUser();
 
         const membership = await requireBoardRole(boardId, user.$id, "editor");
@@ -64,7 +64,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
 
 export async function DELETE(_request: NextRequest, context: RouteContext<"/api/board/[id]">) {
     try {
-        const boardId = parseBoardId((await context.params).id);
+        const boardId = parseId((await context.params).id);
         const user = await requireSessionUser();
 
         await requireBoardRole(boardId, user.$id, "owner");
