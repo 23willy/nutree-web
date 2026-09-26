@@ -21,7 +21,6 @@
     "unknown": "Something went wrong. Please try again.",
     "roomCreationFailed": "The board couldn't be created. Please try again.",
     "roomAccessFailed": "Access couldn't be updated. Please try again.",
-    "userNotFound": "No account exists with this email address.",
     "memberAlreadyExists": "This person already has access to the board.",
     "memberNotFound": "This person has no access to the board.",
     "memberLimit": "This board has reached the maximum of 100 members.",
@@ -30,6 +29,8 @@
     "ownerRole": "The owner's role can't be changed.",
     "ownerLeave": "The owner can't leave their own board.",
     "accessRevoked": "You no longer have access to this board.",
-    "roleChanged": "Your role on this board has changed."
+    "roleChanged": "Your role on this board has changed.",
+    "inviteExists": "This email has already been invited.",
+    "inviteNotFound": "This invitation no longer exists."
   }
 }

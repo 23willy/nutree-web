@@ -10,7 +10,7 @@ vi.mock("@/board/membership.server", () => ({ getMembership: (...args: unknown[]
 vi.mock("@/board/boards.server", () => ({ getBoard: (...args: unknown[]) => getBoard(...args) }));
 vi.mock("@/core/auth/session.server", () => ({ getSessionUser: () => getSessionUser() }));
 
-const { hasRole, requireSessionUser, requireBoardRole, requireBoardAccess } = await import("./authorize.server");
+const { hasRole, parseId, requireSessionUser, requireBoardRole, requireBoardAccess } = await import("./authorize.server");
 
 const board = { $id: "b1", $updatedAt: "2026-09-10T00:00:00.000Z", ownerId: "u1", title: "board", description: "", wordCount: 0, characterCount: 0 };
 
@@ -23,6 +23,14 @@ beforeEach(() => {
     getBoard.mockReset();
     getSessionUser.mockReset();
     getBoard.mockResolvedValue(board);
+});
+
+// ─── parseId ───────────────────────────────────────────────────────────────
+
+describe("parseId", () => {
+    it("404s a malformed id with the given key", () => {
+        expect(() => parseId("abc!", "board.inviteNotFound")).toThrow(expect.objectContaining({ status: 404, key: "board.inviteNotFound" }));
+    });
 });
 
 // ─── hasRole ───────────────────────────────────────────────────────────────

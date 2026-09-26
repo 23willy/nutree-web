@@ -4,7 +4,7 @@ import { UserPlus } from "lucide-react";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
-import { AssignableRole } from "@/board/hooks/useMembers";
+import { AssignableRole } from "@/board/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

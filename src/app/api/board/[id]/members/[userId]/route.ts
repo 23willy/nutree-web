@@ -5,7 +5,7 @@ import { BoardRole, MemberSummary, ROLE_RANK } from "@/board/types";
 import { BoardError, boardErrorResponse } from "@/board/errors";
 import { updateRoleSchema } from "@/board/board.schemas";
 import {getMembership, removeMember, updateRole } from "@/board/membership.server";
-import {parseBoardId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
+import {parseId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
 
 import {createServerUsers } from "@/core/auth/appwrite.server";
 import {boardRateLimit} from "@/board/rateLimit.server";
@@ -26,7 +26,7 @@ async function syncRoomAccess(boardId: string, userId: string, role: BoardRole |
 export async function PATCH(request: NextRequest, context: RouteContext<"/api/board/[id]/members/[userId]">) {
     try {
         const params = await context.params;
-        const boardId = parseBoardId(params.id);
+        const boardId = parseId(params.id);
         const user = await requireSessionUser();
 
         await requireBoardRole(boardId, user.$id, "owner");
@@ -94,7 +94,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
 export async function DELETE(_request: NextRequest, context: RouteContext<"/api/board/[id]/members/[userId]">) {
     try {
         const params = await context.params;
-        const boardId = parseBoardId(params.id);
+        const boardId = parseId(params.id);
         const user = await requireSessionUser();
 
         if (params.userId === user.$id) {

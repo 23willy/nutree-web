@@ -30,12 +30,13 @@ export function BoardAccessView({ boardId, role, title, description }: Props) {
     const { t } = useTranslation("boards");
     const selfId = useSelf((me) => me.id);
 
-    const access = useBoardAccess(boardId, selfId, { title, description });
+    const isOwner = role === "owner";
+
+    const access = useBoardAccess(boardId, selfId, { title, description }, isOwner);
     const { armed, confirmClick, disarm } = useConfirmClick();
 
     const [open, setOpen] = useState(false);
 
-    const isOwner = role === "owner";
     const busy = access.pending !== null;
 
     function handleOpenChange(next: boolean) {
@@ -74,13 +75,14 @@ export function BoardAccessView({ boardId, role, title, description }: Props) {
                                 busy={busy}
                                 pending={access.pending === "invite"}
                                 error={access.errors.invite}
-                                atLimit={access.members.length >= MAX_MEMBERS}
+                                atLimit={access.members.length + access.invites.length >= MAX_MEMBERS}
                                 onInvite={access.invite}
                             />
                         )}
 
                         <MembersRow
                             members={access.members}
+                            invites={access.invites}
                             status={access.status}
                             loadError={access.loadError}
                             selfId={selfId}
@@ -96,6 +98,11 @@ export function BoardAccessView({ boardId, role, title, description }: Props) {
                             onRemove={(member) => {
                                 if (confirmClick(member.userId)) {
                                     void access.remove(member);
+                                }
+                            }}
+                            onRevoke={(invite) => {
+                                if (confirmClick(invite.$id)) {
+                                    void access.revoke(invite);
                                 }
                             }}
                         />

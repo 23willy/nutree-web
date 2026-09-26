@@ -1,7 +1,7 @@
 import { AppwriteException, ID, Models, Query } from "node-appwrite";
 import { BoardRecord, BoardRole, BoardSummary, MAX_MEMBERS, MAX_OWNED_BOARDS } from "@/board/types";
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
-import { BOARDS_TABLE, DATABASE_ID, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
+import { BOARDS_TABLE, DATABASE_ID, INVITES_TABLE, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 import { deleteRoom, ensureRoom } from "@/board/room.server";
 
@@ -195,9 +195,17 @@ export async function updateBoard(
 export async function deleteBoard(boardId: string): Promise<void> {
     await deleteRoom(boardId);
 
-    const members = await createServerTablesDB().listRows({
+    const tables = createServerTablesDB();
+
+    const members = await tables.listRows({
         databaseId: DATABASE_ID,
         tableId: MEMBERS_TABLE,
+        queries: [Query.equal("boardId", boardId), Query.limit(MAX_MEMBERS)]
+    });
+
+    const invites = await tables.listRows({
+        databaseId: DATABASE_ID,
+        tableId: INVITES_TABLE,
         queries: [Query.equal("boardId", boardId), Query.limit(MAX_MEMBERS)]
     });
 
@@ -205,6 +213,11 @@ export async function deleteBoard(boardId: string): Promise<void> {
         ...members.rows.map(row => ({
             action: "delete" as const,
             tableId: MEMBERS_TABLE,
+            rowId: row.$id,
+        })),
+        ...invites.rows.map(row => ({
+            action: "delete" as const,
+            tableId: INVITES_TABLE,
             rowId: row.$id,
         })),
         {

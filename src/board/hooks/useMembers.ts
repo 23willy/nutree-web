@@ -1,8 +1,6 @@
-import { BoardRole, MemberSummary } from "@/board/types";
+import { AssignableRole, BoardRole, InviteRecord, MemberSummary } from "@/board/types";
 import { errorKey } from "@/board/hooks/useBoards";
 import { useCallback, useState } from "react";
-
-export type AssignableRole = Exclude<BoardRole, "owner">;
 
 // GET every member of the board
 export async function fetchMembers(boardId: string): Promise<MemberSummary[]> {
@@ -27,8 +25,19 @@ export async function fetchOwnRole(boardId: string): Promise<BoardRole> {
     return role;
 }
 
-export async function inviteMember(boardId: string, email: string, role: AssignableRole): Promise<MemberSummary> {
-    const response = await fetch(`/api/board/${boardId}/members`, {
+// GET pending invites of the board, owner only
+export async function fetchInvites(boardId: string): Promise<InviteRecord[]> {
+    const response = await fetch(`/api/board/${boardId}/invites`);
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+
+    return response.json();
+}
+
+export async function inviteMember(boardId: string, email: string, role: AssignableRole): Promise<InviteRecord> {
+    const response = await fetch(`/api/board/${boardId}/invites`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, role })
@@ -67,8 +76,20 @@ export async function removeBoardMember(boardId: string, userId: string): Promis
 
 }
 
-export function useMembers(boardId: string) {
+export async function revokeInvite(boardId: string, inviteId: string): Promise<void> {
+    const response = await fetch(`/api/board/${boardId}/invites/${inviteId}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        throw new Error(await errorKey(response));
+    }
+}
+
+// members, plus pending invites when the caller is the owner
+export function useMembers(boardId: string, withInvites: boolean) {
     const [members, setMembers] = useState<MemberSummary[]>([]);
+    const [invites, setInvites] = useState<InviteRecord[]>([]);
     const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
     const [error, setError] = useState<string | null>(null);
 
@@ -77,17 +98,20 @@ export function useMembers(boardId: string) {
         setError(null);
 
        try {
-           setMembers(await fetchMembers(boardId));
+           const [nextMembers, nextInvites] = await Promise.all([fetchMembers(boardId), withInvites ? fetchInvites(boardId) : []]);
+           setMembers(nextMembers);
+           setInvites(nextInvites);
            setStatus("ready");
 
        } catch (error) {
            setError(error instanceof Error ? error.message : "board.unknown");
            setStatus("error");
        }
-    }, [boardId]);
+    }, [boardId, withInvites]);
 
     return {
         members,
+        invites,
         status,
         error,
         refresh

@@ -22,7 +22,7 @@ function toMemberRecord(row: Models.DefaultRow): MemberRecord {
 }
 
 // appwrite account + ttl cache
-async function getAccount(userid: string): Promise<{name: string, email: string} | null> {
+export async function getAccount(userid: string): Promise<{name: string, email: string} | null> {
     const hit = accounts.get(userid);
 
     if (hit && Date.now() - hit.at < ACCOUNT_TTL_MS) {
@@ -47,8 +47,13 @@ export async function listMembers(boardId: string): Promise<MemberRecord[]> {
     return members.rows.map(toMemberRecord);
 }
 
-// join of board member row and appwrite user account
-export async function listMemberSummaries(boardId: string): Promise<MemberSummary[]> {
+// display name with email prefix fallback
+export function accountName(account: { name: string, email: string } | null): string {
+    return account?.name || account?.email.split("@")[0] || "";
+}
+
+// member rows + accounts, emails only for the owner
+export async function listMemberSummaries(boardId: string, withEmail: boolean): Promise<MemberSummary[]> {
     const members = await listMembers(boardId);
 
     return Promise.all(members.map(async member => {
@@ -56,8 +61,8 @@ export async function listMemberSummaries(boardId: string): Promise<MemberSummar
 
         return {
             userId: member.userId,
-            name: account?.name ?? "",
-            email: account?.email ?? "",
+            name: accountName(account),
+            email: withEmail ? account?.email ?? "" : "",
             role: member.role
         }
     }));

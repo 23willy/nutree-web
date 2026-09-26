@@ -11,6 +11,7 @@ vi.mock("@/board/tablesdb.server", () => ({
     DATABASE_ID: "db",
     BOARDS_TABLE: "boards",
     MEMBERS_TABLE: "members",
+    INVITES_TABLE: "invites",
     runTransaction: (...args: unknown[]) => runTransaction(...args),
 }));
 vi.mock("@/core/auth/appwrite.server", () => ({
@@ -110,15 +111,18 @@ describe("deleteBoard", () => {
         expect(deleteRoom.mock.invocationCallOrder[0]).toBeLessThan(runTransaction.mock.invocationCallOrder[0]);
     });
 
-    it("deletes every member row and the board row in one transaction", async () => {
+    it("deletes every member row, invite row and the board row in one transaction", async () => {
+        listRows.mockResolvedValueOnce({ rows: [{ $id: "m1" }, { $id: "m2" }] }).mockResolvedValueOnce({ rows: [{ $id: "i1" }] });
+
         await deleteBoard("b1");
 
         expect(runTransaction).toHaveBeenCalledTimes(1);
         const [ops] = runTransaction.mock.calls[0];
-        expect(ops).toHaveLength(3);
+        expect(ops).toHaveLength(4);
         expect(ops).toEqual(expect.arrayContaining([
             { action: "delete", tableId: "members", rowId: "m1" },
             { action: "delete", tableId: "members", rowId: "m2" },
+            { action: "delete", tableId: "invites", rowId: "i1" },
             { action: "delete", tableId: "boards", rowId: "b1" },
         ]));
     });

@@ -14,6 +14,9 @@ export const createBoardSchema = z.object({
         .optional()
 });
 
+// cap for editor stats
+const MAX_COUNT = 10_000_000;
+
 export const updateBoardSchema = z.object({
     title: z.string()
         .trim()
@@ -23,8 +26,8 @@ export const updateBoardSchema = z.object({
     description: z.string()
         .max(500, "Description cannot exceed 500 characters.")
         .optional(),
-    wordCount: z.number().int().min(0).optional(),
-    characterCount: z.number().int().min(0).optional()
+    wordCount: z.number().int().min(0).max(MAX_COUNT).optional(),
+    characterCount: z.number().int().min(0).max(MAX_COUNT).optional()
 }).refine(patch => Object.keys(patch).length > 0, "Nothing to update.");
 
 export const roleSchema = z.enum(["editor", "viewer"]); // owner is not assignable

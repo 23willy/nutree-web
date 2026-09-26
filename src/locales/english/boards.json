@@ -48,11 +48,11 @@
     },
     "invite": {
       "label": "Invite people",
-      "description": "Needs a nutree account. Editors can write, viewers can only read.",
+      "description": "They join once they accept. Editors can write, viewers can only read.",
       "placeholder": "Email address",
       "submit": "Invite",
       "limit": "Member limit reached.",
-      "success": "{name} added as {role}"
+      "success": "Invitation sent to {email}"
     },
     "members": {
       "label": "Members",
@@ -64,7 +64,11 @@
       "roleUpdated": "{name} is now {role}",
       "removed": "{name} removed",
       "loading": "Loading members…",
-      "retry": "Try again"
+      "retry": "Try again",
+      "invited": "Invited",
+      "revoke": "Withdraw invitation",
+      "confirmRevoke": "Withdraw?",
+      "revoked": "Invitation to {email} withdrawn"
     },
     "self": {
       "label": "Your access",
@@ -96,5 +100,12 @@
       "editor": "Editor",
       "viewer": "Viewer"
     }
+  },
+  "invites": {
+    "received": "{from} invited you to {title} as {role}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "You joined {title}",
+    "declined": "Invitation declined"
   }
 }
