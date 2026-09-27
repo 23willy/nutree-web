@@ -19,6 +19,8 @@
     "deleteLabel": "Delete board",
     "deleteConfirm": "Delete?",
     "openLink": "Open",
+    "yourBoard": "Your board",
+    "ownersBoard": "{name}'s board",
     "notFound": {
       "title": "This board isn't available.",
       "back": "Back to your boards"

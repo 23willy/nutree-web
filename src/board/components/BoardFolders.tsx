@@ -258,6 +258,11 @@ export default function BoardFolders() {
                         ) : board ? (
                             <motion.div key={board.id} {...PANEL_MOTION} className={PANEL_CLASS}>
                                 <div className="space-y-2">
+                                    <p className="text-xs text-foreground/35">
+                                        {board.role === "owner"
+                                            ? t("folders.yourBoard")
+                                            : t("folders.ownersBoard", { name: board.ownerName || t("access.members.unknown") })}
+                                    </p>
                                     <div className="flex items-start justify-between gap-4">
                                         <h2 className="text-base sm:text-lg font-semibold text-foreground/90 leading-snug">
                                             {board.title}

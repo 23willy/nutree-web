@@ -82,7 +82,7 @@ export async function updateBoardDetails(boardId: string, details: Partial<Board
         throw new Error(await errorKey(response));
     }
 
-    const patch: Omit<BoardSummary, "role" | "memberCount"> = await response.json();
+    const patch: Omit<BoardSummary, "role" | "memberCount" | "ownerName"> = await response.json();
     useBoardStore.getState().updateBoard(boardId, patch);
 
     return { title: patch.title, description: patch.description };

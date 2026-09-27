@@ -36,8 +36,7 @@ export async function pushProfileToServer(userId: string): Promise<void> {
     const profile = useUserStore.getState();
 
     // TODO: POST profile to API
-    // Example:
-    // await saveProfile(userId, profile);
+    // also copy profile.name onto the appwrite account
 
     void userId;
     void profile;

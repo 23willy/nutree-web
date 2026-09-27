@@ -4,6 +4,7 @@ import { createServerTablesDB } from "@/core/auth/appwrite.server";
 import { BOARDS_TABLE, DATABASE_ID, INVITES_TABLE, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 import { deleteRoom, ensureRoom } from "@/board/room.server";
+import { accountName, getAccount } from "@/board/membership.server";
 
 const MAX_BOARDS = 50;
 
@@ -91,7 +92,8 @@ export async function listBoardsForUser(userId: string): Promise<BoardSummary[]>
             wordCount: board.wordCount,
             memberCount: counts.get(board.$id) ?? 1,
             characterCount: board.characterCount,
-            updatedAt: board.$updatedAt
+            updatedAt: board.$updatedAt,
+            ownerName: board.ownerId === userId ? "" : accountName(await getAccount(board.ownerId))
         })
     }
 

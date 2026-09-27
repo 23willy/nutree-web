@@ -12,6 +12,8 @@ import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import {useNotification} from "@/hooks/useNotification";
 import {commitOnboarding} from "@/user/onboarding/commitOnboarding";
 import GradientText from "@/components/effects/GradientText";
+import {useAccount} from "@/core/auth/hooks/useAccount";
+import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 
 export default function OnboardingView() {
     const { translations } = useTranslation("onboarding");
@@ -20,6 +22,8 @@ export default function OnboardingView() {
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
     const [completing, setCompleting] = useState(false);
     const { requireLocalStorageNotification, errorNotification } = useNotification();
+
+    const { updateName } = useAccount();
 
     const handleBeforeNext = async (goNext: () => void) => {
         if (!validateRef.current) { goNext(); return }
@@ -30,10 +34,16 @@ export default function OnboardingView() {
     const handleComplete = () => {
         if (!requireLocalStorageNotification()) return;
 
+        const { name } = useOnboardingStore.getState();
+
         const result = commitOnboarding(useOnboardingStore.getState());
         if (!result.ok) {
             errorNotification(result.error);
             return;
+        }
+
+        if (name && useSettingsStore.getState().allowServerSync) {
+            updateName(name).catch((error) => console.warn("[Onboarding] Failed to save account name:", error));
         }
 
         setCompleting(true);

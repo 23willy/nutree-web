@@ -47,7 +47,8 @@ export async function POST(request: NextRequest) {
             wordCount: board.wordCount,
             memberCount: 1,
             characterCount: board.characterCount,
-            updatedAt: board.$updatedAt
+            updatedAt: board.$updatedAt,
+            ownerName: "",
         };
 
         return NextResponse.json(summary, { status: 201 });
