@@ -46,7 +46,7 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/bo
 
         const board = await updateBoard(boardId, parsed.data);
 
-        const patched: Omit<BoardSummary, "role" | "memberCount"> = {
+        const patched: Omit<BoardSummary, "role" | "memberCount" | "ownerName"> = {
             id: board.$id,
             title: board.title,
             description: board.description,

@@ -40,7 +40,8 @@ export interface BoardSummary {
     wordCount: number;
     memberCount: number;
     characterCount: number;
-    updatedAt: string; // why now string and not number?
+    updatedAt: string;
+    ownerName: string;
 }
 
 // member summary - member data + join with the role

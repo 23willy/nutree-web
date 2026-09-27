@@ -18,7 +18,9 @@
     "lastEdited": "Zuletzt bearbeitet: {date}",
     "deleteLabel": "Board löschen",
     "deleteConfirm": "Löschen?",
-    "openLink": "Öffnen →",
+    "openLink": "Öffnen",
+    "yourBoard": "Dein Board",
+    "ownersBoard": "Board von {name}",
     "notFound": {
       "title": "Dieses Board ist nicht verfügbar.",
       "back": "Zurück zu deinen Boards"
