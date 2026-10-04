@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
 import {useLocale, useTranslation} from "@/core/settings/hooks/useTranslation"
-import { useBoards } from "@/board/hooks/useBoards";
+import { boardErrorKey, useBoards } from "@/board/hooks/useBoards";
 import { useConfirmClick } from "@/board/hooks/useConfirmClick";
 import { LOCALE_META } from "@/locales/registry";
 import { MAX_OWNED_BOARDS } from "@/board/types";
@@ -31,6 +31,7 @@ const PANEL_CLASS = "p-6 sm:p-8 md:p-10 h-full flex flex-col justify-between"
 
 export default function BoardFolders() {
     const { t } = useTranslation("boards");
+    const { rt } = useTranslation("feedback");
     const { boards, status, create, remove, refresh } = useBoards();
 
     const locale = useLocale();
@@ -46,7 +47,7 @@ export default function BoardFolders() {
     const [newTitle, setNewTitle] = useState("");
     const [newDescription, setNewDescription] = useState("");
     const [isCreating, setIsCreating] = useState(false);
-    const [actionFailed, setActionFailed] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
     const { armed, confirmClick } = useConfirmClick();
@@ -81,7 +82,7 @@ export default function BoardFolders() {
         const index = boards.length;
 
         setIsCreating(true);
-        setActionFailed(false);
+        setActionError(null);
 
         try {
             await create(title, newDescription.trim());
@@ -89,9 +90,8 @@ export default function BoardFolders() {
             setNewDescription("");
             setActiveTab(index);
 
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
-            setActionFailed(true);
+            setActionError(boardErrorKey(error));
 
         } finally {
             setIsCreating(false);
@@ -106,15 +106,14 @@ export default function BoardFolders() {
         }
 
         setIsDeleting(true);
-        setActionFailed(false);
+        setActionError(null);
 
         try {
             await remove(target.id);
             setActiveTab(Math.max(0, Math.min(index, boards.length - 2)));
 
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
-            setActionFailed(true);
+            setActionError(boardErrorKey(error));
 
         } finally {
             setIsDeleting(false);
@@ -131,7 +130,7 @@ export default function BoardFolders() {
                 <div className="absolute inset-0" style={{ filter: "url(#board-gooey)" }}>
                     <div className="flex w-full">
                         {boards.map((_, index) => (
-                            <div key={index} className="relative flex-1 h-12 sm:h-14">
+                            <div key={index} className="relative flex-1 min-w-0 h-12 sm:h-14">
                                 {currentTab === index && (
                                     <motion.div
                                         layoutId="board-tab-indicator"
@@ -162,9 +161,10 @@ export default function BoardFolders() {
                         <button
                             key={b.id}
                             onClick={() => setActiveTab(index)}
-                            className="flex-1 h-12 sm:h-14 px-4 sm:px-6"
+                            title={b.title}
+                            className="flex-1 min-w-0 h-12 sm:h-14 px-4 sm:px-6"
                         >
-                            <span className={`text-xs sm:text-sm font-medium transition-colors ${
+                            <span className={`block truncate text-xs sm:text-sm font-medium transition-colors ${
                                 currentTab === index
                                     ? "text-foreground/90"
                                     : "text-foreground/35 hover:text-foreground/60"
@@ -231,8 +231,8 @@ export default function BoardFolders() {
                                 </div>
 
                                 <div className="flex items-center justify-between gap-4">
-                                    {actionFailed ? (
-                                        <span className="text-xs text-red-400/80">{t("folders.error")}</span>
+                                    {actionError ? (
+                                        <span className="text-xs text-red-400/80">{rt(actionError)}</span>
                                     ) : (
                                         <p className="min-w-0 text-xs text-foreground/30 leading-relaxed">
                                             {boards.length === 0 ? t("folders.empty") : t("folders.privateDesc")}
@@ -302,8 +302,8 @@ export default function BoardFolders() {
                                                 {armed === board.id && <span>{t("folders.deleteConfirm")}</span>}
                                             </button>
                                         )}
-                                        {actionFailed && (
-                                            <span className="text-red-400/80">{t("folders.error")}</span>
+                                        {actionError && (
+                                            <span className="text-red-400/80">{rt(actionError)}</span>
                                         )}
                                     </div>
                                     <Link
