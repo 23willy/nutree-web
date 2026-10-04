@@ -1,10 +1,11 @@
 import { Toolbar } from "@liveblocks/react-tiptap";
 import { Editor, useEditorState } from "@tiptap/react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CrossIcon, HighlightIcon, LinkIcon } from "@/board/icons";
-import { Button } from "@/board/primitives/Button";
+import { normalizeUrl } from "@/board/normalizeUrl";
 import { Input } from "@/board/primitives/Input";
 import { Popover } from "@/board/primitives/Popover";
+import { ToolbarPopoverButton } from "./ToolbarPopoverButton";
 import styles from "./Toolbar.module.css";
 
 type Props = {
@@ -160,17 +161,30 @@ export function ToolbarFontColor({ editor }: Props) {
 }
 
 export function ToolbarInlineAdvanced({ editor }: Props) {
-  function toggleLink(link: string) {
-    editor?.chain().focus().toggleLink({ href: link }).run();
+  // sets or replaces the link on the selection, returns false for empty or unsafe urls
+  function setLink(input: string) {
+    const href = normalizeUrl(input);
+
+    if (!href) {
+      return false;
+    }
+
+    editor?.chain().focus().extendMarkRange("link").setLink({ href }).run();
+    return true;
+  }
+
+  // removes the whole link the cursor is in, not just the selected part
+  function removeLink() {
+    editor?.chain().focus().extendMarkRange("link").unsetLink().run();
   }
 
   return (
     <Popover
       content={
         <LinkPopover
-          onSubmit={toggleLink}
-          onRemoveLink={toggleLink}
-          showRemove={editor?.getAttributes("link").href}
+          onSubmit={setLink}
+          onRemoveLink={removeLink}
+          showRemove={Boolean(editor?.getAttributes("link").href)}
         />
       }
     >
@@ -185,44 +199,49 @@ export function ToolbarInlineAdvanced({ editor }: Props) {
 }
 
 type LinkPopoverProps = {
-  onSubmit: (url: string) => void;
-  onRemoveLink: (url: string) => void;
+  onSubmit: (url: string) => boolean;
+  onRemoveLink: () => void;
   showRemove: boolean;
 };
 
 function LinkPopover({ onSubmit, onRemoveLink, showRemove }: LinkPopoverProps) {
   const [value, setValue] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const inputId = useId();
 
   return (
     <form
       className={styles.toolbarPopover}
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(value);
+        setInvalid(!onSubmit(value));
       }}
     >
-      <label className={styles.toolbarPopoverLabel} htmlFor="">
+      <label className={styles.toolbarPopoverLabel} htmlFor={inputId}>
         Add link to selected text
       </label>
-      <div className={styles.toolbarPopoverBar}>
+      <div className={`lb-root ${styles.toolbarPopoverBar}`}>
         <Input
+          id={inputId}
+          aria-invalid={invalid || undefined}
           className={styles.toolbarPopoverInput}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => { setValue(e.target.value); setInvalid(false); }}
         />
         {showRemove ? (
-          <Button
-            variant="secondary"
+          <ToolbarPopoverButton
             onClick={(e) => {
               e.stopPropagation();
-              onRemoveLink(value);
+              onRemoveLink();
             }}
             aria-label="Remove link"
           >
-            <CrossIcon />
-          </Button>
+            Remove
+          </ToolbarPopoverButton>
         ) : null}
-        <Button className={styles.toolbarPopoverButton}>Add link</Button>
+        <ToolbarPopoverButton type="submit" primary>
+          Add
+        </ToolbarPopoverButton>
       </div>
     </form>
   );

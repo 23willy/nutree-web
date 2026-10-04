@@ -7,6 +7,10 @@ export async function errorKey(response: Response): Promise<string> {
     return body?.error ?? "board.unknown";
 }
 
+export function boardErrorKey(error: unknown): string {
+    return error instanceof Error && error.message.startsWith("board.") ? error.message : "board.unknown";
+}
+
 // GET /api/board - own boards + roles on em
 async function fetchBoards(): Promise<BoardSummary[]> {
     const response = await fetch("/api/board");
