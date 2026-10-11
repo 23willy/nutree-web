@@ -3,10 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { OAuthProvider } from "appwrite";
 import { account } from "@/core/auth/appwrite";
 import { useAuthStore, type AuthUser } from "@/core/auth/stores/AuthStore";
-import { useUserStore } from "@/user/stores/UserStore";
-import { useMapStore } from "@/core/maps/stores/MapStore";
-import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
-import { clearOnboardingCompleteCookie, PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
+import { PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
 import { useBoardStore } from "@/board/stores/BoardStore";
 
 // returns true if the session was valid
@@ -84,14 +81,7 @@ export function useAuth() {
 
     const logout = async (): Promise<void> => {
         await fetch("/api/auth/logout", { method: "POST" });
-        useUserStore.getState().resetProfile();
-        useUserStore.persist.clearStorage();
-        useMapStore.getState().reset();
-        useMapStore.persist.clearStorage();
-        useAPIKeyStore.getState().clearAllAPIKeys();
-        useAPIKeyStore.persist.clearStorage();
         useBoardStore.getState().reset();
-        clearOnboardingCompleteCookie();
         setCurrent(null);
         router.push("/login");
     };
