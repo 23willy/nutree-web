@@ -10,6 +10,7 @@ interface OnboardingSpecificData {
     preferredSupermarketChains: string[],
     apiKey: string | null, // TODO: proper typification + validation with existing approach
     llmProvider: LLMProvider | null,
+    allowServerSync: boolean
 }
 
 export type OnboardingData = Partial<UserProfile> & OnboardingSpecificData;
@@ -43,6 +44,9 @@ const initialState: OnboardingData = {
 
     apiKey: null,
     llmProvider: null,
+
+    // Storage perms
+    allowServerSync: false
 }
 
 export const useOnboardingStore = create<OnboardingData & OnboardingActions>()(

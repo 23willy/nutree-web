@@ -128,6 +128,21 @@
       "keepTyping": "Unbekannter Anbieter — weiter tippen",
       "addButton": "Hinzufügen",
       "savedKeys": "Gespeicherte Keys"
+    },
+    "storageChoice": {
+      "title": "Wo sollen deine Daten gespeichert werden?",
+      "description": "Du kannst deine Auswahl jederzeit in den Einstellungen anpassen.",
+      "grantsPermissionFor": "Erteilt die Berechtigung für",
+      "options": {
+        "serverSync": {
+          "label": "Mit unseren Servern synchronisieren",
+          "description": "Deine Daten werden zusätzlich in deinem Konto gespeichert. Sie sind auch auf anderen Geräten verfügbar, und dein Name wird in geteilten Boards angezeigt."
+        },
+        "localStorage": {
+          "label": "In diesem Browser speichern",
+          "description": "Dein Profil, deine Einstellungen und API-Keys bleiben nur auf diesem Gerät. Auf einem anderen Gerät richtest du alles neu ein."
+        }
+      }
     }
   }
 }
