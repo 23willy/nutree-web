@@ -11,7 +11,7 @@ export function proxy(request: NextRequest) {
     const isOnboardingRoute = ONBOARDING_ROUTES.some(route => pathname.startsWith(route));
     const isAuthRoute = AUTH_ROUTES.some(route => pathname.startsWith(route));
 
-    // TODO: comment
+    // gate board api from access without a session
     if (pathname.startsWith("/api/board")) {
         if (!session) {
             return NextResponse.json({ error: "auth.unknown"}, { status: 401 })
@@ -19,22 +19,22 @@ export function proxy(request: NextRequest) {
         return NextResponse.next();
     }
 
-    // Not logged in → login
+    // not logged in → login
     if ((isProtectedRoute || isOnboardingRoute) && !session) {
         return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    // Logged in, onboarding done, tries to re-enter onboarding → dashboard
+    // logged in, onboarding done, tries to re-enter onboarding → dashboard
     if (isOnboardingRoute && session && onboardingComplete) {
         return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 
-    // Logged in, onboarding not done, tries to access dashboard → onboarding
+    // logged in, onboarding not done, tries to access dashboard → onboarding
     if (isProtectedRoute && session && !onboardingComplete) {
         return NextResponse.redirect(new URL("/onboarding", request.url));
     }
 
-    // Logged in, tries to access auth route → dashboard or onboarding
+    // logged in, tries to access auth route → dashboard or onboarding
     if (isAuthRoute && session) {
         return NextResponse.redirect(new URL(onboardingComplete ? "/dashboard" : "/onboarding", request.url));
     }

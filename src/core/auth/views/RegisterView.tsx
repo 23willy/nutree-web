@@ -41,7 +41,14 @@ export default function RegisterView() {
                     <div className="px-8 pt-6 flex flex-col gap-4">
                         {serverError && (
                             <Alert variant="destructive">
-                                <AlertDescription>{rt(serverError)}</AlertDescription>
+                                <AlertDescription>
+                                    {rt(serverError)}
+                                    {serverError === "auth.email_already_exists" && (
+                                        <Link href="/forgot-password" className="font-medium underline">
+                                            {rt("auth.forgot_password")}
+                                        </Link>
+                                    )}
+                                </AlertDescription>
                             </Alert>
                         )}
 

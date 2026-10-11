@@ -22,7 +22,7 @@ async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
         setCurrent(user);
         return true;
     } catch (error) {
-        // Aborted on unmount/bfcache — a newer check owns the state now.
+        // aborted on unmount/cfcache — a newer check owns the state now
         if (signal.aborted) return false;
         console.warn("[useAuth] Failed to get current user:", error);
         setCurrent(null);
@@ -52,7 +52,7 @@ export function useAuth() {
         });
         if (!response.ok) {
             const { error } = await response.json();
-            throw new Error(error ?? "Registration failed");
+            throw new Error(error ?? "auth.unknown");
         }
         const user: AuthUser = await response.json();
         setCurrent(user);
@@ -67,7 +67,7 @@ export function useAuth() {
         });
         if (!response.ok) {
             const { error } = await response.json();
-            throw new Error(error ?? "Login failed");
+            throw new Error(error ?? "auth.unknown");
         }
         const user: AuthUser = await response.json();
         setCurrent(user);
