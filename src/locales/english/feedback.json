@@ -5,6 +5,7 @@
   "auth": {
     "invalid_credentials": "Invalid email or password.",
     "email_already_exists": "An account with this email already exists.",
+    "forgot_password": "Forgot password",
     "invalid_email": "Invalid email address.",
     "rate_limit": "Too many requests. Please try again later.",
     "unknown": "Something went wrong. Please try again.",

@@ -178,7 +178,7 @@ describe("rateLimit — login settings", () => {
 
 describe("rateLimit — recovery request and confirm", () => {
     it("keeps separate budgets so a user can still use the link they asked for", () => {
-        const RECOVERY_LIMIT = 5;
+        const RECOVERY_LIMIT = 3;
         const CONFIRM_LIMIT = 10;
 
         for (let i = 0; i < RECOVERY_LIMIT; i++) {

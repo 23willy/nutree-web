@@ -3,7 +3,7 @@ export const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 export const PROTECTED_ROUTES = ["/dashboard", "/chat", "/map", "/boards", "/board"];
 export const ONBOARDING_ROUTES = ["/onboarding"];
-export const AUTH_ROUTES = ["/login", "/forgot-password"];
+export const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
 export const ONBOARDING_COOKIE = "onboarding_complete";
 const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
