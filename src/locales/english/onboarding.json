@@ -128,6 +128,21 @@
       "keepTyping": "Unknown provider — keep typing",
       "addButton": "Add",
       "savedKeys": "Saved keys"
+    },
+    "storageChoice": {
+      "title": "Where should your data be stored?",
+      "description": "You can change this anytime in the settings.",
+      "grantsPermissionFor": "Grants permission for",
+      "options": {
+        "serverSync": {
+          "label": "Sync with our servers",
+          "description": "Your data is also saved to your account. It follows you to other devices, and your name is shown on shared boards."
+        },
+        "localStorage": {
+          "label": "Store in this browser",
+          "description": "Your profile, settings and API keys stay on this device only. On another device you set everything up again."
+        }
+      }
     }
   }
 }

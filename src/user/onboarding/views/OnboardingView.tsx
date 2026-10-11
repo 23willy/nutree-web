@@ -14,14 +14,16 @@ import {commitOnboarding} from "@/user/onboarding/commitOnboarding";
 import GradientText from "@/components/effects/GradientText";
 import {useAccount} from "@/core/auth/hooks/useAccount";
 import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
+import StorageChoiceView from "@/user/onboarding/views/StorageChoiceView";
 
 export default function OnboardingView() {
     const { translations } = useTranslation("onboarding");
     const steps = translations.onboarding?.steps;
-
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
     const [completing, setCompleting] = useState(false);
-    const { requireLocalStorageNotification, errorNotification } = useNotification();
+    const { errorNotification } = useNotification();
+    const allowLocalStorage = useSettingsStore((state) => state.allowLocalStorage);
+    const [showStorageChoice, setShowStorageChoice] = useState(false);
 
     const { updateName } = useAccount();
 
@@ -32,7 +34,11 @@ export default function OnboardingView() {
     }
 
     const handleComplete = () => {
-        if (!requireLocalStorageNotification()) return;
+
+        if (!allowLocalStorage && !showStorageChoice) {
+            setShowStorageChoice(true);
+            return;
+        }
 
         const { name } = useOnboardingStore.getState();
 
@@ -78,8 +84,10 @@ export default function OnboardingView() {
                     initialStep={1}
                     onBeforeNext={handleBeforeNext}
                     onFinalStepCompleted={handleComplete}
-                    backButtonText={translations.onboarding?.previousStepButtonLabel}
                     nextButtonText={translations.onboarding?.nextStepButtonLabel}
+                    completeButtonText={!allowLocalStorage && !showStorageChoice ? translations.onboarding?.nextStepButtonLabel : undefined}
+                    backButtonText={translations.onboarding?.previousStepButtonLabel}
+                    backButtonProps={showStorageChoice ? { onClick: () => setShowStorageChoice(false) } : undefined}
                 >
                     <Step title={steps?.["1"]}>
                         <Step1About validateRef={validateRef}></Step1About>
@@ -93,8 +101,11 @@ export default function OnboardingView() {
                     <Step title={steps?.["4"]}>
                         <Step4City validateRef={validateRef}></Step4City>
                     </Step>
-                    <Step title={steps?.["5"]}>
-                        <Step5LLM validateRef={validateRef}></Step5LLM>
+                    <Step title={showStorageChoice ? undefined : steps?.["5"]}>
+                        {showStorageChoice
+                        ? <StorageChoiceView></StorageChoiceView>
+                            : <Step5LLM validateRef={validateRef}></Step5LLM>
+                        }
                     </Step>
                 </Stepper>
             )}

@@ -18,6 +18,7 @@ interface StepperProps {
     nextButtonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
     backButtonText?: string;
     nextButtonText?: string;
+    completeButtonText?: string;
     disableStepIndicators?: boolean;
     renderStepIndicator?: (props: {
         step: number;
@@ -57,6 +58,7 @@ export default function Stepper({
     footerClassName = '',
     backButtonProps = {},
     nextButtonProps = {},
+    completeButtonText,
     backButtonText,
     nextButtonText,
     disableStepIndicators = false,
@@ -75,7 +77,7 @@ export default function Stepper({
 
     const backLabel = backButtonText ?? st?.back ?? 'Back';
     const nextLabel = nextButtonText ?? st?.continue ?? 'Continue';
-    const completeLabel = st?.complete ?? 'Complete';
+    const completeLabel = completeButtonText ?? st?.complete ?? 'Complete';
     const stepOfLabel = t('stepper.stepOf', { current: currentStep, total: totalSteps });
 
     const currentStepEl = stepsArray[currentStep - 1] as React.ReactElement<StepProps>;
@@ -125,11 +127,10 @@ export default function Stepper({
 
     const handleComplete = () => {
         if (onBeforeNext) {
-            onBeforeNext(() => { setDirection(1); updateStep(totalSteps + 1); });
+            onBeforeNext(onFinalStepCompleted);
             return;
         }
-        setDirection(1);
-        updateStep(totalSteps + 1);
+        onFinalStepCompleted();
     };
 
     return (

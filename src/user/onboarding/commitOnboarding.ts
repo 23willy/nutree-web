@@ -15,22 +15,24 @@ function validate(snapshot: OnboardingData): CommitResult {
 
     if (llmProvider && !apiKey) return { ok: false, error: "Provider selected but no API key provided." };
 
-    if (apiKey && llmProvider) {
-        if (!useSettingsStore.getState().allowLocalStorage) {
-            return { ok: false, error: "Could not save API key — storage permission was denied." };
-        }
-    }
-
     return { ok: true };
 }
 
 export function commitOnboarding(snapshot: OnboardingData): CommitResult {
-    const { selectedCity, userLocation, radius, preferredSupermarketChains, apiKey, llmProvider, ...profile } = snapshot;
+    const { selectedCity, userLocation, radius, preferredSupermarketChains, apiKey, llmProvider, allowServerSync, ...profile } = snapshot;
 
     const validation = validate(snapshot);
-    if (!validation.ok) return validation;
+    if (!validation.ok) {
+        return validation;
+    }
 
-    // all validations passed — writes below are not expected to throw
+    const settings = useSettingsStore.getState();
+
+    if (!settings.allowLocalStorage) {
+        settings.setAllowLocalStorage(true);
+        settings.setAllowServerSync(allowServerSync);
+    }
+
     useUserStore.getState().setProfile(profile);
 
     if (apiKey && llmProvider) {
