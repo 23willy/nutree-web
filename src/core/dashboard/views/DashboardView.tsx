@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import {MessageCircle, Map, NotebookPen, HelpCircle} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/nav/MotionFooter";

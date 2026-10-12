@@ -11,7 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type { RecipeIngredient } from "../stores/RecipeStore";
 
 const UNITS = ["g", "kg", "ml", "l", "tsp", "tbsp", "cup", "piece", "clove", "pinch", "bunch"];

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus, ChefHat } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useRecipeStore } from "../stores/RecipeStore";
 import { RecipeCard } from "../components/RecipeCard";
 import { AddRecipeDialog } from "../components/AddRecipeDialog";

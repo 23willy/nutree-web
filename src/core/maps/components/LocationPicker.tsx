@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion"
+import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "motion/react"
 import { Map, MapControls, MapMarker, MarkerContent } from "@/core/maps/components/map"
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore"
 import { City, DEFAULT_CITY } from "@/core/maps/types/City"

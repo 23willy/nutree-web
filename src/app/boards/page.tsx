@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import BoardFolders from "@/board/components/BoardFolders";
 import { ReceivedInvites } from "@/board/components/ReceivedInvites";
 import { MotionFooter } from "@/components/nav/MotionFooter";

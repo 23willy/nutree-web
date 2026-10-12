@@ -3,7 +3,6 @@
   "folders": {
     "shared": "Geteilt",
     "private": "Privat",
-    "sharedDesc": "Alle, die du einlädst, können dieses Board öffnen.",
     "privateDesc": "Nur du siehst dieses Board, bis du jemanden einlädst.",
     "namePlaceholder": "Board-Name",
     "descriptionPlaceholder": "Beschreibung (optional)",

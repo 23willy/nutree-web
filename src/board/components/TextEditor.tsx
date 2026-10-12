@@ -27,7 +27,7 @@ import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import {EditorContent, useEditor} from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
-import { EditorView } from "prosemirror-view";
+import { EditorView } from "@tiptap/pm/view";
 
 import { CustomTaskItem } from "./CustomTaskItem";
 import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
@@ -175,7 +175,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
       }
 
       try {
-        const payload = JSON.parse(pendingImport as string) as ParsedRecipe & { timestamp: number };
+        const payload = JSON.parse(pendingImport as string) as ParsedRecipe;
         const nodes = buildIngredientNodes(payload);
 
         editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();

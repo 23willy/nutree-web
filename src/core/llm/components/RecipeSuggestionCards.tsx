@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { ChevronRight, Refrigerator } from "lucide-react";
 import type { RecipeSuggestion } from "@/core/recipes/types/recipeSuggestion";
 
