@@ -5,7 +5,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { Clock, Globe, Loader2, Package, Phone, Plus, Search, Wifi, X } from "lucide-react";
 import { toast } from "sonner";
 

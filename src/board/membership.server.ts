@@ -22,17 +22,17 @@ function toMemberRecord(row: Models.DefaultRow): MemberRecord {
 }
 
 // appwrite account + ttl cache
-export async function getAccount(userid: string): Promise<{name: string, email: string} | null> {
-    const hit = accounts.get(userid);
+export async function getAccount(userId: string): Promise<{name: string, email: string} | null> {
+    const hit = accounts.get(userId);
 
     if (hit && Date.now() - hit.at < ACCOUNT_TTL_MS) {
         return hit.value;
     }
 
-    const account = await createServerUsers().get({ userId: userid }).catch(() => null);
+    const account = await createServerUsers().get({ userId }).catch(() => null);
     const value = account ? { name: account.name, email: account.email } : null;
 
-    accounts.set(userid, { at: Date.now(), value });
+    accounts.set(userId, { at: Date.now(), value });
 
     return value;
 }

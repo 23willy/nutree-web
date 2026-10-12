@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock, Users, Tag, UtensilsCrossed } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { Recipe } from "../stores/RecipeStore";
 

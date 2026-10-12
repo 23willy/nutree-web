@@ -39,7 +39,6 @@ ufw, outbound ports closed, proxied via cloudflare, tunneled via cloudflared, cl
 - APPWRITE_BOARDS_TABLE_ID
 - APPWRITE_BOARD_MEMBERS_TABLE_ID
 - APPWRITE_BOARD_INVITES_TABLE_ID
-- LIVEBLOCKS_API_KEY
 - LIVEBLOCKS_SECRET_KEY
 
 ## philosophy

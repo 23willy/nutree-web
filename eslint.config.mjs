@@ -16,6 +16,15 @@ const eslintConfig = defineConfig([
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      // framer-motion is only a transitive dependency of motion, so it must not be imported directly
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "framer-motion", message: "Import from \"motion/react\" instead." },
+          ],
+        },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.

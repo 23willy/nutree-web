@@ -18,7 +18,7 @@ export async function writePendingImport(boardId: string, recipe: ParsedRecipe):
 
   try {
     const { root } = await room.getStorage();
-    root.set("pendingImport", JSON.stringify({ ...recipe, timestamp: Date.now() }));
+    root.set("pendingImport", JSON.stringify(recipe));
     // Allow mutation to flush before disconnecting
     await new Promise<void>((resolve) => setTimeout(resolve, 1000));
 

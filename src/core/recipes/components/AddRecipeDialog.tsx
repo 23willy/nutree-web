@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { z } from "zod";
 import { X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
     Dialog,
     DialogContent,
