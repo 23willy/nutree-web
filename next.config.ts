@@ -19,7 +19,7 @@ const appwriteOrigin = (() => {
 })();
 
 // next/font/google inlines fonts via fonts.gstatic.com / fonts.googleapis.com.
-// MapLibre GL fetches tile styles + tiles from Carto CDN and uses blob: web workers.
+// MapLibre GL fetches tile styles + tiles from Carto CDN.
 // 'unsafe-inline' for script/style is required by Next.js without a nonce setup — a
 // nonce-based policy (via proxy) would be the next hardening step.
 // 'unsafe-eval' is required by React in development mode only (callstack reconstruction).
@@ -41,7 +41,7 @@ const csp = [
         "wss://api.liveblocks.io",
     ].filter(Boolean).join(" "),
     "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
-    "worker-src blob:",
+    "worker-src 'self' blob:",
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

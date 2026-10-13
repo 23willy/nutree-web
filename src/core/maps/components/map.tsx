@@ -1,6 +1,8 @@
 "use client";
 
-import MapLibreGL, {type MarkerOptions, type PopupOptions} from "maplibre-gl";
+import * as MapLibreGL from "maplibre-gl";
+import type {MarkerOptions, PopupOptions} from "maplibre-gl";
+
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   createContext,
@@ -21,6 +23,8 @@ import {Loader2, Locate, Maximize, Minus, Plus, X} from "lucide-react";
 
 import {cn} from "@/lib/utils";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
+
+MapLibreGL.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
 
 const defaultStyles = {
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
