@@ -1,3 +1,3 @@
 "use client";
 
-export { LiveblocksProvider as TextEditorProviders } from "@liveblocks/react";
+export { LiveblocksProvider as TextEditorProviders } from "@liveblocks/react/suspense";
