@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { ClientSideSuspense, useThreads, useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
+import { useThreads, useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
 import {
   FloatingComposer,
   FloatingThreads, useIsEditorReady,
@@ -50,9 +50,7 @@ type Props = { boardId: string, role: BoardRole, title: string, description: str
 
 export function TextEditor({ boardId, role, title, description, wordCount, characterCount }: Props) {
   return (
-    <ClientSideSuspense fallback={<DocumentSpinner />}>
-      <Editor key={role} boardId={boardId} role={role} title={title} description={description} wordCount={wordCount} characterCount={characterCount}/>
-    </ClientSideSuspense>
+    <Editor key={role} boardId={boardId} role={role} title={title} description={description} wordCount={wordCount} characterCount={characterCount}/>
   );
 }
 
@@ -218,7 +216,9 @@ export function Editor({ boardId, role, title, description, wordCount, character
     };
 
     const onUpdate = ({ transaction }: EditorEvents["update"]) => {
-      if (transaction.getMeta("y-sync$")) {
+      const sync = transaction.getMeta("y-sync$");
+
+      if (sync && !sync.isUndoRedoOperation) {
         return;
       }
 
@@ -229,14 +229,20 @@ export function Editor({ boardId, role, title, description, wordCount, character
       timer = setTimeout(flush, STATS_DEBOUNCE_MS);
     };
 
-    editor.on("update", onUpdate);
-
-    return () => {
-      editor.off("update", onUpdate);
+    const flushPending = () => {
       if (timer) {
         clearTimeout(timer);
         flush();
       }
+    };
+
+    editor.on("update", onUpdate);
+    window.addEventListener("pagehide", flushPending);
+
+    return () => {
+      editor.off("update", onUpdate);
+      window.removeEventListener("pagehide", flushPending);
+      flushPending();
     }
 
   }, [editor, editable, boardId, wordCount, characterCount]);
@@ -274,11 +280,11 @@ function ReadOnlyBadge() {
 }
 
 // Prevents a matchesNode error on hot reloading
-EditorView.prototype.updateState = function updateState(state) {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-expect-error
-  if (!this.docView) return;
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-expect-error
-  this.updateStateInner(state, this.state.plugins != state.plugins);
-};
+if (process.env.NODE_ENV === "development") {
+  EditorView.prototype.updateState = function updateState(state) {
+    // @ts-expect-error docView is private
+    if (!this.docView) return;
+    // @ts-expect-error updateStateInner is private
+    this.updateStateInner(state, this.state.plugins != state.plugins);
+  }
+}

@@ -1,8 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import { RoomProvider } from "@liveblocks/react/suspense";
-import { ClientSideSuspense } from "@liveblocks/react";
+import { RoomProvider, ClientSideSuspense } from "@liveblocks/react/suspense";
 import { DocumentSpinner } from "@/board/primitives/Spinner";
 
 type Props = {
