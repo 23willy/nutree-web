@@ -10,6 +10,8 @@ import { AppProviders } from "@/app/providers";
 
 import { SettingsView } from "@/core/settings/views/SettingsView";
 
+import { STORAGE_KEYS } from "@/lib/storageKeys";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange
+            storageKey={STORAGE_KEYS.theme}
         >
             <AppProviders>
                 <main className="flex-1">

@@ -4,9 +4,7 @@ import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import type { LLMProvider } from "@/core/llm/types/providers";
 import React from "react";
 import {create} from "zustand";
-import { API_KEY_STORE_PERSIST_KEY } from "@/core/llm/constants";
-
-const SETTINGS_STORE_PERSIST_KEY = "settings-store";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 // Note: ai-spaghetticodeslob included, since this hydration race condition otherwise would have ended me lol
 
@@ -28,7 +26,7 @@ function isLocalStorageAllowed() {
     }
 
     try {
-        const raw = localStorage.getItem(SETTINGS_STORE_PERSIST_KEY);
+        const raw = localStorage.getItem(STORAGE_KEYS.settings);
 
         if (!raw) {
             return false;
@@ -72,7 +70,7 @@ export const useAPIKeyStore = create<APIKeyStoreState>()(
             clearAllAPIKeys: () => set({ apiKeys: {} }),
         }),
         {
-            name: API_KEY_STORE_PERSIST_KEY,
+            name: STORAGE_KEYS.apiKeys,
             storage: createJSONStorage(() => ({
                 getItem: (key) => {
                     if (!isLocalStorageAllowed()) {
@@ -102,7 +100,7 @@ export function useAPIKeySyncWithPermissions() {
     React.useEffect(() => {
         const applyPermission = (allowLocalStorage: boolean) => {
             if (!allowLocalStorage) {
-                localStorage.removeItem(API_KEY_STORE_PERSIST_KEY);
+                localStorage.removeItem(STORAGE_KEYS.apiKeys);
                 clearAllAPIKeys();
                 return;
             }

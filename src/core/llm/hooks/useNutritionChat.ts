@@ -22,7 +22,7 @@ export type ChatMessage = {
 
 // ─── Model availability cookies ───────────────────────────────────────────────
 
-const COOKIE_PREFIX = "nutri_model_down_";
+const COOKIE_PREFIX = "nutree_model_down_";
 
 function cookieKey(modelId: string) {
     return COOKIE_PREFIX + modelId.replace(/[^a-z0-9]/gi, "_");

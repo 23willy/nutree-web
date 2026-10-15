@@ -3,13 +3,12 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
-
-const CONSENT_KEY = "consent_decision";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 const TOAST_ID = "cookie-consent";
 
 export function useCookieConsent() {
     useEffect(() => {
-        if (localStorage.getItem(CONSENT_KEY)) return;
+        if (localStorage.getItem(STORAGE_KEYS.consent)) return;
 
         const timer = setTimeout(() => {
             toast("We use cookies", {
@@ -20,7 +19,7 @@ export function useCookieConsent() {
                 action: {
                     label: "Accept all",
                     onClick: () => {
-                        localStorage.setItem(CONSENT_KEY, "accepted");
+                        localStorage.setItem(STORAGE_KEYS.consent, "accepted");
                         const store = useSettingsStore.getState();
                         store.setAllowLocalStorage(true);
                         store.setAllowOptionalCookies(true);
@@ -31,7 +30,7 @@ export function useCookieConsent() {
                 cancel: {
                     label: "Essential only",
                     onClick: () => {
-                        localStorage.setItem(CONSENT_KEY, "essential");
+                        localStorage.setItem(STORAGE_KEYS.consent, "essential");
                         useSettingsStore.getState().setAllowLocalStorage(true);
                     },
                 },
