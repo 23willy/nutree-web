@@ -2,16 +2,14 @@ import { create } from "zustand";
 
 import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
 
-import { API_KEY_STORE_PERSIST_KEY } from "@/core/llm/constants";
 import { createMemoryStorage } from "@/lib/createMemoryStorage";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
 
 import { LOCALE_META, type LanguagePreference, LOCALES } from "@/locales/registry";
 
 export type { LanguagePreference } from "@/locales/registry";
 export type DisplayModeKey = "dark" | "light";
-
-const PERSIST_KEY = "settings-store";
 
 interface SettingsStoreState {
 
@@ -132,11 +130,10 @@ export const useSettingsStore = create<SettingsStoreState>()(
             setAllowLocalStorage: (allow) => {
                 if(!allow && typeof window !== "undefined") {
                     try {
-                        window.localStorage?.removeItem(PERSIST_KEY);
-                        window.localStorage?.removeItem(API_KEY_STORE_PERSIST_KEY);
-                        // TODO: import persist keys from UserStore/MapStore once circular dep is resolved
-                        window.localStorage?.removeItem("user-store");
-                        window.localStorage?.removeItem("mapStore");
+                        window.localStorage?.removeItem(STORAGE_KEYS.settings);
+                        window.localStorage?.removeItem(STORAGE_KEYS.apiKeys);
+                        window.localStorage?.removeItem(STORAGE_KEYS.user);
+                        window.localStorage?.removeItem(STORAGE_KEYS.map);
                         setOnboardingCompleteCookie(false);
                     } catch (error) {
                         console.warn("[SettingsStore] Failed to remove localStorage keys on opt-out:", error);
@@ -156,7 +153,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
             setSettingsDialogClosed: () => set({isSettingsDialogOpened: false}),
             }),
         {
-            name: PERSIST_KEY,
+            name: STORAGE_KEYS.settings,
             storage: settingsStorage,
 
             partialize: (state) => ({

@@ -13,10 +13,9 @@ import { BoardRole } from "@/board/types";
 import { isIntentionalExit, resetIntentionalExit } from "@/board/intentionalExit";
 
 import { toast } from "@/components/ui/sonner";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 const NOT_ALLOWED = 4001;
-
-const ROLE_CHANGED_KEY = "nutree:board-role-changed";
 
 type Props = { boardId: string, role: BoardRole };
 
@@ -60,7 +59,7 @@ export function BoardAccessGuard({ boardId, role }: Props) {
             const currentRole = await fetchOwnRole(boardId);
 
             if (currentRole !== role) {
-                sessionStorage.setItem(ROLE_CHANGED_KEY, "1");
+                sessionStorage.setItem(STORAGE_KEYS.boardRoleChanged, "1");
                 window.location.reload();
             }
 
@@ -80,8 +79,8 @@ export function BoardAccessGuard({ boardId, role }: Props) {
 
     // recheck when the tab becomes visible
     useEffect(() => {
-        if (sessionStorage.getItem(ROLE_CHANGED_KEY)) {
-            sessionStorage.removeItem(ROLE_CHANGED_KEY);
+        if (sessionStorage.getItem(STORAGE_KEYS.boardRoleChanged)) {
+            sessionStorage.removeItem(STORAGE_KEYS.boardRoleChanged);
             toast(t("board.roleChanged"));
         }
 

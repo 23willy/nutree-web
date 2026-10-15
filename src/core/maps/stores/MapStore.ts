@@ -2,6 +2,7 @@ import {create} from "zustand";
 import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
 
 import {createMemoryStorage} from "@/lib/createMemoryStorage";
+import {STORAGE_KEYS} from "@/lib/storageKeys";
 
 import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 
@@ -41,8 +42,6 @@ interface MapStoreState {
     clearSavedSupermarkets: () => void;
     reset: () => void;
 }
-
-const PERSIST_KEY = "mapStore";
 
 const mapStorage = createJSONStorage(() => createConditionalStorage());
 
@@ -140,7 +139,7 @@ export const useMapStore = create<MapStoreState>()(
             }),
         }),
         {
-            name: PERSIST_KEY,
+            name: STORAGE_KEYS.map,
             storage: mapStorage,
             partialize: (state) => ({
                 preferredCity: state.preferredCity,

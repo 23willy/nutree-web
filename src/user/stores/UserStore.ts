@@ -3,8 +3,7 @@ import {createJSONStorage, persist, StateStorage} from "zustand/middleware";
 import {createMemoryStorage} from "@/lib/createMemoryStorage";
 import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 import {setOnboardingCompleteCookie} from "@/core/auth/auth.constants";
-
-const PERSIST_KEY = "user-store";
+import {STORAGE_KEYS} from "@/lib/storageKeys";
 
 export type UserGender = "male" | "female" | "other";
 
@@ -110,7 +109,7 @@ export const useUserStore = create<UserStoreState>()(
             setOnboardingComplete: (value) => setOnboardingCompleteCookie(value),
         }),
         {
-            name: PERSIST_KEY,
+            name: STORAGE_KEYS.user,
             storage: userStorage,
         }
     )
