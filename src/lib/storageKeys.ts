@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
     map: "nutree_map",
     apiKeys: "nutree_api_keys",
     theme: "nutree_theme",
+    language: "nutree_language",
     boardRoleChanged: "nutree_board_role_changed",
 } as const;
 

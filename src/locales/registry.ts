@@ -58,6 +58,10 @@ export function resolveLocale(preference: LanguagePreference): Locale {
     return preference === "Default" ? BASE_LOCALE : preference;
 }
 
+export function isLanguagePreference(value: unknown): value is LanguagePreference {
+    return value === "Default" || LOCALES.includes(value as Locale);
+}
+
 export function messagesFor<N extends Namespace>(locale: Locale, namespace: N): Messages<N> {
     const base = namespaces[namespace].English;
 

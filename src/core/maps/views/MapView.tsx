@@ -5,7 +5,6 @@ import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@/c
 import type { FeatureCollection, Point } from "geojson";
 import { cn } from "@/lib/utils";
 
-import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { DEFAULT_CITY } from "@/core/maps/types/City";
 import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer";
@@ -25,7 +24,6 @@ interface MapViewProps {
 }
 
 export default function MapView({ className }: MapViewProps = {}) {
-    const settingsStore = useSettingsStore();
     const {
         supermarkets,
         setSupermarkets,
@@ -102,7 +100,6 @@ export default function MapView({ className }: MapViewProps = {}) {
             <Map
                 viewport={viewport}
                 onViewportChange={handleViewportChange}
-                theme={settingsStore.selectedDisplayMode === "dark" ? "dark" : "light"}
                 minZoom={6}
                 maxZoom={18}
             >

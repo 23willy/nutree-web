@@ -22,18 +22,13 @@ import { SettingsControlRow } from "@/core/settings/components/SettingsRow";
 import { useDisplayMode } from "@/core/settings/hooks/useDisplayMode";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
-import {
-    getEffectiveDisplayModeBool,
-    LANGUAGE_OPTIONS,
-    useSettingsStore,
-} from "@/core/settings/stores/SettingsStore";
+import { LANGUAGE_OPTIONS, useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
 const languageStartIcon = getIconElementType("globe");
 const languageEndIcon = getIconElementType("globe-editing");
 
 export function SettingsAppearanceGroup() {
-    const selectedDisplayMode = useSettingsStore((state) => state.selectedDisplayMode);
-    const { setDisplayMode } = useDisplayMode();
+    const { resolvedTheme, setDisplayMode } = useDisplayMode();
 
     const selectedLanguage = useSettingsStore((state) => state.selectedLanguage);
     const setSelectedLanguage = useSettingsStore((state) => state.setSelectedLanguage);
@@ -52,14 +47,14 @@ export function SettingsAppearanceGroup() {
                     <InteractiveIcon
                         startIcon={Sun}
                         endIcon={MoonStar}
-                        displayedState={getEffectiveDisplayModeBool(selectedDisplayMode)}
+                        displayedState={resolvedTheme === "dark"}
                     />
                 }
                 label={t?.displayMode?.title ?? ""}
                 description={t?.displayMode?.description ?? ""}
             >
                 <RadioGroup
-                    value={selectedDisplayMode}
+                    value={resolvedTheme}
                     onValueChange={(value) => {
                         if (value === "light" || value === "dark") {
                             try {

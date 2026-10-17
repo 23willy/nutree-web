@@ -6,15 +6,13 @@ import { createMemoryStorage } from "@/lib/createMemoryStorage";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
 
-import { LOCALE_META, type LanguagePreference, LOCALES } from "@/locales/registry";
+import { isLanguagePreference, LOCALE_META, type LanguagePreference, LOCALES } from "@/locales/registry";
 
 export type { LanguagePreference } from "@/locales/registry";
-export type DisplayModeKey = "dark" | "light";
 
 interface SettingsStoreState {
 
     // Appearance
-    selectedDisplayMode : DisplayModeKey;
     selectedLanguage: LanguagePreference;
 
     // Privacy
@@ -24,7 +22,6 @@ interface SettingsStoreState {
     allowServerSync: boolean;
 
     // Setters
-    setSelectedDisplayMode: (displayMode: DisplayModeKey) => void;
     setSelectedLanguage: (language: LanguagePreference) => void;
 
     setAllowOptionalCookies: (allow: boolean) => void;
@@ -53,19 +50,6 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
     },
     ...LOCALES.map((locale) => ({ value: locale, label: LOCALE_META[locale].endonym }))
 ]
-
-export function getEffectiveDisplayModeBool(displayMode: DisplayModeKey) {
-    if (displayMode === "dark") return true;
-    if (displayMode === "light") return false;
-
-    // does this even work lol?
-    if (typeof window !== "undefined" && window.matchMedia) {
-        return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-
-    return false;
-
-}
 
 // StateStorage that conditionally uses localStorage based on user consent and availability
 export function createConditionalStorage(): StateStorage {
@@ -111,19 +95,35 @@ export function createConditionalStorage(): StateStorage {
 
 const settingsStorage = createJSONStorage(() => createConditionalStorage());
 
+// language lives in its own key outside the consent gate: a picked preference without an identifier needs no consent (§ 25 Abs. 2 Nr. 2 TDDDG).
+function readLanguage(): LanguagePreference {
+    if (typeof window === "undefined") return "Default";
+    try {
+        const value = window.localStorage.getItem(STORAGE_KEYS.language);
+        return isLanguagePreference(value) ? value : "Default";
+    } catch {
+        return "Default";
+    }
+}
+
 // Zustand store
 export const useSettingsStore = create<SettingsStoreState>()(
     persist(
         (set) => ({
-            selectedDisplayMode: "dark",
-            selectedLanguage: "Default",
+            selectedLanguage: readLanguage(),
             allowOptionalCookies: false,
             allowAnalytics: false,
             allowLocalStorage: false,
             allowServerSync: false,
 
-            setSelectedDisplayMode: (displayMode) => set({selectedDisplayMode: displayMode}),
-            setSelectedLanguage: (language) => set({selectedLanguage: language}),
+            setSelectedLanguage: (language) => {
+                try {
+                    window.localStorage.setItem(STORAGE_KEYS.language, language);
+                } catch (error) {
+                    console.warn("[SettingsStore] Failed to store language:", error);
+                }
+                set({selectedLanguage: language});
+            },
             setAllowOptionalCookies: (allow: boolean) => {set({allowOptionalCookies: allow});
             },
             setAllowAnalytics: (allow: boolean) => set({allowAnalytics: allow}),
@@ -157,8 +157,6 @@ export const useSettingsStore = create<SettingsStoreState>()(
             storage: settingsStorage,
 
             partialize: (state) => ({
-                selectedDisplayMode: state.selectedDisplayMode,
-                selectedLanguage: state.selectedLanguage,
                 allowOptionalCookies: state.allowOptionalCookies,
                 allowAnalytics: state.allowAnalytics,
                 allowLocalStorage: state.allowLocalStorage,
@@ -168,6 +166,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
             merge: (persistedState, currentState) => ({
                 ...currentState,
                 ...(persistedState as Partial<SettingsStoreState>),
+                selectedLanguage: currentState.selectedLanguage,
                 isSettingsDialogOpened: false
             })
 
