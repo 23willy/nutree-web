@@ -7,9 +7,11 @@ import {STORAGE_KEYS} from "@/lib/storageKeys";
 
 export type UserGender = "male" | "female" | "other";
 
-export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
+export const ACTIVITY_LEVELS = ["sedentary", "light", "moderate", "active", "very_active"] as const;
+export type ActivityLevel = typeof ACTIVITY_LEVELS[number];
 
-export type WeightGoal = "lose" | "maintain" | "gain";
+export const WEIGHT_GOALS = ["lose", "maintain", "gain"] as const;
+export type WeightGoal = typeof WEIGHT_GOALS[number];
 
 export type NutritionGoal = "healthy" | "sustainable" | "cheap";
 

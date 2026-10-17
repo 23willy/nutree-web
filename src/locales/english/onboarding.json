@@ -36,6 +36,7 @@
       }
     },
     "step2Body": {
+      "unitLabel": "Unit",
       "weight": {
         "label": "Weight",
         "placeholder": "Enter your weight (kg)...",
@@ -49,6 +50,7 @@
         "errorMax": "Please enter a valid height (max 260 cm)."
       },
       "activityLevel": {
+        "title": "Activity",
         "label": "Activity Level",
         "error": "Please select your activity level.",
         "options": {

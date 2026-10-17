@@ -1,26 +1,25 @@
 "use client";
 
 import {z} from "zod";
-import {type ActivityLevel, WeightGoal} from "@/user/stores/UserStore";
+import {ACTIVITY_LEVELS, WEIGHT_GOALS} from "@/user/stores/UserStore";
 import {MutableRefObject, useEffect} from "react";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/hooks/useZodForm";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
-import {Input} from "@/components/ui/input";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
+import {Slider} from "@/components/ui/slider";
+import {Controller} from "react-hook-form";
+import {UnitInput} from "@/components/UnitInput";
 
 const s = onboardingJson.onboarding.step2Body;
 
 const stepSchema = z.object({
-    weight: z.coerce.number().min(30, s.weight.errorMin).max(300, s.weight.errorMax),
-    height: z.coerce.number().min(60, s.height.errorMin).max(260, s.height.errorMax),
-    activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"], { message: s.activityLevel.error }),
-    selectedWeightGoal: z.enum(["lose", "maintain", "gain"]),
+    weight: z.coerce.number({ error: s.weight.errorMin }).min(30, s.weight.errorMin).max(300, s.weight.errorMax),
+    height: z.coerce.number({ error: s.height.errorMin }).min(60, s.height.errorMin).max(260, s.height.errorMax),
+    activityLevel: z.enum(ACTIVITY_LEVELS, { message: s.activityLevel.error }),
+    selectedWeightGoal: z.enum(WEIGHT_GOALS),
 })
-
-const ACTIVITY_LEVELS: ActivityLevel[] = ["sedentary", "light", "moderate", "active", "very_active"];
-const WEIGHT_GOALS: WeightGoal[] = ["lose", "maintain", "gain"];
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
@@ -36,8 +35,8 @@ export default function Step2Body({validateRef}: Props) {
     const form = useZodForm(stepSchema, {
         weight: weight ?? undefined,
         height: height ?? undefined,
-        activityLevel: activityLevel ?? undefined,
-        selectedWeightGoal: selectedWeightGoal ?? undefined
+        activityLevel: activityLevel ?? "moderate",
+        selectedWeightGoal: selectedWeightGoal ?? "maintain"
     });
 
     useEffect(() => {
@@ -55,35 +54,22 @@ export default function Step2Body({validateRef}: Props) {
             <div>
                 <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel htmlFor="weight">{t?.weight.label}</FieldLabel>
-                        <Input
-                            id="weight"
-                            type="number"
-                            min={30}
-                            max={300}
-                            placeholder={t?.weight.placeholder}
-                            {...form.register("weight")}
-                        />
-                        <FieldError errors={[
-                            form.formState.errors.weight && {
-                                message: ({
-                                    [s.weight.errorMin]: t?.weight.errorMin,
-                                    [s.weight.errorMax]: t?.weight.errorMax,
-                                } as Record<string, string | undefined>)[form.formState.errors.weight.message ?? ''] ?? form.formState.errors.weight.message
-                            }
-                        ]} />
-                    </Field>
-                </div>
-                <div className="flex flex-col gap-2 mb-3">
-                    <Field>
                         <FieldLabel htmlFor="height">{t?.height.label}</FieldLabel>
-                        <Input
-                            id="height"
-                            type="number"
-                            min={60}
-                            max={260}
-                            placeholder={t?.height.placeholder}
-                            {...form.register("height")}
+                        <Controller
+                            control={form.control}
+                            name="height"
+                            render={({ field, fieldState }) => (
+                                <UnitInput
+                                    id="height"
+                                    units={["cm", "ftin"]}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    placeholder={t?.height.placeholder}
+                                    unitAriaLabel={t?.unitLabel}
+                                    invalid={fieldState.invalid}
+                                />
+                            )}
                         />
                         <FieldError errors={[
                             form.formState.errors.height && {
@@ -95,48 +81,58 @@ export default function Step2Body({validateRef}: Props) {
                         ]} />
                     </Field>
                 </div>
-                <div className="flex flex-col gap-2 mb-2">
+                <div className="flex flex-col gap-2 mb-3">
                     <Field>
-                        <FieldLabel>{t?.activityLevel.label}</FieldLabel>
-                        <div className="flex gap-2">
-                            {ACTIVITY_LEVELS.map((value) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    onClick={() => form.setValue("activityLevel", value, { shouldValidate: true })}
-                                    className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        form.watch("activityLevel") === value
-                                            ? "bg-primary text-primary-foreground border-primary"
-                                            : "border-border text-muted-foreground hover:border-primary"
-                                    }`}
-                                >
-                                    {t?.activityLevel.options[value]}
-                                </button>
-                            ))}
-                        </div>
-                        <FieldError errors={[form.formState.errors.activityLevel && { message: t?.activityLevel.error }]} />
+                        <FieldLabel htmlFor="weight">{t?.weight.label}</FieldLabel>
+                        <Controller
+                            control={form.control}
+                            name="weight"
+                            render={({ field, fieldState }) => (
+                                <UnitInput
+                                    id="weight"
+                                    units={["kg", "lb"]}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    placeholder={t?.weight.placeholder}
+                                    unitAriaLabel={t?.unitLabel}
+                                    invalid={fieldState.invalid}
+                                />
+                            )}
+                        />
+                        <FieldError errors={[
+                            form.formState.errors.weight && {
+                                message: ({
+                                    [s.weight.errorMin]: t?.weight.errorMin,
+                                    [s.weight.errorMax]: t?.weight.errorMax,
+                                } as Record<string, string | undefined>)[form.formState.errors.weight.message ?? ''] ?? form.formState.errors.weight.message
+                            }
+                        ]} />
+                        <Slider
+                            label={t?.weightGoal.label}
+                            min={0}
+                            max={WEIGHT_GOALS.length - 1}
+                            step={1}
+                            value={WEIGHT_GOALS.indexOf(form.watch("selectedWeightGoal"))}
+                            onChange={(i) => form.setValue("selectedWeightGoal", WEIGHT_GOALS[i as number], { shouldValidate: true })}
+                            formatValue={(i) => t?.weightGoal.options[WEIGHT_GOALS[i]] ?? ""}
+                            className="h-9"
+                        />
                     </Field>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 mb-2">
                     <Field>
-                        <FieldLabel>{t?.weightGoal.label}</FieldLabel>
-                        <div className="flex gap-2">
-                            {WEIGHT_GOALS.map((value) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    onClick={() => form.setValue("selectedWeightGoal", value, { shouldValidate: true })}
-                                    className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        form.watch("selectedWeightGoal") === value
-                                            ? "bg-primary text-primary-foreground border-primary"
-                                            : "border-border text-muted-foreground hover:border-primary"
-                                    }`}
-                                >
-                                    {t?.weightGoal.options[value]}
-                                </button>
-                            ))}
-                        </div>
-                        <FieldError errors={[form.formState.errors.selectedWeightGoal]} />
+                        <FieldLabel>{t?.activityLevel.title}</FieldLabel>
+                        <Slider
+                            label={t?.activityLevel.label}
+                            min={0}
+                            max={ACTIVITY_LEVELS.length - 1}
+                            step={1}
+                            value={ACTIVITY_LEVELS.indexOf(form.watch("activityLevel"))}
+                            onChange={(i) => form.setValue("activityLevel", ACTIVITY_LEVELS[i as number], { shouldValidate: true })}
+                            formatValue={(i) => t?.activityLevel.options[ACTIVITY_LEVELS[i]] ?? ""}
+                            className="h-9"
+                        />
                     </Field>
                 </div>
             </div>

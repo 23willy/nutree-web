@@ -9,7 +9,6 @@ import {
     SelectContent,
     SelectItem,
     SelectTrigger,
-    SelectValue,
 } from "@/components/ui/select";
 import { motion } from "motion/react";
 import type { RecipeIngredient } from "../stores/RecipeStore";
@@ -132,11 +131,10 @@ export function RecipeIngredientPicker({
                     />
                     <Select value={unit} onValueChange={setUnit}>
                         <SelectTrigger className="w-28 bg-foreground/3 border-foreground/10">
-                            <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            {UNITS.map((u) => (
-                                <SelectItem key={u} value={u}>{u}</SelectItem>
+                            {UNITS.map((u, index) => (
+                                <SelectItem key={u} index={index} value={u}>{u}</SelectItem>
                             ))}
                         </SelectContent>
                     </Select>

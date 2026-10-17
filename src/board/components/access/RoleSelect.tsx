@@ -3,7 +3,7 @@ import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { AssignableRole } from "@/board/types";
 import { roleSchema } from "@/board/board.schemas";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 
 const ROLE_OPTIONS: AssignableRole[] = ["editor", "viewer"];
 
@@ -21,6 +21,7 @@ export function RoleSelect({ value, onChange, disabled, label }: Props) {
         <Select
             value={value}
             disabled={disabled}
+            size="compact"
             onValueChange={(next) => {
                 const parsed = roleSchema.safeParse(next);
                 if (parsed.success) {
@@ -28,12 +29,10 @@ export function RoleSelect({ value, onChange, disabled, label }: Props) {
                 }
             }}
         >
-            <SelectTrigger size="sm" className="w-auto min-w-32 shrink-0" aria-label={label}>
-                <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper" side="bottom" align="start" avoidCollisions={false}>
-                {ROLE_OPTIONS.map((option) => (
-                    <SelectItem key={option} value={option}>
+            <SelectTrigger className="h-8 w-auto min-w-32 shrink-0" aria-label={label} />
+            <SelectContent>
+                {ROLE_OPTIONS.map((option, index) => (
+                    <SelectItem key={option} index={index} value={option}>
                         {t(`access.roles.${option}`)}
                     </SelectItem>
                 ))}
