@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { MoonStar, Sun } from "lucide-react";
+import {Globe, SunMoon} from "lucide-react";
 
 import { CommandGroup } from "@/components/ui/command";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -13,27 +12,20 @@ import {
     SelectItem,
     SelectLabel,
     SelectTrigger,
-    SelectValue,
 } from "@/components/ui/select";
 
-import { getIconElementType } from "@/components/Icon";
-import { InteractiveIcon } from "@/components/InteractiveIcon";
 import { SettingsControlRow } from "@/core/settings/components/SettingsRow";
 import { useDisplayMode } from "@/core/settings/hooks/useDisplayMode";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
 import { LANGUAGE_OPTIONS, useSettingsStore } from "@/core/settings/stores/SettingsStore";
-
-const languageStartIcon = getIconElementType("globe");
-const languageEndIcon = getIconElementType("globe-editing");
+import { isLanguagePreference } from "@/locales/registry";
 
 export function SettingsAppearanceGroup() {
     const { resolvedTheme, setDisplayMode } = useDisplayMode();
 
     const selectedLanguage = useSettingsStore((state) => state.selectedLanguage);
     const setSelectedLanguage = useSettingsStore((state) => state.setSelectedLanguage);
-
-    const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
 
     const { translations } = useTranslation("settings");
     const t = translations.appearance;
@@ -43,13 +35,7 @@ export function SettingsAppearanceGroup() {
             <SettingsControlRow
                 group={t?.title ?? ""}
                 keywords={settingsSearchTerm("appearance.displayMode", "light", "dark", t?.displayMode?.light, t?.displayMode?.dark)}
-                icon={
-                    <InteractiveIcon
-                        startIcon={Sun}
-                        endIcon={MoonStar}
-                        displayedState={resolvedTheme === "dark"}
-                    />
-                }
+                icon={<SunMoon className="size-4"></SunMoon>}
                 label={t?.displayMode?.title ?? ""}
                 description={t?.displayMode?.description ?? ""}
             >
@@ -80,33 +66,26 @@ export function SettingsAppearanceGroup() {
             <SettingsControlRow
                 group={t?.title ?? ""}
                 keywords={settingsSearchTerm("appearance.language", ...LANGUAGE_OPTIONS.flatMap((option) => [option.value, option.label]))}
-                icon={
-                    <InteractiveIcon
-                        easing="smooth"
-                        startIcon={languageStartIcon}
-                        endIcon={languageEndIcon}
-                        displayedState={languageSelectOpen}
-                    />
-                }
+                icon={<Globe className="size-4"></Globe>}
                 label={t?.language?.title ?? ""}
                 description={t?.language?.description ?? ""}
             >
                 <Select
                     value={selectedLanguage}
-                    onOpenChange={setLanguageSelectOpen}
-                    open={languageSelectOpen}
-                    onValueChange={setSelectedLanguage}
+                    onValueChange={(value) => {
+                        if (isLanguagePreference(value)) {
+                            setSelectedLanguage(value);
+                        }
+                    }}
+                    size={"compact"}
                 >
-                    <SelectTrigger className="h-8 text-sm">
-                        <SelectValue>
-                            {LANGUAGE_OPTIONS.find((l) => l.value === selectedLanguage)?.label || t?.language?.placeholder}
-                        </SelectValue>
+                    <SelectTrigger placeholder={t?.language?.placeholder}>
                     </SelectTrigger>
-                    <SelectContent position="popper">
+                    <SelectContent>
                         <SelectGroup>
                             <SelectLabel>{t?.language?.menuTitle}</SelectLabel>
-                            {LANGUAGE_OPTIONS.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
+                            {LANGUAGE_OPTIONS.map((option, index) => (
+                                <SelectItem key={option.value} index={index} value={option.value}>
                                     {option.label}
                                 </SelectItem>
                             ))}

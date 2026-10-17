@@ -36,6 +36,7 @@
       }
     },
     "step2Body": {
+      "unitLabel": "Einheit",
       "weight": {
         "label": "Gewicht",
         "placeholder": "Gewicht eingeben (in kg)...",
@@ -49,6 +50,7 @@
         "errorMax": "Bitte gib eine gültige Größe ein (max. 260 cm)."
       },
       "activityLevel": {
+        "title": "Aktivität",
         "label": "Aktivitätsniveau",
         "error": "Bitte wähle dein Aktivitätsniveau aus.",
         "options": {
