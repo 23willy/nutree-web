@@ -4,7 +4,7 @@ import React from "react";
 import { ExternalLink, Lock } from "lucide-react";
 
 import { CommandItem } from "@/components/ui/command";
-import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
+import { useTheme } from "next-themes";
 import ShinyText from "@/components/effects/ShinyText";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +84,7 @@ export function SettingsToggleRow({
     onSelect,
     privacyHref,
 }: SettingsToggleRowProps) {
-    const isDark = useSettingsStore((s) => s.selectedDisplayMode) === "dark";
+    const isDark = useTheme().resolvedTheme === "dark";
     const isActive = active && !disabled;
 
     return (

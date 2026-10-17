@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "motion/react"
 import { Map, MapControls, MapMarker, MarkerContent } from "@/core/maps/components/map"
-import { useSettingsStore } from "@/core/settings/stores/SettingsStore"
 import { City, DEFAULT_CITY } from "@/core/maps/types/City"
 import type { MapRef } from "@/core/maps/components/map"
 import { RadiusCircleLayer } from "@/core/maps/components/RadiusCircleLayer"
@@ -70,7 +69,6 @@ function RadiusSlider({ value, onChange }: { value: number; onChange: (r: number
 }
 
 export function LocationPicker({ city, onLocationChange, className }: LocationPickerProps) {
-    const settingsStore = useSettingsStore()
     const containerRef = useRef<HTMLDivElement>(null)
     const mapRef = useRef<MapRef>(null)
 
@@ -274,7 +272,6 @@ export function LocationPicker({ city, onLocationChange, className }: LocationPi
                     <Map
                         ref={mapRef}
                         viewport={{ center: activeCity.center, zoom: activeCity.zoom ?? 12 }}
-                        theme={settingsStore.selectedDisplayMode === "dark" ? "dark" : "light"}
                         minZoom={10}
                         maxZoom={18}
                     >
