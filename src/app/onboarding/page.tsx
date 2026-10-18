@@ -1,9 +1,11 @@
-"use client";
-
 import OnboardingView from "@/user/onboarding/views/OnboardingView";
+import {getSessionUser} from "@/core/auth/session.server";
 
-export default function Page() {
+// async so name field in the can be prefilled
+export default async function Page() {
+    const user = await getSessionUser();
+
     return (
-        <OnboardingView></OnboardingView>
+        <OnboardingView accountName={user?.name ?? ""}></OnboardingView>
     )
 }

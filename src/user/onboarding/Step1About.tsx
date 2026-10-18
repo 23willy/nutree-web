@@ -11,11 +11,12 @@ import {HoverCard, HoverCardContent, HoverCardTrigger} from "@/components/ui/hov
 import {Info} from "lucide-react";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
+import {changeNameSchema} from "@/core/auth/auth.schemas";
 
 const s = onboardingJson.onboarding.step1About;
 
 const stepSchema = z.object({
-    name: z.string().min(1, s.name.error).regex(/^[a-zA-ZÄÖÜäöüß\s'-]+$/, s.name.errorInvalid),
+    name: changeNameSchema.shape.name,
     age: z.coerce.number().min(1, s.age.errorRequired).min(16, s.age.errorMin).max(140, s.age.errorMax),
     gender: z.enum(["male", "female", "other"] as const, { message: s.gender.error })
 })
@@ -28,9 +29,10 @@ const GENDERS: { value: UserGender, label: string }[] = [
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
+    accountName: string
 }
 
-export default function Step1About({ validateRef }: Props) {
+export default function Step1About({ validateRef, accountName }: Props) {
     const { name, age, gender } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
 
@@ -38,7 +40,7 @@ export default function Step1About({ validateRef }: Props) {
     const t = translations.onboarding?.step1About;
 
     const form = useZodForm(stepSchema, {
-        name: name ?? "",
+        name: name ?? accountName,
         age: age ?? undefined,
         gender: gender ?? undefined
     });
@@ -55,8 +57,8 @@ export default function Step1About({ validateRef }: Props) {
 
     return (
         <div>
-            <div>
-                <div className="flex flex-col gap-2 mb-2">
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel htmlFor="name">{t?.name.label}</FieldLabel>
                         <Input
@@ -67,14 +69,14 @@ export default function Step1About({ validateRef }: Props) {
                         />
                         <FieldError errors={[
                             form.formState.errors.name && {
-                                message: form.formState.errors.name.type === 'invalid_string'
-                                    ? t?.name.errorInvalid
+                                message: form.formState.errors.name.type === 'too_big'
+                                    ? t?.name.errorMax
                                     : t?.name.error
                             }
                         ]} />
                     </Field>
                 </div>
-                <div className="flex flex-col gap-2 mb-3">
+                <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel htmlFor="age">{t?.age.label}</FieldLabel>
                         <Input
