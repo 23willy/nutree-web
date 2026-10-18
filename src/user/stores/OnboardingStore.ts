@@ -32,9 +32,10 @@ const initialState: OnboardingData = {
 
     selectedWeightGoal: null,
     nutritionGoals: [],
-    nutritionPreferences: [],
+    diet: null,
+    foodPreferences: { love: [], ratherNot: [], never: [] },
+    servings: null,
     weeklyBudget: null,
-    householdSize: null,
 
     // Onboarding specific data
     selectedCity: DEFAULT_CITY,

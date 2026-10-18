@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
-import { useUserStore } from "@/user/stores/UserStore";
+import { useUserStore, type FoodPreferences } from "@/user/stores/UserStore";
 import { createProviderClient, getDefaultModelId, getModel, getProviderForModel, PROVIDER_MODELS } from "@/core/llm/models";
 import { PROVIDER_CONFIG } from "@/core/llm/types/providers";
 import type { LLMChatMessage } from "@/core/llm/types/llm";
@@ -78,7 +78,8 @@ function classifyError(err: unknown, modelId: string): string {
 
 function buildSystemPrompt(profile: {
     name: string | null;
-    nutritionPreferences: string[];
+    diet: string | null;
+    foodPreferences: FoodPreferences;
     selectedWeightGoal: string | null;
     nutritionGoals: string[];
 }): string {
@@ -86,7 +87,10 @@ function buildSystemPrompt(profile: {
 
     if (profile.name) ctx.push(`The user's name is ${profile.name}.`);
     if (profile.selectedWeightGoal) ctx.push(`Their weight goal is to ${profile.selectedWeightGoal} weight.`);
-    if (profile.nutritionPreferences.length) ctx.push(`Dietary preferences: ${profile.nutritionPreferences.join(", ")}.`);
+    if (profile.diet) ctx.push(`Diet: ${profile.diet}.`);
+    if (profile.foodPreferences.never.length) ctx.push(`Never use: ${profile.foodPreferences.never.join(", ")}.`);
+    if (profile.foodPreferences.ratherNot.length) ctx.push(`Avoid if possible: ${profile.foodPreferences.ratherNot.join(", ")}.`);
+    if (profile.foodPreferences.love.length) ctx.push(`Loves: ${profile.foodPreferences.love.join(", ")}.`);
     if (profile.nutritionGoals.length) ctx.push(`Nutrition goals: ${profile.nutritionGoals.join(", ")}.`);
 
     return ctx.join("\n");
@@ -145,7 +149,7 @@ export function useNutritionChat(): NutritionChatState {
     }, [apiKeys]);
 
     const getAPIKey = useAPIKeyStore((state) => state.getAPIKey);
-    const { name, nutritionPreferences, selectedWeightGoal, nutritionGoals } = useUserStore();
+    const { name, diet, foodPreferences, selectedWeightGoal, nutritionGoals } = useUserStore();
 
     const clearPendingRecipe = useCallback(() => setPendingRecipe(null), []);
     const disableExport = useCallback(() => setCanExport(false), []);
@@ -208,7 +212,8 @@ export function useNutritionChat(): NutritionChatState {
                     messages: historyRef.current,
                     systemPrompt: buildSystemPrompt({
                         name,
-                        nutritionPreferences,
+                        diet,
+                        foodPreferences,
                         selectedWeightGoal,
                         nutritionGoals,
                     }),
@@ -254,7 +259,7 @@ export function useNutritionChat(): NutritionChatState {
                 setIsExporting(false);
             }
         },
-        [getAPIKey, selectedModel, name, nutritionPreferences, selectedWeightGoal, nutritionGoals]
+        [getAPIKey, selectedModel, name, diet, foodPreferences, selectedWeightGoal, nutritionGoals]
     );
 
     const clearChat = useCallback(() => {

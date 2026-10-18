@@ -33,8 +33,8 @@ export function useChatInput(sendMessage: NutritionChatState["sendMessage"]) {
         name: s.name, age: s.age, gender: s.gender,
         weight: s.weight, height: s.height, activityLevel: s.activityLevel,
         selectedWeightGoal: s.selectedWeightGoal, nutritionGoals: s.nutritionGoals,
-        nutritionPreferences: s.nutritionPreferences, weeklyBudget: s.weeklyBudget,
-        householdSize: s.householdSize,
+        diet: s.diet, foodPreferences: s.foodPreferences,
+        servings: s.servings, weeklyBudget: s.weeklyBudget,
     })));
 
     // Close the dropdowns on outside clicks (the toggle buttons handle themselves)

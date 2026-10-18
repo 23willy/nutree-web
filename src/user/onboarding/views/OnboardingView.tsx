@@ -36,7 +36,11 @@ export default function OnboardingView({ accountName }: Props) {
     const handleBeforeNext = async (goNext: () => void) => {
         if (!validateRef.current) { goNext(); return }
         const valid = await validateRef.current()
-        if (valid) goNext()
+        if (valid) { goNext(); return }
+        requestAnimationFrame(() => {
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.querySelector('[data-slot="field-error"]')?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        });
     }
 
     const handleComplete = () => {
@@ -90,6 +94,7 @@ export default function OnboardingView({ accountName }: Props) {
                     initialStep={1}
                     onBeforeNext={handleBeforeNext}
                     onFinalStepCompleted={handleComplete}
+                    contentClassName="h-[26rem]"
                     nextButtonText={translations.onboarding?.nextStepButtonLabel}
                     completeButtonText={!allowLocalStorage && !showStorageChoice ? translations.onboarding?.nextStepButtonLabel : undefined}
                     backButtonText={translations.onboarding?.previousStepButtonLabel}
