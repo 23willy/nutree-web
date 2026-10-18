@@ -2,6 +2,7 @@ import {roundTo, splitInches, UnitId, UNITS} from "@/lib/units";
 import {useState} from "react";
 import {Select, SelectContent, SelectItem, SelectTrigger} from "@/components/ui/select";
 import {cn} from "@/lib/utils";
+import {fieldFrameClass} from "@/components/ui/input";
 
 interface Props {
     id?: string;
@@ -15,8 +16,8 @@ interface Props {
     invalid?: boolean;
 }
 
-const fieldClass = "h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground md:text-sm";
-const suffixClass = "shrink-0 pr-3 text-sm text-muted-foreground";
+const fieldClass = "h-full min-w-0 flex-1 bg-transparent px-2.5 outline-none placeholder:text-muted-foreground";
+const suffixClass = "shrink-0 pr-2.5 text-muted-foreground";
 
 // turns a base value into the text fields for a unit
 function toDraft(value: number | undefined, unit: UnitId): string[] {
@@ -69,9 +70,9 @@ export function UnitInput({ id, value, onChange, onBlur, units, labels, unitAria
     return (
         <div
             className={cn(
-                "flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow]",
-                "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
-                invalid && "border-destructive dark:ring-destructive/40"
+                fieldFrameClass,
+                "flex items-center focus-within:bg-card",
+                invalid && "ring-destructive/50"
             )}
         >
             {unit === "ftin" ? (

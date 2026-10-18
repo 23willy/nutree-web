@@ -674,4 +674,13 @@ h3.tiptap-heading + h2.tiptap-heading {
   ::-webkit-scrollbar-thumb:active {
     background-color: rgb(var(--overlay) / 0.16);
   }
+}  @property --sf-start {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+  @property --sf-end {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
 }

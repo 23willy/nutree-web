@@ -89,30 +89,55 @@
         "options": {
           "healthy": "Healthy",
           "sustainable": "Sustainable",
-          "cheap": "Cheap"
+          "high-protein": "High protein",
+          "low-carb": "Low carb"
         }
       },
-      "nutritionPreferences": {
-        "label": "Your preferences",
+      "diet": {
+        "label": "Your diet",
         "options": {
-          "vegetarian": "Vegetarian",
-          "vegan": "Vegan",
+          "omnivore": "Everything",
           "pescetarian": "Pescetarian",
-          "gluten-free": "Gluten-free",
-          "dairy-free": "Dairy-free"
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan"
         }
+      },
+      "foodPreferences": {
+        "label": "Your taste",
+        "hint": "Tap a food to switch between like, dislike and hate",
+        "addPlaceholder": "Search or add a food...",
+        "add": "Add",
+        "remove": "Remove",
+        "noMatch": "Nothing found.",
+        "levels": {
+          "love": "Like",
+          "ratherNot": "Dislike",
+          "never": "Hate it"
+        },
+        "items": {
+          "gluten": "Gluten",
+          "dairy": "Dairy",
+          "eggs": "Eggs",
+          "nuts": "Nuts",
+          "fish": "Fish",
+          "shellfish": "Shellfish",
+          "mushrooms": "Mushrooms",
+          "coriander": "Coriander",
+          "olives": "Olives",
+          "onions": "Onions",
+          "garlic": "Garlic",
+          "spicy": "Spicy food"
+        }
+      },
+      "servings": {
+        "title": "Usually cooking for",
+        "label": "People"
       },
       "weeklyBudget": {
-        "label": "Your budget",
+        "label": "Weekly grocery budget",
         "placeholder": "Estimated weekly budget...",
         "errorMin": "Please enter a budget of at least €10.",
         "errorMax": "Please enter a budget of at most €10,000."
-      },
-      "householdSize": {
-        "label": "Household size",
-        "placeholder": "Number of people in your household...",
-        "errorMin": "Household size must be at least 1.",
-        "errorMax": "Household size cannot exceed 50."
       }
     },
     "step4City": {

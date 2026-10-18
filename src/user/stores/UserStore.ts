@@ -13,9 +13,20 @@ export type ActivityLevel = typeof ACTIVITY_LEVELS[number];
 export const WEIGHT_GOALS = ["lose", "maintain", "gain"] as const;
 export type WeightGoal = typeof WEIGHT_GOALS[number];
 
-export type NutritionGoal = "healthy" | "sustainable" | "cheap";
+export const NUTRITION_GOALS = ["healthy", "sustainable", "high-protein", "low-carb"] as const;
+export type NutritionGoal = typeof NUTRITION_GOALS[number];
 
-export type NutritionPreference = "vegetarian" | "vegan" | "pescetarian" | "gluten-free" | "dairy-free";
+export const DIETS = ["omnivore", "pescetarian", "vegetarian", "vegan"] as const;
+export type Diet = typeof DIETS[number];
+
+// built-in foods are stored by their english key, custom ones as typed.
+export interface FoodPreferences {
+    love: string[],
+    ratherNot: string[],
+    never: string[],
+}
+
+export const MAX_SERVINGS = 6;
 
 export interface UserProfile {
     // Personal Information / About you
@@ -31,9 +42,10 @@ export interface UserProfile {
     // Nutrition Goals and Preferences / Your Goals and Preferences
     selectedWeightGoal: WeightGoal | null,
     nutritionGoals: NutritionGoal[],
-    nutritionPreferences: NutritionPreference[],
+    diet: Diet | null,
+    foodPreferences: FoodPreferences,
+    servings: number | null,
     weeklyBudget: number | null,
-    householdSize: number | null,
 }
 
 interface UserActions {
@@ -55,9 +67,10 @@ const initialState: UserProfile = {
 
     selectedWeightGoal: null,
     nutritionGoals: [],
-    nutritionPreferences: [],
+    diet: null,
+    foodPreferences: { love: [], ratherNot: [], never: [] },
+    servings: null,
     weeklyBudget: null,
-    householdSize: null,
 }
 
 // StateStorage that conditionally uses localStorage based on user consent and availability

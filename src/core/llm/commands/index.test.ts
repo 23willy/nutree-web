@@ -14,9 +14,10 @@ const EMPTY_PROFILE: UserProfile = {
     activityLevel: null,
     selectedWeightGoal: null,
     nutritionGoals: [],
-    nutritionPreferences: [],
+    diet: null,
+    foodPreferences: { love: [], ratherNot: [], never: [] },
+    servings: null,
     weeklyBudget: null,
-    householdSize: null,
 };
 
 const byPrefix = (prefix: string) => commands.find((c) => c.prefix === prefix)!;

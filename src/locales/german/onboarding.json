@@ -87,32 +87,57 @@
         "label": "Deine Ziele",
         "error": "Bitte wähle mindestens ein Ziel aus.",
         "options": {
-          "healthy": "Gesunde Ernährung",
-          "sustainable": "Nachhaltig Ernährung",
-          "cheap": "Günstige Ernährung"
+          "healthy": "Gesund",
+          "sustainable": "Nachhaltig",
+          "high-protein": "Proteinreich",
+          "low-carb": "Low Carb"
         }
       },
-      "nutritionPreferences": {
-        "label": "Deine Präferenzen",
+      "diet": {
+        "label": "Deine Ernährungsweise",
         "options": {
-          "vegetarian": "Vegetarisch",
-          "vegan": "Vegan",
+          "omnivore": "Alles",
           "pescetarian": "Pescetarisch",
-          "gluten-free": "Glutenfrei",
-          "dairy-free": "Laktosefrei"
+          "vegetarian": "Vegetarisch",
+          "vegan": "Vegan"
         }
+      },
+      "foodPreferences": {
+        "label": "Dein Geschmack",
+        "hint": "Tippe ein Lebensmittel an, um zwischen „Mag ich“, „Mag ich nicht“ und „Hasse ich“ zu wechseln",
+        "addPlaceholder": "Lebensmittel suchen oder hinzufügen...",
+        "add": "Hinzufügen",
+        "remove": "Entfernen",
+        "noMatch": "Nichts gefunden.",
+        "levels": {
+          "love": "Mag ich",
+          "ratherNot": "Mag ich nicht",
+          "never": "Hasse ich"
+        },
+        "items": {
+          "gluten": "Gluten",
+          "dairy": "Milchprodukte",
+          "eggs": "Eier",
+          "nuts": "Nüsse",
+          "fish": "Fisch",
+          "shellfish": "Meeresfrüchte",
+          "mushrooms": "Pilze",
+          "coriander": "Koriander",
+          "olives": "Oliven",
+          "onions": "Zwiebeln",
+          "garlic": "Knoblauch",
+          "spicy": "Scharfes Essen"
+        }
+      },
+      "servings": {
+        "title": "Du kochst meist für",
+        "label": "Personen"
       },
       "weeklyBudget": {
-        "label": "Dein Budget",
+        "label": "Wöchentliches Lebensmittelbudget",
         "placeholder": "Geschätztes Wochenbudget...",
         "errorMin": "Bitte gib ein Budget von mindestens 10 € ein.",
         "errorMax": "Bitte gib ein Budget von höchstens 10.000 € ein."
-      },
-      "householdSize": {
-        "label": "Haushaltsgröße",
-        "placeholder": "Anzahl der Personen die in deinem Haushalt leben...",
-        "errorMin": "Die Haushaltsgröße muss mindestens 1 betragen.",
-        "errorMax": "Die Haushaltsgröße darf 50 nicht überschreiten."
       }
     },
     "step4City": {

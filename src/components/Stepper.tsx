@@ -2,6 +2,7 @@ import React, { useState, Children, useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useTransform, MotionValue } from 'motion/react';
 const BREATH_COLORS = ['#16DB65', '#16DB65', '#15c780'];
 import GradientText from "@/components/effects/GradientText";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 interface StepperProps {
@@ -200,8 +201,8 @@ export default function Stepper({
                 </div>
                 <div className="border-t border-border" />
 
-                {/* Step content — height driven by content, no clipping */}
-                <div className={`overflow-hidden ${contentClassName}`}>
+                {/* Step content — ff scroll area; the height comes from contentClassName */}
+                <ScrollArea className={contentClassName} viewportClassName="scroll-fade overflow-x-hidden [&>div]:block!">
                     <AnimatePresence initial={false} mode="popLayout" custom={direction}>
                         {!isCompleted && (
                             <motion.div
@@ -217,7 +218,7 @@ export default function Stepper({
                             </motion.div>
                         )}
                     </AnimatePresence>
-                </div>
+                </ScrollArea>
 
                 {/* Footer */}
                 {!isCompleted && (
@@ -254,7 +255,7 @@ const stepVariants = {
 };
 
 export function Step({ children }: StepProps) {
-    return <div className="px-8 pt-6">{children}</div>;
+    return <div className="px-8 pt-6 pb-4">{children}</div>;
 }
 
 function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators, highestReachedStep, bgColor }: StepIndicatorProps) {

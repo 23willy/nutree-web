@@ -13,7 +13,7 @@ import {Controller} from "react-hook-form";
 import {UnitInput} from "@/components/UnitInput";
 import {motion} from "motion/react";
 import {Armchair, Bike, Dumbbell, Equal, Flame, Footprints, LucideIcon, TrendingDown, TrendingUp} from "lucide-react";
-import {spring} from "@/lib/springs";
+import {IconSwap, swapEnter} from "@/components/IconSwap";
 
 const s = onboardingJson.onboarding.step2Body;
 
@@ -38,29 +38,12 @@ const WEIGHT_GOAL_ICONS: Record<WeightGoal, LucideIcon> = {
     gain: TrendingUp,
 }
 
-const SHOWN = { opacity: 1, scale: 1, filter: "blur(0px)" };
-const HIDDEN = { opacity: 0, scale: 0.6, filter: "blur(4px)" };
-const enter = { type: "tween", duration: spring.fast.duration, ease: "easeOut" } as const;
-const leave = { type: "tween", ...spring.fast.exit, ease: "easeIn" } as const;
-
-// describes the selected slider step: all icons share one grid cell and crossfade, so the line never shifts.
+// describes the selected slider step with its icon crossfading in place, so the line never shifts.
 function SliderHint<T extends string>({ icons, value, text }: { icons: Record<T, LucideIcon>, value: T, text?: string }) {
     return (
         <p className="-mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="grid size-4 shrink-0">
-                {(Object.entries(icons) as [T, LucideIcon][]).map(([key, Icon]) => (
-                    <motion.span
-                        key={key}
-                        className="col-start-1 row-start-1 flex"
-                        initial={false}
-                        animate={key === value ? SHOWN : HIDDEN}
-                        transition={key === value ? enter : leave}
-                    >
-                        <Icon size={16} />
-                    </motion.span>
-                ))}
-            </span>
-            <motion.span key={text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter}>
+            <IconSwap icons={icons} value={value} />
+            <motion.span key={text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={swapEnter}>
                 {text}
             </motion.span>
         </p>

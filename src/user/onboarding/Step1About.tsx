@@ -12,6 +12,7 @@ import {Info} from "lucide-react";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
 import {changeNameSchema} from "@/core/auth/auth.schemas";
+import {ChoiceRow} from "@/components/ChoiceRow";
 
 const s = onboardingJson.onboarding.step1About;
 
@@ -44,6 +45,7 @@ export default function Step1About({ validateRef, accountName }: Props) {
         age: age ?? undefined,
         gender: gender ?? undefined
     });
+    const selectedGender = form.watch("gender");
 
     useEffect(() => {
         validateRef.current = async () => {
@@ -65,6 +67,7 @@ export default function Step1About({ validateRef, accountName }: Props) {
                             id="name"
                             type="text"
                             placeholder={t?.name.placeholder}
+                            aria-invalid={!!form.formState.errors.name}
                             {...form.register("name")}
                         />
                         <FieldError errors={[
@@ -85,6 +88,7 @@ export default function Step1About({ validateRef, accountName }: Props) {
                             min={16}
                             max={140}
                             placeholder={t?.age.placeholder}
+                            aria-invalid={!!form.formState.errors.age}
                             {...form.register("age")}
                         />
                         <FieldError errors={[
@@ -116,22 +120,12 @@ export default function Step1About({ validateRef, accountName }: Props) {
                                 </HoverCardContent>
                             </HoverCard>
                         </FieldLabel>
-                        <div className="flex gap-2">
-                            {GENDERS.map((g) => (
-                                <button
-                                    key={g.value}
-                                    type="button"
-                                    onClick={() => form.setValue("gender", g.value, { shouldValidate: true })}
-                                    className={`flex-1 py-2 rounded-lg text-sm border transition-colors ${
-                                        form.watch("gender") === g.value
-                                            ? "bg-primary text-primary-foreground border-primary"
-                                            : "border-border text-muted-foreground hover:border-primary"
-                                    }`}
-                                >
-                                    {t?.gender.options?.[g.value] ?? g.label}
-                                </button>
-                            ))}
-                        </div>
+                        <ChoiceRow
+                            options={GENDERS.map((g) => g.value)}
+                            labels={Object.fromEntries(GENDERS.map((g) => [g.value, t?.gender.options?.[g.value] ?? g.label]))}
+                            selected={selectedGender ? [selectedGender] : []}
+                            onChange={(next) => form.setValue("gender", next[0], { shouldValidate: true })}
+                        />
                         <FieldError errors={[form.formState.errors.gender && { message: t?.gender.error }]} />
                     </Field>
                 </div>
