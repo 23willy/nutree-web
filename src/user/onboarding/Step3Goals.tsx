@@ -52,8 +52,8 @@ export default function Step3Goals({validateRef}: Props) {
 
     return (
         <div>
-            <div>
-                <div className="flex flex-col gap-2 mb-2">
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel>{t?.nutritionGoals.label}</FieldLabel>
                         <div className="flex gap-2">
@@ -81,7 +81,7 @@ export default function Step3Goals({validateRef}: Props) {
                         <FieldError errors={[form.formState.errors.nutritionGoals && { message: t?.nutritionGoals.error }]} />
                     </Field>
                 </div>
-                <div className="flex flex-col gap-2 mb-2">
+                <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel>{t?.nutritionPreferences.label}</FieldLabel>
                         <div className="flex gap-2">
@@ -109,7 +109,7 @@ export default function Step3Goals({validateRef}: Props) {
                         <FieldError errors={[form.formState.errors.nutritionPreferences]} />
                     </Field>
                 </div>
-                <div className="flex flex-col gap-2 mb-3">
+                <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel htmlFor="weeklyBudget">{t?.weeklyBudget.label}</FieldLabel>
                         <Input
@@ -130,7 +130,7 @@ export default function Step3Goals({validateRef}: Props) {
                         ]} />
                     </Field>
                 </div>
-                <div className="flex flex-col gap-2 mb-3">
+                <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel htmlFor="householdSize">{t?.householdSize.label}</FieldLabel>
                         <Input

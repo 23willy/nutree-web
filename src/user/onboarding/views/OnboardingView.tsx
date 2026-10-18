@@ -1,3 +1,5 @@
+"use client";
+
 import {useRef, useState} from "react";
 import {motion, AnimatePresence} from "motion/react";
 
@@ -16,7 +18,11 @@ import {useAccount} from "@/core/auth/hooks/useAccount";
 import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 import StorageChoiceView from "@/user/onboarding/views/StorageChoiceView";
 
-export default function OnboardingView() {
+interface Props {
+    accountName: string
+}
+
+export default function OnboardingView({ accountName }: Props) {
     const { translations } = useTranslation("onboarding");
     const steps = translations.onboarding?.steps;
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
@@ -90,7 +96,7 @@ export default function OnboardingView() {
                     backButtonProps={showStorageChoice ? { onClick: () => setShowStorageChoice(false) } : undefined}
                 >
                     <Step title={steps?.["1"]}>
-                        <Step1About validateRef={validateRef}></Step1About>
+                        <Step1About validateRef={validateRef} accountName={accountName}></Step1About>
                     </Step>
                     <Step title={steps?.["2"]}>
                         <Step2Body validateRef={validateRef}></Step2Body>
