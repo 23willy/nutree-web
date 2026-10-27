@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ShinyText from "@/components/effects/ShinyText";
+import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
+import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
@@ -157,33 +159,62 @@ export function MotionFooter() {
                         nutree
                     </div>
 
-                    {/* Bottom bar */}
-                    <div ref={bottomBarRef} className="relative z-10 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4" style={{ opacity: 0 }}>
-                        <p className="text-[10px] text-foreground/30 font-medium tracking-widest uppercase order-2 md:order-1">
-                            © 2026 nutree
-                        </p>
-
-                        <div className="flex items-center gap-5 order-1 md:order-2">
-                            {links.map(({label, href}) => (
-                                <Link
-                                    key={label}
-                                    href={href}
-                                    className="text-xs text-foreground/40 hover:text-foreground/80 transition-colors duration-200"
-                                >
-                                    {label}
-                                </Link>
-                            ))}
-                        </div>
-
-                        <button
-                            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                            className="order-3 text-xs text-foreground/30 hover:text-foreground/70 transition-colors duration-200"
-                        >
-                            ↑ Back to top
-                        </button>
-                    </div>
+                    <FooterBottomBar ref={bottomBarRef} style={{ opacity: 0 }} backToTop />
                 </footer>
             </div>
         </>
+    );
+}
+
+// copyright + legal links row under the motion footer; backToTop adds the scroll-up button.
+function FooterBottomBar({ ref, style, backToTop = false }: { ref?: Ref<HTMLDivElement>; style?: CSSProperties; backToTop?: boolean }) {
+    return (
+        <div ref={ref} className="relative z-10 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4" style={style}>
+            <p className="text-[10px] text-foreground/30 font-medium tracking-widest uppercase order-2 md:order-1">
+                © 2026 nutree
+            </p>
+
+            <LegalLinks />
+
+            {backToTop && (
+                <button
+                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    className="order-3 text-xs text-foreground/30 hover:text-foreground/70 transition-colors duration-200"
+                >
+                    ↑ Back to top
+                </button>
+            )}
+        </div>
+    );
+}
+
+// the legal links under one ff fluid-hover highlight that glides sideways between them; -mx-2 cancels the link padding so the text stays aligned with the bar's edges.
+function LegalLinks() {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const hover = useFluidHover(containerRef, { axis: "x" });
+
+    return (
+        <div ref={containerRef} {...hover.handlers} className="relative -mx-2 flex items-center gap-1 order-1 md:order-2">
+            <FluidHoverHighlight hover={hover} className="rounded-md" />
+            {links.map(({label, href}, index) => (
+                <LegalLink key={label} index={index} registerItem={hover.registerItem} label={label} href={href} />
+            ))}
+        </div>
+    );
+}
+
+// one legal link: registers with the row's fluid hover; relative so it paints above the highlight.
+function LegalLink({ index, registerItem, label, href }: { index: number; registerItem: (index: number, element: HTMLElement | null) => void; label: string; href: string }) {
+    const ref = useRef<HTMLAnchorElement>(null);
+    useRegisterFluidHoverItem(registerItem, index, ref);
+
+    return (
+        <Link
+            ref={ref}
+            href={href}
+            className="relative rounded-md px-2 py-1 text-xs text-foreground/40 hover:text-foreground/80 transition-colors duration-200"
+        >
+            {label}
+        </Link>
     );
 }
