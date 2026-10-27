@@ -46,6 +46,19 @@ import {saveBoardStats} from "@/board/hooks/useBoards";
 
 const STATS_DEBOUNCE_MS = 5000;
 
+// highlight that hands its colour to css as --highlight instead of an inline background, so dark mode can tint it under light text (globals.css .tiptap-highlight); the stored colour attribute is unchanged
+const HighlightVar = Highlight.extend({
+  addAttributes() {
+    return {
+      color: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-color") || element.style.backgroundColor || null,
+        renderHTML: (attributes) => attributes.color ? { "data-color": attributes.color, style: `--highlight: ${attributes.color}` } : {},
+      },
+    };
+  },
+});
+
 type Props = { boardId: string, role: BoardRole, title: string, description: string, wordCount: number, characterCount: number }
 
 export function TextEditor({ boardId, role, title, description, wordCount, characterCount }: Props) {
@@ -122,7 +135,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
           },
         },
       }),
-      Highlight.configure({
+      HighlightVar.configure({
         multicolor: true,
         HTMLAttributes: {
           class: "tiptap-highlight",

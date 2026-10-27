@@ -110,7 +110,7 @@ export function SettingsToggleRow({
                 <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-center gap-2">
                         {isActive
-                            ? <ShinyText text={label} speed={4} pauseOnHover color={isDark ? "#b5b5b5" : "#374151"} shineColor={isDark ? "#ffffff" : "#94a3b8"} className="text-sm font-medium leading-snug" />
+                            ? <ShinyText text={label} speed={4} pauseOnHover color={isDark ? "#b5b5b5" : "var(--foreground)"} shineColor={isDark ? "#ffffff" : "var(--muted-foreground)"} className="text-sm font-medium leading-snug" />
                             : <SettingsRowLabel>{label}</SettingsRowLabel>
                         }
                         {disabled && disabledHint && (

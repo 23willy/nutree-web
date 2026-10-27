@@ -60,6 +60,7 @@
   height: 22px;
   border-radius: 50%;
   border: 2px solid transparent;
+  color: var(--color-foreground);
   transition: opacity 0.15s;
 }
 
@@ -67,8 +68,10 @@
   opacity: 0.75;
 }
 
+/* inner gap in the popover colour so the ring also shows on the default swatch, which is filled with the foreground itself */
 .highlightSwatch[data-active="true"] {
   border-color: var(--color-foreground);
+  box-shadow: inset 0 0 0 2px var(--color-surface-elevated);
 }
 
 .highlightSwatchRemove {
