@@ -32,10 +32,14 @@ const LABEL_GAP = 8 // px between child and label
 const LABEL_EDGE = 8 // px kept free between label and container edges
 
 const DRAG_SCALE = 1.08
+const DRAG_TILT = -3 // degrees
+const PRESS_SCALE = 0.97
 
+// pressed dips in on the fast tier and releases on the element's moderate one (ff press: in fast, out slower); dragging outranks it, so a press that turns into a drag lifts instead
 const DRAG_VARIANTS = {
   rest: { scale: 1, rotate: 0, zIndex: 0 },
-  dragging: { scale: DRAG_SCALE, rotate: -3, zIndex: 20 },
+  pressed: { scale: PRESS_SCALE, rotate: 0, zIndex: 0, transition: spring.fast },
+  dragging: { scale: DRAG_SCALE, rotate: DRAG_TILT, zIndex: 20 },
 }
 
 const LABEL_VARIANTS = {
@@ -43,7 +47,7 @@ const LABEL_VARIANTS = {
   dragging: { opacity: 1, transition: spring.fast },
 }
 
-// bounces its child around containerRef like the old dvd screensaver: x/y motion values step every frame and reflect at the walls, steps scale with frame time so 120hz screens don't run double speed, frozen under os reduced motion or while paused; with drag the child can be picked up (lifts and tilts, loop paused, label fades in) and on release bounces on from there, in the throw direction if thrown; onTap fires only for a press released within TAP_SLOP of where it started (so a drag never opens anything), and stays out of the tab order since a moving target can't be focused sensibly.
+// bounces its child around containerRef like the old dvd screensaver: x/y motion values step every frame and reflect at the walls, steps scale with frame time so 120hz screens don't run double speed, frozen under os reduced motion or while paused; with drag the child can be picked up (lifts and tilts, loop paused, label fades in) and on release bounces on from there, in the throw direction if thrown; with onTap the child dips while pressed so a tap visibly lands, and onTap fires only for a press released within TAP_SLOP of where it started (so a drag never opens anything), and stays out of the tab order since a moving target can't be focused sensibly.
 const Screensaver: React.FC<ScreensaverProps> = ({
   children,
   speed = 3,
@@ -66,22 +70,35 @@ const Screensaver: React.FC<ScreensaverProps> = ({
   const angle = useRef((startAngle * Math.PI) / 180)
   const dragging = useRef(false)
   const reduceMotion = useReducedMotion()
+  const seeded = useRef(false)
 
   const containerDimensions = useDimensions(containerRef)
   const elementDimensions = useDimensions(elementRef)
 
-  // Set initial position based on container dimensions and percentage
+  // the lifted child is scaled and tilted, so the drag stops this far from each wall, otherwise the container clips its corners
+  const tilt = (Math.abs(DRAG_TILT) * Math.PI) / 180
+  const insetX = Math.ceil((DRAG_SCALE * (elementDimensions.width * Math.cos(tilt) + elementDimensions.height * Math.sin(tilt)) - elementDimensions.width) / 2)
+  const insetY = Math.ceil((DRAG_SCALE * (elementDimensions.height * Math.cos(tilt) + elementDimensions.width * Math.sin(tilt)) - elementDimensions.height) / 2)
+  const constraints = {
+    left: insetX,
+    top: insetY,
+    right: containerDimensions.width - elementDimensions.width - insetX,
+    bottom: containerDimensions.height - elementDimensions.height - insetY,
+  }
+
+  // seeds the start spot once both boxes are measured; later resizes only pull the element back inside instead of resetting it
   useEffect(() => {
-    if (containerDimensions.width && containerDimensions.height) {
-      const initialX =
-        (startPosition.x / 100) *
-        (containerDimensions.width - (elementDimensions.width || 0))
-      const initialY =
-        (startPosition.y / 100) *
-        (containerDimensions.height - (elementDimensions.height || 0))
-      x.set(initialX)
-      y.set(initialY)
+    if (!containerDimensions.width || !elementDimensions.width) return
+    const maxX = containerDimensions.width - elementDimensions.width
+    const maxY = containerDimensions.height - elementDimensions.height
+    if (!seeded.current) {
+      seeded.current = true
+      x.set((startPosition.x / 100) * maxX)
+      y.set((startPosition.y / 100) * maxY)
+      return
     }
+    x.set(Math.max(0, Math.min(x.get(), maxX)))
+    y.set(Math.max(0, Math.min(y.get(), maxY)))
   }, [containerDimensions, elementDimensions, startPosition.x, startPosition.y, x, y])
 
   useAnimationFrame((_, delta) => {
@@ -140,12 +157,13 @@ const Screensaver: React.FC<ScreensaverProps> = ({
     <motion.div
       ref={elementRef}
       drag={drag}
-      dragConstraints={containerRef}
+      dragConstraints={constraints}
       dragElastic={0}
       dragMomentum={false}
       variants={DRAG_VARIANTS}
       initial="rest"
       animate="rest"
+      whileTap={onTap ? "pressed" : undefined}
       whileDrag="dragging"
       transition={spring.moderate}
       tabIndex={onTap ? -1 : undefined}
