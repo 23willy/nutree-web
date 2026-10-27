@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { motion } from "motion/react";
-import {MessageCircle, Map, NotebookPen, HelpCircle} from "lucide-react";
+import {MessageCircle, Map, NotebookPen, ChefHat} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MotionFooter } from "@/components/nav/MotionFooter";
 import { Header } from "@/components/nav/header";
@@ -30,16 +30,16 @@ const TILES = [
         glow: "group-hover:shadow-foreground/5",
     },
     {
-        key: "board" as const,
+        key: "boards" as const,
         href: "/boards",
         icon: NotebookPen,
         accent: "from-foreground/5 to-foreground/[0.02]",
         glow: "group-hover:shadow-foreground/5",
     },
     {
-        key: "faq" as const,
-        href: "/faq",
-        icon: HelpCircle,
+        key: "recipes" as const,
+        href: "/recipes",
+        icon: ChefHat,
         accent: "from-foreground/5 to-foreground/[0.02]",
         glow: "group-hover:shadow-foreground/5",
     },

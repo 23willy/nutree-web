@@ -19,6 +19,11 @@ export function proxy(request: NextRequest) {
         return NextResponse.next();
     }
 
+    // root has no page → straight to where the user belongs
+    if (pathname === "/") {
+        return NextResponse.redirect(new URL(session ? (onboardingComplete ? "/dashboard" : "/onboarding") : "/login", request.url));
+    }
+
     // not logged in → login
     if ((isProtectedRoute || isOnboardingRoute) && !session) {
         return NextResponse.redirect(new URL("/login", request.url));
