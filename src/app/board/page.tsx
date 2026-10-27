@@ -3,11 +3,13 @@ import { Providers } from "./Providers";
 import { Room } from "@/board/components/Room";
 import { TextEditor } from "@/board/components/TextEditor";
 import { buildRoomId } from "@/board/roomId";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getSessionUser } from "@/core/auth/session.server";
 import { boardIdSchema } from "@/board/board.schemas";
 import { requireBoardAccess } from "@/board/authorize.server";
 import { BoardAccessGuard } from "@/board/components/BoardAccessGuard";
+import { BoardUnavailableView } from "@/board/views/BoardUnavailableView";
+import { listBoardsForUser } from "@/board/boards.server";
 
 type Props = {
   searchParams: Promise<{ room?: string }>;
@@ -29,13 +31,22 @@ export default async function Home({ searchParams }: Props) {
   }
 
   const access = await requireBoardAccess(parsed.data, user.$id, "viewer").catch((error: unknown) => {
-    if (error instanceof Error) {
-      if (error.message === "board.notFound") {
-        notFound();
-      }
+    if (error instanceof Error && error.message === "board.notFound") {
+      return null;
     }
     throw error;
   });
+
+  // rendered here instead of notFound(): next's not-found boundary only resets on a pathname change, so switching rooms from it would get stuck
+  if (!access) {
+    const boards = await listBoardsForUser(user.$id);
+
+    return (
+      <main className="h-full">
+        <BoardUnavailableView room={parsed.data} boards={boards} />
+      </main>
+    );
+  }
 
   const roomId = buildRoomId(access.board.$id);
 
