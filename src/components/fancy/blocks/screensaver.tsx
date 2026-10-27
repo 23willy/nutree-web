@@ -21,11 +21,13 @@ type ScreensaverProps = {
   drag?: boolean
   paused?: boolean
   label?: React.ReactNode
+  onTap?: () => void
   className?: string
 }
 
 const FRAME_MS = 1000 / 60
 const MIN_THROW_VELOCITY = 100 // px/s
+const TAP_SLOP = 6 // px a press may travel and still count as a tap
 const LABEL_GAP = 8 // px between child and label
 const LABEL_EDGE = 8 // px kept free between label and container edges
 
@@ -41,7 +43,7 @@ const LABEL_VARIANTS = {
   dragging: { opacity: 1, transition: spring.fast },
 }
 
-// bounces its child around containerRef like the old dvd screensaver: x/y motion values step every frame and reflect at the walls, steps scale with frame time so 120hz screens don't run double speed, frozen under os reduced motion or while paused; with drag the child can be picked up (lifts and tilts, loop paused, label fades in) and on release bounces on from there, in the throw direction if thrown.
+// bounces its child around containerRef like the old dvd screensaver: x/y motion values step every frame and reflect at the walls, steps scale with frame time so 120hz screens don't run double speed, frozen under os reduced motion or while paused; with drag the child can be picked up (lifts and tilts, loop paused, label fades in) and on release bounces on from there, in the throw direction if thrown; onTap fires only for a press released within TAP_SLOP of where it started (so a drag never opens anything), and stays out of the tab order since a moving target can't be focused sensibly.
 const Screensaver: React.FC<ScreensaverProps> = ({
   children,
   speed = 3,
@@ -50,10 +52,12 @@ const Screensaver: React.FC<ScreensaverProps> = ({
   drag = false,
   paused = false,
   label,
+  onTap,
   containerRef,
   className,
 }) => {
   const elementRef = useRef<HTMLDivElement>(null)
+  const pressPoint = useRef({ x: 0, y: 0 })
   const labelRef = useRef<HTMLDivElement>(null)
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -144,6 +148,11 @@ const Screensaver: React.FC<ScreensaverProps> = ({
       animate="rest"
       whileDrag="dragging"
       transition={spring.moderate}
+      tabIndex={onTap ? -1 : undefined}
+      onTapStart={(_, { point }) => { pressPoint.current = point }}
+      onTap={onTap ? (_, { point }) => {
+        if (Math.hypot(point.x - pressPoint.current.x, point.y - pressPoint.current.y) < TAP_SLOP) onTap()
+      } : undefined}
       onDragStart={() => { dragging.current = true }}
       onDragEnd={(_, { velocity }) => {
         dragging.current = false
@@ -158,7 +167,7 @@ const Screensaver: React.FC<ScreensaverProps> = ({
         x,
         y,
       }}
-      className={cn("transform will-change-transform", drag && "cursor-grab active:cursor-grabbing", className)}
+      className={cn("transform will-change-transform", drag && "cursor-grab active:cursor-grabbing", onTap && "cursor-pointer", className)}
     >
       {children}
       {label && (

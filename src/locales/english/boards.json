@@ -22,7 +22,12 @@
     "ownersBoard": "{name}'s board",
     "notFound": {
       "title": "This board isn't available.",
-      "back": "Back to your boards"
+      "description": "It may have been deleted, or you don't have access to it.",
+      "pick": "Pick one of the floating boards instead.",
+      "empty": "You don't have any boards yet.",
+      "back": "Back to your boards",
+      "create": "Create your first board",
+      "members": "{count} members"
     }
   },
   "export": {
