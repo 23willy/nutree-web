@@ -13,7 +13,7 @@
   height: 24px;
   margin-left: -6px;
   border-radius: 9999px;
-  box-shadow: 0 0 0 2px oklch(from var(--muted) calc(l - 0.06) c h);
+  box-shadow: 0 0 0 2px var(--board-header, var(--surface-1));
   color: #fff;
   font-size: 10px;
   font-weight: 600;

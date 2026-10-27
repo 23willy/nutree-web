@@ -83,7 +83,10 @@ export function ToolbarHighlightColor({ editor }: Props) {
   );
 }
 
-const FONT_COLORS = [{ label: "Black", value: "#000000" },
+// the default swatch is the text's own colour (dark in light mode, light in dark mode); picking it removes the colour mark
+const DEFAULT_COLOR = "currentColor";
+
+const FONT_COLORS = [{ label: "Default", value: DEFAULT_COLOR },
   { label: "Red", value: "#ef4444" },
   { label: "Orange", value: "#f97316" },
   { label: "Yellow", value: "#eab308" },
@@ -103,7 +106,7 @@ export function ToolbarFontColor({ editor }: Props) {
   }) ?? { activeColor: undefined };
 
   function applyColor(color: string) {
-    if (color === "#000000") {
+    if (color === DEFAULT_COLOR) {
       editor?.chain().focus().unsetColor().run();
     } else {
       editor?.chain().focus().setColor(color).run();
@@ -124,7 +127,7 @@ export function ToolbarFontColor({ editor }: Props) {
               aria-label={label}
               className={styles.highlightSwatch}
               style={{ background: value }}
-              data-active={!activeColor ? value === "#000000" : activeColor === value}
+              data-active={!activeColor ? value === DEFAULT_COLOR : activeColor === value}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => applyColor(value)}
             />

@@ -6,6 +6,7 @@ import { ReceivedInvites } from "@/board/components/ReceivedInvites";
 import { MotionFooter } from "@/components/nav/MotionFooter";
 import { Header } from "@/components/nav/header";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { spring } from "@/lib/springs";
 
 export default function BoardsPage() {
     const { t } = useTranslation("boards");
@@ -18,18 +19,18 @@ export default function BoardsPage() {
 
                     {/* Header */}
                     <motion.div
-                        initial={{ opacity: 0, y: 16 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, ease: "easeOut" }}
+                        transition={spring.slow}
                     >
-                        <h1 className="text-lg font-semibold text-foreground/90">{t("heading")}</h1>
+                        <h1 className="text-lg font-semibold text-foreground">{t("heading")}</h1>
                     </motion.div>
 
                     {/* Board selector */}
                     <motion.div
-                        initial={{ opacity: 0, y: 12 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
+                        transition={{ ...spring.slow, delay: 0.06 }}
                         className="flex flex-col gap-6"
                     >
                         <ReceivedInvites />

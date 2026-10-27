@@ -66,7 +66,7 @@ export function ReceivedInvites() {
     return (
         <ul className="flex flex-col gap-2">
             {invites.map((invite) => (
-                <li key={invite.id} className="flex flex-wrap items-center justify-between gap-3 bg-sidebar/70 px-4 py-3 text-sm text-foreground/70">
+                <li key={invite.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-0 px-4 py-3 text-sm text-foreground">
                     <span className="inline-flex min-w-0 items-center gap-2">
                         <Mail className="size-4 shrink-0" strokeWidth={1.5} />
                         {t("invites.received", { from: invite.from, title: invite.title, role: t(`access.roles.${invite.role}`) })}

@@ -96,3 +96,9 @@
   --color-green: 162 230 53;
   color-scheme: dark;
 }
+
+/* liveblocks hard-codes a cold #fff / #111 for light; map them to the paper tokens (raised surface for its buttons, popovers and composers). Dark keeps liveblocks' own values for now (board review bucket 2 #8) */
+:root:not(.dark) .lb-root {
+  --lb-background: var(--surface-3);
+  --lb-foreground: var(--foreground);
+}

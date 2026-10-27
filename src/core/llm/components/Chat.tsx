@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence } from "motion/react";
 
 import { cn } from "@/lib/utils";
 import { useNutritionChat } from "@/core/llm/hooks/useNutritionChat";
@@ -32,21 +31,6 @@ export function AIChat() {
 
     const input = useChatInput(sendMessage);
 
-    // Mouse glow spring — follows the cursor while the input is focused
-    const mouseX = useMotionValue(0);
-    const mouseY = useMotionValue(0);
-    const springX = useSpring(mouseX, { damping: 25, stiffness: 150, mass: 0.5 });
-    const springY = useSpring(mouseY, { damping: 25, stiffness: 150, mass: 0.5 });
-
-    useEffect(() => {
-        const update = (e: MouseEvent) => {
-            mouseX.set(e.clientX - 400);
-            mouseY.set(e.clientY - 400);
-        };
-        window.addEventListener('mousemove', update);
-        return () => window.removeEventListener('mousemove', update);
-    }, [mouseX, mouseY]);
-
     const hasMessages = messages.length > 0;
 
     return (
@@ -56,12 +40,6 @@ export function AIChat() {
                 hasMessages ? "h-full" : "min-h-full items-center justify-center p-6"
             )}
         >
-            <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/8 rounded-full mix-blend-normal filter blur-[128px] animate-pulse" />
-                <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/8 rounded-full mix-blend-normal filter blur-[128px] animate-pulse delay-700" />
-                <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-teal-500/8 rounded-full mix-blend-normal filter blur-[96px] animate-pulse delay-1000" />
-            </div>
-
             {/* ── Messages ──────────────────────────────────── */}
             <AnimatePresence>
                 {hasMessages && (
@@ -121,14 +99,6 @@ export function AIChat() {
                 onSelectModel={setSelectedModel}
                 onClearChat={clearChat}
             />
-
-            {/* Mouse glow */}
-            {input.inputFocused && (
-                <motion.div
-                    className="fixed w-200 h-200 rounded-full pointer-events-none z-0 opacity-[0.02] bg-linear-to-r from-green-500 via-emerald-500 to-teal-500 blur-[96px]"
-                    style={{ x: springX, y: springY }}
-                />
-            )}
 
         </div>
     );

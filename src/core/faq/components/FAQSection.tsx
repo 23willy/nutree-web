@@ -188,16 +188,8 @@ export function FAQSection({ data, initialCategory, initialItem }: FAQSectionPro
     return (
         <div className="w-full">
 
-            {/* Section A — header with ambient blobs */}
+            {/* Section A — header */}
             <section className="relative flex flex-col items-center justify-center px-6 md:px-12 pt-14 pb-14 overflow-hidden">
-                <div className="absolute inset-0 pointer-events-none">
-                    <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/8 rounded-full filter blur-[140px] animate-pulse" />
-                    <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/8 rounded-full filter blur-[140px] animate-pulse delay-700" />
-                    <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-teal-500/8 rounded-full filter blur-[100px] animate-pulse delay-1000" />
-                    {/* fade blobs into the divider cleanly */}
-                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-b from-transparent to-background" />
-                </div>
-
                 <motion.div
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
