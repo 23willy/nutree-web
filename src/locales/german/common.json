@@ -6,5 +6,23 @@
     "continue": "Weiter",
     "complete": "Abschließen",
     "stepOf": "Schritt {current} von {total}"
+  },
+  "notFound": {
+    "pageTitle": "Seite nicht gefunden",
+    "oops": "Hoppla",
+    "title": "Diese Seite gibt es nicht.",
+    "description": "Der Link ist vielleicht kaputt, oder die Seite wurde verschoben.",
+    "back": "Zurück",
+    "home": "Zur Startseite",
+    "report": "Defekten Link melden",
+    "pauseAnimation": "Animation pausieren",
+    "captions": {
+      "breakfast": "Wichtigste Mahlzeit des Tages. Diese Seite? Eher nicht so.",
+      "coffee": "Kaffee ist keine Mahlzeit. Wir haben nachgeschaut.",
+      "canopy": "Frische Luft tut immer gut, oder?",
+      "sharing": "Teilen ist schön, oder? Schon Boards mit deinen Liebsten ausprobiert?",
+      "dateNight": "Was gibt's bei der nächsten Date Night? Frag den Chat.",
+      "meadow": "Glückwunsch! Du hast den Baum in nutree gefunden."
+    }
   }
 }

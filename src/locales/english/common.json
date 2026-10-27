@@ -6,5 +6,23 @@
     "continue": "Continue",
     "complete": "Complete",
     "stepOf": "Step {current} of {total}"
+  },
+  "notFound": {
+    "pageTitle": "Page not found",
+    "oops": "Oops",
+    "title": "This page doesn't exist.",
+    "description": "The link may be broken, or the page has moved.",
+    "back": "Go back",
+    "home": "Back to home",
+    "report": "Report broken link",
+    "pauseAnimation": "Pause animation",
+    "captions": {
+      "breakfast": "Most important meal of the day. This page? Not so much.",
+      "coffee": "Coffee is not a meal. We checked.",
+      "canopy": "Keep in touch with nature.",
+      "sharing": "Sharing is nice, isn't it? Already tried boards with your loved ones?",
+      "dateNight": "What's next for date night? Ask the chat.",
+      "meadow": "Congrats! You found the tree in nutree."
+    }
   }
 }
