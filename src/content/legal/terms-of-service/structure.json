@@ -1,0 +1,13 @@
+{
+  "order": 2,
+  "sections": [
+    "general-information",
+    "providers",
+    "your-rights",
+    "lorem-ipsum"
+  ],
+  "values": {
+    "updated": "2026-10-29",
+    "email": "hey@nutree.life"
+  }
+}

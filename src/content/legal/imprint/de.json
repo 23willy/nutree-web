@@ -1,0 +1,18 @@
+{
+  "title": "Impressum",
+  "subtitle": "Angaben gemäß § 5 DDG",
+  "sections": {
+    "responsible": {
+      "title": "Verantwortlicher",
+      "body": "nutree ist ein privates Projekt, betrieben von:\n\n{name}\n{street}\n{city}\nDeutschland"
+    },
+    "contact": {
+      "title": "Kontakt",
+      "body": "Am schnellsten erreichst du uns per E-Mail. Wir antworten in der Regel innerhalb von zwei Werktagen.\n\nE-Mail: [{email}](mailto:{email})\nTelefon: {phone}"
+    },
+    "editorial": {
+      "title": "Redaktionell verantwortlich",
+      "body": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:\n\n{name}\n{street}\n{city}\nDeutschland"
+    }
+  }
+}

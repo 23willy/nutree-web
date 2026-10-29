@@ -1,0 +1,18 @@
+{
+  "title": "Imprint",
+  "subtitle": "Information according to § 5 DDG",
+  "sections": {
+    "responsible": {
+      "title": "Responsible",
+      "body": "nutree is a private project, run and operated by:\n\n{name}\n{street}\n{city}\nGermany"
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "The fastest way to reach us is by email. We usually reply within two working days.\n\nEmail: [{email}](mailto:{email})\nPhone: {phone}"
+    },
+    "editorial": {
+      "title": "Editorially responsible",
+      "body": "Responsible for the content according to § 18 (2) MStV:\n\n{name}\n{street}\n{city}\nGermany"
+    }
+  }
+}
