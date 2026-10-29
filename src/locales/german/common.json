@@ -24,5 +24,8 @@
       "dateNight": "Was gibt's bei der nächsten Date Night? Frag den Chat.",
       "meadow": "Glückwunsch! Du hast den Baum in nutree gefunden."
     }
+  },
+  "nextPage": {
+    "label": "Weiter"
   }
 }
