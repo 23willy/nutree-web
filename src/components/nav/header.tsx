@@ -172,7 +172,7 @@ export function Header() {
     return (
         <header
             className={cn(
-                "sticky top-0 z-50 w-full border-b border-transparent transition-all duration-300 ease-out",
+                "sticky top-0 z-40 w-full border-b border-transparent transition-all duration-300 ease-out",
                 scrolled
                     ? "border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50"
                     : "bg-transparent"

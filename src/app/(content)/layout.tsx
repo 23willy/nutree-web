@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import ContentShell from "@/core/content/views/ContentShell";
-import { loadContentGroups } from "@/core/content/content.server";
+import { loadContentIndex } from "@/core/content/content.server";
 
 export default async function ContentLayout({ children }: { children: ReactNode }) {
-    return <ContentShell groups={await loadContentGroups()}>{children}</ContentShell>;
+    return <ContentShell groups={await loadContentIndex()}>{children}</ContentShell>;
 }

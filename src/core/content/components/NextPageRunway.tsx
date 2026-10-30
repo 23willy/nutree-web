@@ -15,11 +15,11 @@ const RUNWAY = 320;
 export const RUNWAY_BAR_HEIGHT = 48;
 // stop scrolling partway into the runway for this long and the page eases back to the content's end.
 const SETTLE_MS = 600;
-// a wheel event after this long a pause starts a fresh gesture.
+// a wheel event after this long a pause starts a fresh gesture; touch scrolling unlocks this long after the finger lifts.
 const GESTURE_GAP_MS = 200;
 
-// eats the wheel events left in the gesture that opened the next page, so the new page doesn't arrive already scrolled; lets go after the first pause. lives on window, past the old page's unmount.
-function swallowRestOfGesture() {
+// eats the rest of the gesture that opened the next page, so the new page doesn't arrive already scrolled: wheel events until the first pause, and on touch screens page scrolling locked until the finger is up plus that pause, which also cuts off the swipe's momentum. lives on window, past the old page's unmount.
+function swallowRestOfGesture(touching: boolean) {
     let last = performance.now();
     const swallow = (event: WheelEvent) => {
         const now = performance.now();
@@ -28,15 +28,47 @@ function swallowRestOfGesture() {
         event.preventDefault();
     };
     window.addEventListener("wheel", swallow, { passive: false });
+
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+
+    const release = () => {
+        window.removeEventListener("touchend", lift);
+        window.removeEventListener("touchcancel", lift);
+        window.setTimeout(() => (root.style.overflow = overflow), GESTURE_GAP_MS);
+    };
+    const lift = (event: TouchEvent) => {
+        if (event.touches.length === 0) release();
+    };
+
+    if (!touching) return release();
+    window.addEventListener("touchend", lift);
+    window.addEventListener("touchcancel", lift);
 }
 
-// how far the page has scrolled into the runway, from where its top meets the bottom of the screen to the end of the page, as 0..1 glued to the scroll position (direct manipulation, like ff's drag-resize, so any input fills it in one smooth pass); reaching the end calls onComplete once, stopping short eases the page back to the runway's start so the line drains with it.
+// how far the page has scrolled into the runway, from where its top meets the bottom of the screen to the end of the page, as 0..1 glued to the scroll position (direct manipulation, like ff's drag-resize, so any input fills it in one smooth pass); only a scroll gesture (wheel, trackpad, touch) reaching the end calls onComplete, once, while keys, the scrollbar and restored scroll positions never open the next page; stopping short eases the page back to the runway's start so the line drains with it.
 function useScrollRunway(runwayRef: RefObject<HTMLElement | null>, onComplete: () => void): MotionValue<number> {
     const progress = useMotionValue(0);
 
     useEffect(() => {
         let fired = false;
+        let gesture = false;
+        let touching = false;
         let settle = 0;
+
+        const byGesture = () => {
+            gesture = true;
+        };
+        const byOther = () => {
+            gesture = false;
+        };
+        const track = (event: TouchEvent) => {
+            touching = event.touches.length > 0;
+            if (touching) gesture = true;
+        };
 
         const measure = () => {
             const runway = runwayRef.current;
@@ -48,9 +80,9 @@ function useScrollRunway(runwayRef: RefObject<HTMLElement | null>, onComplete: (
             progress.set(value);
             window.clearTimeout(settle);
 
-            if (value >= 0.995) {
+            if (value >= 0.995 && gesture) {
                 fired = true;
-                swallowRestOfGesture();
+                swallowRestOfGesture(touching);
                 onComplete();
                 return;
             }
@@ -61,11 +93,23 @@ function useScrollRunway(runwayRef: RefObject<HTMLElement | null>, onComplete: (
         measure();
         window.addEventListener("scroll", measure, { passive: true });
         window.addEventListener("resize", measure);
+        window.addEventListener("wheel", byGesture, { passive: true });
+        window.addEventListener("keydown", byOther);
+        window.addEventListener("mousedown", byOther);
+        window.addEventListener("touchstart", track, { passive: true });
+        window.addEventListener("touchend", track, { passive: true });
+        window.addEventListener("touchcancel", track, { passive: true });
 
         return () => {
             window.clearTimeout(settle);
             window.removeEventListener("scroll", measure);
             window.removeEventListener("resize", measure);
+            window.removeEventListener("wheel", byGesture);
+            window.removeEventListener("keydown", byOther);
+            window.removeEventListener("mousedown", byOther);
+            window.removeEventListener("touchstart", track);
+            window.removeEventListener("touchend", track);
+            window.removeEventListener("touchcancel", track);
         };
     }, [runwayRef, progress, onComplete]);
 
