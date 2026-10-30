@@ -5,11 +5,13 @@
     "city": "30169 Hannover",
     "email": "hey@nutree.life",
     "phone": "legal.imprint.contact.telephone",
-    "termsUpdated": "2026-10-29"
+    "termsUpdated": "2026-10-29",
+    "privacyUpdated": "2026-10-30"
   },
   "order": {
     "legal": [
       "imprint",
+      "privacy",
       "terms-of-service"
     ]
   }

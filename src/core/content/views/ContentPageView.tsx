@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { rehypeContentGrid } from "@/core/content/rehypeContentGrid";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { spring } from "@/lib/springs";
 import { cn } from "@/lib/utils";
@@ -26,15 +27,29 @@ const markdownComponents: Components = {
 // matches scroll-mt-20: where a section stops when jumped to, and where the last one holds during the runway.
 const SECTION_SCROLL_MARGIN = 80;
 
+const remarkPlugins = [remarkGfm];
+const rehypePlugins = [rehypeContentGrid];
+
+function Markdown({ children }: { children: string }) {
+    return (
+        <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={markdownComponents}>
+            {children}
+        </ReactMarkdown>
+    );
+}
+
 function ContentSection({ section, className, ref }: { section: ContentSectionData; className?: string; ref?: Ref<HTMLElement> }) {
     return (
-        <section ref={ref} id={section.id} className={cn("scroll-mt-20", className)}>
-            <h2>{section.title}</h2>
-            {section.body && (
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                    {section.body}
-                </ReactMarkdown>
-            )}
+        <section ref={ref} id={section.id} className={cn("@container scroll-mt-20", className)}>
+            <h2>{section.number} {section.title}</h2>
+            {section.body && <Markdown>{section.body}</Markdown>}
+
+            {section.sections.map((sub) => (
+                <section key={sub.id} id={sub.id} className="mt-[var(--typeset-space-subsection)] scroll-mt-20">
+                    <h3>{sub.number} {sub.title}</h3>
+                    {sub.body && <Markdown>{sub.body}</Markdown>}
+                </section>
+            ))}
         </section>
     );
 }
@@ -82,7 +97,7 @@ export default function ContentPageView({ source, nextSource }: { source: Conten
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={spring.moderate}
-            className={cn("typeset w-full px-4 pt-8 md:px-10 md:pt-12 [&_p]:whitespace-pre-line", !next && "pb-8 md:pb-12")}
+            className={cn("typeset content-article w-full px-4 pt-8 md:px-10 md:pt-12 [&_p]:whitespace-pre-line", !next && "pb-8 md:pb-12")}
         >
             <div className="max-w-[65ch]">
                 {(isMobile || !open) && <SidebarTrigger className="not-typeset -ml-2 mb-4" />}

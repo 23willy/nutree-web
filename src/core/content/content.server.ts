@@ -2,7 +2,7 @@ import { cache } from "react";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { LOCALE_META, type Locale } from "@/locales/registry";
-import type { ContentGroup, ContentSource, PartialContentText } from "@/core/content/content";
+import type { ContentGroup, ContentSource, ContentStructure, PartialContentSectionText, PartialContentText } from "@/core/content/content";
 
 const CONTENT_DIR = join(process.cwd(), "src", "content");
 
@@ -18,6 +18,13 @@ interface Site {
 
 // a body as written: one string, or a list of paragraphs where a nested list keeps its lines together (an address, a bullet list).
 type BodySource = string | (string | string[])[];
+
+// a section as written: its own body, then optional subsections that each have a title and a body.
+interface SectionSource {
+    title?: string;
+    body?: BodySource;
+    sections?: Record<string, { title?: string; body?: BodySource }>;
+}
 
 // a hidden file (.DS_Store from finder, editor swap files) is never content.
 const visible = (name: string) => !name.startsWith(".");
@@ -46,6 +53,17 @@ function joinBody(body: BodySource): string {
     return body.map((block) => (Array.isArray(block) ? block.join("\n") : block)).join("\n\n");
 }
 
+function withJoinedBody<T extends { body?: BodySource }>(section: T) {
+    return section.body === undefined ? section : { ...section, body: joinBody(section.body) };
+}
+
+function joinSection(section: SectionSource) {
+    if (!section.sections) return withJoinedBody(section);
+
+    const sections = Object.fromEntries(Object.entries(section.sections).map(([id, sub]) => [id, withJoinedBody(sub)]));
+    return { ...withJoinedBody(section), sections };
+}
+
 // every string in a parsed file run through fill, keys and shape untouched, so a field the file leaves out stays out and still falls back to english.
 function mapStrings(value: unknown, fill: (text: string) => string): unknown {
     if (typeof value === "string") return fill(value);
@@ -68,11 +86,18 @@ function fillValues(file: string, text: unknown, values: Record<string, string>)
     );
 }
 
-// a section english doesn't have is usually a translated id and would never show, so it stops the load.
-function checkSections(file: string, text: PartialContentText, sections: string[]) {
-    for (const id of Object.keys(text.sections ?? {})) {
-        if (!sections.includes(id)) {
+// a section or subsection english doesn't have is usually a translated id and would never show, so it stops the load.
+function checkSections(file: string, text: PartialContentText, sections: ContentStructure["sections"]) {
+    for (const [id, section] of Object.entries(text.sections ?? {})) {
+        const known = sections.find((entry) => entry.id === id);
+        if (!known) {
             throw new Error(`${file}: section "${id}" isn't in en.json. English decides which sections exist: add it there first, or use the same id as en.json.`);
+        }
+
+        for (const subId of Object.keys(section?.sections ?? {})) {
+            if (!known.sections.includes(subId)) {
+                throw new Error(`${file}: subsection "${subId}" of section "${id}" isn't in en.json. English decides which subsections exist: add it there first, or use the same id as en.json.`);
+            }
         }
     }
 }
@@ -87,10 +112,7 @@ async function loadPage(dir: string, slug: string, values: Record<string, string
         if (!locale) throw new Error(`${shown(path)} is not a known language file`);
 
         const raw = await readJson(path);
-        const sections = Object.entries<{ title?: string; body?: BodySource }>(raw.sections ?? {}).map(([id, section]) => [
-            id,
-            section.body === undefined ? section : { ...section, body: joinBody(section.body) }
-        ]);
+        const sections = Object.entries<SectionSource>(raw.sections ?? {}).map(([id, section]) => [id, joinSection(section)]);
 
         text[locale] = fillValues(shown(path), { ...raw, sections: Object.fromEntries(sections) }, values) as PartialContentText;
         files.set(locale, path);
@@ -98,7 +120,7 @@ async function loadPage(dir: string, slug: string, values: Record<string, string
 
     if (!text.English) throw new Error(`${shown(dir)} has no en.json: every page starts in English, the other languages translate it.`);
 
-    const sections = Object.keys(text.English.sections ?? {});
+    const sections = Object.entries(text.English.sections ?? {}).map(([id, section]) => ({ id, sections: Object.keys(section?.sections ?? {}) }));
     for (const [locale, path] of files) checkSections(shown(path), text[locale] ?? {}, sections);
 
     return { slug, structure: { sections }, text: text as ContentSource["text"] };
@@ -121,7 +143,18 @@ export const loadContentGroups = cache(async (): Promise<ContentGroup[]> => {
     return groups;
 });
 
-// a page with only what navigation shows (its title and its section titles, per language), so the sidebar and the runway don't ship every body in every language.
+function titlesOf(section: PartialContentSectionText | undefined): PartialContentSectionText {
+    const sections = section?.sections && Object.fromEntries(
+        Object.entries(section.sections).map(([id, sub]) => [id, sub?.title !== undefined ? { title: sub.title } : {}])
+    );
+
+    return {
+        ...(section?.title !== undefined && { title: section.title }),
+        ...(sections && { sections })
+    };
+}
+
+// a page with only what navigation shows (its title, its section and subsection titles, per language), so the sidebar and the runway don't ship every body in every language.
 export function stripBodies({ slug, structure, text }: ContentSource): ContentSource {
     const stripped = Object.fromEntries(
         Object.entries(text).map(([locale, localeText]) => [
@@ -129,10 +162,7 @@ export function stripBodies({ slug, structure, text }: ContentSource): ContentSo
             {
                 ...(localeText?.title !== undefined && { title: localeText.title }),
                 sections: Object.fromEntries(
-                    Object.entries(localeText?.sections ?? {}).map(([id, section]) => [
-                        id,
-                        section?.title !== undefined ? { title: section.title } : {}
-                    ])
+                    Object.entries(localeText?.sections ?? {}).map(([id, section]) => [id, titlesOf(section)])
                 )
             }
         ])
