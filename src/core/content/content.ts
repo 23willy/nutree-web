@@ -5,15 +5,13 @@ import gsap from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { spring } from "@/lib/springs";
 import { deepMerge } from "@/core/settings/utils/deepMerge";
-import { interpolate, useLocale } from "@/core/settings/hooks/useTranslation";
+import { useLocale } from "@/core/settings/hooks/useTranslation";
 import type { Locale } from "@/locales/registry";
 
 gsap.registerPlugin(ScrollToPlugin);
 
 export interface ContentStructure {
-    order: number;
     sections: string[];
-    values: Record<string, string>;
 }
 
 export interface ContentSectionText {
@@ -29,7 +27,7 @@ export interface ContentText {
 
 export type PartialContentText = Partial<Omit<ContentText, "sections">> & { sections?: Record<string, Partial<ContentSectionText>> };
 
-// one page folder under src/content/<group>/<slug>/: its structure plus one text per language, english complete, others may lag key by key.
+// one page folder under src/content/<group>/<slug>/: one text per language (english complete, others may lag key by key), plus the section order taken from en.json; site.json's values are already filled in.
 export interface ContentSource {
     slug: string;
     structure: ContentStructure;
@@ -51,22 +49,21 @@ export interface ContentPage {
     sections: ContentSection[];
 }
 
-// one page in a locale: its text deep-merged over english so a missing translation falls back key by key, sections in the structure's order, {name} placeholders filled from the structure's values.
+// one page in a locale: its text deep-merged over english so a missing translation falls back key by key, sections in the structure's order (the loader already filled the {placeholders}).
 export function resolveContentPage({ slug, structure, text }: ContentSource, locale: Locale): ContentPage {
     const override = text[locale];
     const merged = override
         ? deepMerge(text.English as unknown as Record<string, unknown>, override as Record<string, unknown>) as unknown as ContentText
         : text.English;
-    const fill = (value: string | undefined) => interpolate(value ?? "", structure.values);
 
     return {
         slug,
-        title: fill(merged.title),
-        subtitle: fill(merged.subtitle),
+        title: merged.title ?? "",
+        subtitle: merged.subtitle ?? "",
         sections: structure.sections.map((id) => ({
             id,
-            title: fill(merged.sections[id]?.title),
-            body: fill(merged.sections[id]?.body)
+            title: merged.sections[id]?.title ?? "",
+            body: merged.sections[id]?.body ?? ""
         }))
     };
 }

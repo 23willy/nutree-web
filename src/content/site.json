@@ -1,0 +1,16 @@
+{
+  "values": {
+    "name": "Willem Kunze",
+    "street": "Clemensstraße 8",
+    "city": "30169 Hannover",
+    "email": "hey@nutree.life",
+    "phone": "legal.imprint.contact.telephone",
+    "termsUpdated": "2026-10-29"
+  },
+  "order": {
+    "legal": [
+      "imprint",
+      "terms-of-service"
+    ]
+  }
+}

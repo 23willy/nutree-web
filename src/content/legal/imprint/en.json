@@ -4,15 +4,37 @@
   "sections": {
     "responsible": {
       "title": "Responsible",
-      "body": "nutree is a private project, run and operated by:\n\n{name}\n{street}\n{city}\nGermany"
+      "body": [
+        "nutree is a private project, run and operated by:",
+        [
+          "{name}",
+          "{street}",
+          "{city}",
+          "Germany"
+        ]
+      ]
     },
     "contact": {
       "title": "Contact",
-      "body": "The fastest way to reach us is by email. We usually reply within two working days.\n\nEmail: [{email}](mailto:{email})\nPhone: {phone}"
+      "body": [
+        "The fastest way to reach us is by email. We usually reply within two working days.",
+        [
+          "Email: [{email}](mailto:{email})",
+          "Phone: {phone}"
+        ]
+      ]
     },
     "editorial": {
       "title": "Editorially responsible",
-      "body": "Responsible for the content according to § 18 (2) MStV:\n\n{name}\n{street}\n{city}\nGermany"
+      "body": [
+        "Responsible for the content according to § 18 (2) MStV:",
+        [
+          "{name}",
+          "{street}",
+          "{city}",
+          "Germany"
+        ]
+      ]
     }
   }
 }
