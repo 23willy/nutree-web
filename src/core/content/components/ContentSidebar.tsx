@@ -16,7 +16,7 @@ import {
     useSidebar
 } from "@/components/ui/sidebar";
 import { spring } from "@/lib/springs";
-import { scrollPageTo, useContentPages, type ContentSource } from "@/core/content/content";
+import { scrollPageTo, useContentPages, type ContentSource, type ContentSubsection } from "@/core/content/content";
 
 // the section the reader is in (the last one whose top passed its own scroll-margin-top, the last one at the page's bottom, measured once per frame) and a scroll to any section that stops on that same margin, records the #hash so links and back work, and holds the highlight on its target while travelling instead of flicking through the sections on the way.
 function useSectionNav(ids: string[]) {
@@ -118,7 +118,22 @@ function useReorderGlide(containerRef: RefObject<HTMLElement | null>, key: strin
     }, [key, containerRef, reduceMotion]);
 }
 
-// every page of the current group as a row, the one being read sorted to the top and opened into its sections, rows gliding to their new spots on a page switch; the section in view carries the active highlight, sticky under the 56px header on the surface-0 column.
+function SectionRow({ section, isActive, onSelect }: { section: ContentSubsection; isActive: boolean; onSelect: (id: string) => void }) {
+    return (
+        <SidebarMenuSubButton
+            href={`#${section.id}`}
+            isActive={isActive}
+            onClick={(event) => {
+                event.preventDefault();
+                onSelect(section.id);
+            }}
+        >
+            {section.number} {section.title}
+        </SidebarMenuSubButton>
+    );
+}
+
+// every page of the current group as a row, the one being read sorted to the top and opened into its numbered sections and their subsections, rows gliding to their new spots on a page switch; the section or subsection in view carries the active highlight, sticky under the 56px header on the surface-0 column.
 export function ContentSidebar({ pages: sources, current }: { pages: ContentSource[]; current: string }) {
     const { setOpenMobile } = useSidebar();
     const pages = useContentPages(sources);
@@ -126,8 +141,15 @@ export function ContentSidebar({ pages: sources, current }: { pages: ContentSour
         () => [...pages].sort((a, b) => Number(b.slug === current) - Number(a.slug === current)),
         [pages, current]
     );
-    const ids = useMemo(() => ordered[0].sections.map((section) => section.id), [ordered]);
+    const ids = useMemo(
+        () => ordered[0].sections.flatMap((section) => [section.id, ...section.sections.map((sub) => sub.id)]),
+        [ordered]
+    );
     const { active, scrollToSection } = useSectionNav(ids);
+    const select = useCallback((id: string) => {
+        setOpenMobile(false);
+        scrollToSection(id);
+    }, [setOpenMobile, scrollToSection]);
     const menuRef = useRef<HTMLUListElement>(null);
     useReorderGlide(menuRef, current);
 
@@ -151,17 +173,17 @@ export function ContentSidebar({ pages: sources, current }: { pages: ContentSour
                                     <SidebarMenuSub open={isCurrent}>
                                         {page.sections.map((section) => (
                                             <SidebarMenuSubItem key={section.id}>
-                                                <SidebarMenuSubButton
-                                                    href={`#${section.id}`}
-                                                    isActive={isCurrent && section.id === active}
-                                                    onClick={(event) => {
-                                                        event.preventDefault();
-                                                        setOpenMobile(false);
-                                                        scrollToSection(section.id);
-                                                    }}
-                                                >
-                                                    {section.title}
-                                                </SidebarMenuSubButton>
+                                                <SectionRow section={section} isActive={isCurrent && section.id === active} onSelect={select} />
+
+                                                {section.sections.length > 0 && (
+                                                    <SidebarMenuSub>
+                                                        {section.sections.map((sub) => (
+                                                            <SidebarMenuSubItem key={sub.id}>
+                                                                <SectionRow section={sub} isActive={isCurrent && sub.id === active} onSelect={select} />
+                                                            </SidebarMenuSubItem>
+                                                        ))}
+                                                    </SidebarMenuSub>
+                                                )}
                                             </SidebarMenuSubItem>
                                         ))}
                                     </SidebarMenuSub>

@@ -1,0 +1,213 @@
+{
+  "title": "Privacy Policy",
+  "subtitle": "Last updated {privacyUpdated}",
+  "sections": {
+    "overview": {
+      "title": "Overview",
+      "body": [
+        "This privacy policy explains which personal data nutree processes, for which purposes, on which legal basis and for how long, and which rights you have in this regard.",
+        "The controller within the meaning of Art. 4(7) GDPR is:",
+        [
+          "{name}",
+          "{street}",
+          "{city}",
+          "Germany",
+          "Email: [{email}](mailto:{email})"
+        ],
+        "nutree is operated as a private project. No data protection officer has been appointed, as there is no legal obligation to do so (Art. 37 GDPR, § 38 BDSG).",
+        "nutree does not use tracking or advertising technologies and does not sell personal data. Your profile is stored on your device by default and is only transferred to our servers if you activate server synchronisation."
+      ]
+    },
+    "data": {
+      "title": "Data",
+      "body": "The following overview lists, for each category of data, the purpose of processing, the legal basis, the storage location and the retention period.",
+      "sections": {
+        "access": {
+          "title": "Access",
+          "body": [
+            [
+              "**Data:** IP address, time of access, requested address and the browser information transmitted by your browser (user agent).",
+              "**Purpose:** delivery of the service and protection against misuse, in particular limiting repeated login, registration and password reset attempts.",
+              "**Legal basis:** Art. 6(1)(f) GDPR. Our legitimate interest lies in the secure and stable operation of the service.",
+              "**Storage location:** Cloudflare network; on our server exclusively in working memory.",
+              "**Retention:** the IP address used to limit attempts is never written to persistent storage and is deleted automatically after no more than 65 minutes."
+            ]
+          ]
+        },
+        "account": {
+          "title": "Account",
+          "body": [
+            [
+              "**Data:** email address, password (stored exclusively as a hash), name (optional) and, for each active login session, the IP address, browser, operating system and the country derived from the IP address.",
+              "**Purpose:** provision of the user account, authentication and the overview of active sessions.",
+              "**Legal basis:** performance of a contract, Art. 6(1)(b) GDPR.",
+              "**Storage location:** Appwrite, Frankfurt am Main.",
+              "**Retention:** until the account is deleted; session data until logout or until the session expires after 30 days.",
+              "Providing an email address and a password is required to create an account. Without them, nutree cannot be used."
+            ]
+          ]
+        },
+        "boards": {
+          "title": "Boards",
+          "body": [
+            [
+              "**Data:** title and description of your boards, their content, comments, memberships and roles, and invitations (email address of the invited person and the assigned role). Other members of a board see your name.",
+              "**Purpose:** provision of shared boards and real-time collaboration.",
+              "**Legal basis:** performance of a contract, Art. 6(1)(b) GDPR.",
+              "**Storage location:** board management data at Appwrite, Frankfurt am Main; board content and comments at Liveblocks, United States (see [5. Recipients](#recipients)).",
+              "**Retention:** until the board is deleted or you leave it; invitations expire after 30 days."
+            ]
+          ]
+        },
+        "profile": {
+          "title": "Profile",
+          "body": [
+            [
+              "**Data:** name, age, gender, height, weight, activity level, weight goal, nutrition goals, diet, food preferences, number of servings and weekly budget.",
+              "**Purpose:** personalisation of recipe suggestions and meal planning.",
+              "**Legal basis:** performance of a contract, Art. 6(1)(b) GDPR; for server synchronisation, your consent (see [4.1 Synchronisation](#consent-sync)).",
+              "**Storage location:** exclusively on your device, unless you activate server synchronisation.",
+              "**Retention:** until you delete the data or deactivate local storage.",
+              "Providing profile data is voluntary. Without it, suggestions are less tailored to you."
+            ]
+          ]
+        },
+        "map": {
+          "title": "Map",
+          "body": [
+            [
+              "**Data:** selected city, search radius, preferred supermarket chains and saved supermarkets; your current position only if you grant your browser access to it. To display the map, your IP address and the requested map section are transmitted to CARTO.",
+              "**Purpose:** displaying supermarkets in your area.",
+              "**Legal basis:** performance of a contract, Art. 6(1)(b) GDPR; for loading the map tiles, Art. 6(1)(f) GDPR. Our legitimate interest lies in displaying an up-to-date map without operating our own map server.",
+              "**Storage location:** location settings and your position exclusively on your device; they are not transmitted to us.",
+              "**Retention:** until you delete the data or deactivate local storage."
+            ]
+          ]
+        },
+        "ai": {
+          "title": "AI assistant",
+          "body": [
+            [
+              "**Data:** your messages and, from your profile, your name, weight goal, diet, food preferences and nutrition goals; your API key.",
+              "**Purpose:** answering your requests and generating recipes.",
+              "**Legal basis:** performance of a contract, Art. 6(1)(b) GDPR.",
+              "**Transmission:** your browser sends requests directly to the AI provider you selected (Google Gemini or OpenRouter), using your own API key. nutree does not receive, store or log the content of your conversations. The provider's own privacy policy applies to its processing; with free plans, Google may use content to improve its products.",
+              "**Storage location:** your API key is stored exclusively on your device."
+            ]
+          ]
+        }
+      }
+    },
+    "device": {
+      "title": "Storage",
+      "body": "nutree stores information on your device (cookies, local storage and session storage). Under § 25(2) No. 2 TDDDG, this does not require consent where it is strictly necessary to provide a service you have expressly requested. Any other storage takes place only with your consent under § 25(1) TDDDG.",
+      "sections": {
+        "required": {
+          "title": "Required",
+          "body": [
+            [
+              "| Name | Purpose | Retention |",
+              "| --- | --- | --- |",
+              "| `auth_session` | Keeps you signed in | 30 days or until logout |",
+              "| `onboarding_complete` | Records that onboarding is complete | 1 year |",
+              "| `nutree_consent` | Stores your storage decision | Until deleted |",
+              "| `nutree_board_role_changed` | Shows a notice once after your board role changes | Until the tab is closed |"
+            ]
+          ]
+        },
+        "settings": {
+          "title": "Settings",
+          "body": [
+            [
+              "| Name | Purpose | Retention |",
+              "| --- | --- | --- |",
+              "| `nutree_language` | Your selected language | Until deleted |",
+              "| `nutree_theme` | Your selected light or dark mode | Until deleted |"
+            ],
+            "These entries are written only once you actively choose a setting and contain no identifier."
+          ]
+        },
+        "local": {
+          "title": "Local storage",
+          "body": [
+            [
+              "| Name | Purpose | Retention |",
+              "| --- | --- | --- |",
+              "| `nutree_settings` | Your settings | Until deleted |",
+              "| `nutree_user` | Your profile | Until deleted |",
+              "| `nutree_map` | Location settings and saved supermarkets | Until deleted |",
+              "| `nutree_api_keys` | Your AI provider API keys | Until deleted |"
+            ],
+            "You choose local storage during onboarding and can deactivate it at any time under Settings → Privacy. Deactivating it immediately deletes these entries from your device."
+          ]
+        }
+      }
+    },
+    "consent": {
+      "title": "Processing",
+      "body": "The following processing takes place only if you activate it. You may withdraw your consent at any time with effect for the future by deactivating the respective setting under Settings → Privacy. The lawfulness of processing carried out before the withdrawal remains unaffected (Art. 7(3) GDPR).",
+      "sections": {
+        "sync": {
+          "title": "Synchronisation",
+          "body": [
+            "Server synchronisation is disabled by default. By activating it during onboarding or under Settings → Privacy, you consent to the storage of your profile on our servers (Appwrite, Frankfurt am Main) so that it is available on every device you sign in with. This comprises your name, age, gender, height, weight, activity level, weight goal, nutrition goals, diet, food preferences, number of servings and weekly budget.",
+            "As individual details, such as body weight or dietary restrictions, may allow conclusions about your health, your consent also constitutes explicit consent within the meaning of Art. 9(2)(a) GDPR. Legal basis: Art. 6(1)(a) and Art. 9(2)(a) GDPR. Deactivating server synchronisation deletes your profile from our servers; the profile on your device remains."
+          ]
+        },
+        "analytics": {
+          "title": "Analytics",
+          "body": "Analytics are disabled by default. By activating them, you consent to the collection of usage statistics, such as the pages accessed and the features used, without reference to your name or email address, for the purpose of improving the service. Legal basis: § 25(1) TDDDG in conjunction with Art. 6(1)(a) GDPR."
+        }
+      }
+    },
+    "recipients": {
+      "title": "Recipients",
+      "body": [
+        "We use the following service providers. Where they process personal data on our behalf, this takes place on the basis of a data processing agreement under Art. 28 GDPR.",
+        [
+          "| Provider | Purpose | Location and safeguard |",
+          "| --- | --- | --- |",
+          "| Appwrite | User account, board management | Frankfurt am Main, EU |",
+          "| Liveblocks Inc. | Board content, comments, real-time collaboration | United States; EU standard contractual clauses (Art. 46(2)(c) GDPR) |",
+          "| Cloudflare, Inc. | Transmission and protection of connections | United States; EU-U.S. Data Privacy Framework (Art. 45 GDPR) |",
+          "| CARTO | Map tiles | United States; EU standard contractual clauses (Art. 46(2)(c) GDPR) |"
+        ],
+        "When you use the AI assistant, your requests are sent to the provider you selected (Google or OpenRouter), with which you have entered into your own contract. Their processing, including any transfer to third countries, is governed by their respective privacy policies.",
+        "Beyond this, we only disclose personal data where we are legally obliged to do so."
+      ]
+    },
+    "rights": {
+      "title": "Your rights",
+      "body": [
+        "Under the GDPR, you have the following rights with regard to your personal data:",
+        [
+          "- access (Art. 15 GDPR)",
+          "- rectification (Art. 16 GDPR)",
+          "- erasure (Art. 17 GDPR)",
+          "- restriction of processing (Art. 18 GDPR)",
+          "- data portability (Art. 20 GDPR)",
+          "- objection (Art. 21 GDPR, see [7. Objection](#objection))",
+          "- withdrawal of consent with effect for the future (Art. 7(3) GDPR)"
+        ],
+        "To exercise these rights, an informal message to [{email}](mailto:{email}) is sufficient. Exercising them is free of charge.",
+        "You also have the right to lodge a complaint with a supervisory authority (Art. 77 GDPR). The authority responsible for us is:",
+        [
+          "Die Landesbeauftragte für den Datenschutz Niedersachsen",
+          "Prinzenstraße 5",
+          "30159 Hannover",
+          "Email: [poststelle@lfd.niedersachsen.de](mailto:poststelle@lfd.niedersachsen.de)"
+        ],
+        "We do not use automated decision-making, including profiling, within the meaning of Art. 22 GDPR.",
+        "nutree may only be used by persons aged 16 or older (Art. 8 GDPR)."
+      ]
+    },
+    "objection": {
+      "title": "Objection",
+      "body": [
+        "**Where we process your personal data on the basis of Art. 6(1)(f) GDPR, you have the right to object to this processing at any time on grounds relating to your particular situation (Art. 21(1) GDPR).**",
+        "This concerns the processing of connection data for security purposes and the loading of map tiles. Following an objection, we will no longer process the data concerned unless we can demonstrate compelling legitimate grounds for the processing which override your interests, rights and freedoms, or the processing serves the establishment, exercise or defence of legal claims.",
+        "An informal message to [{email}](mailto:{email}) is sufficient."
+      ]
+    }
+  }
+}

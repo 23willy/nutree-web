@@ -11,12 +11,16 @@ import type { Locale } from "@/locales/registry";
 gsap.registerPlugin(ScrollToPlugin);
 
 export interface ContentStructure {
-    sections: string[];
+    sections: { id: string; sections: string[] }[];
 }
 
-export interface ContentSectionText {
+export interface ContentSubsectionText {
     title: string;
     body?: string;
+}
+
+export interface ContentSectionText extends ContentSubsectionText {
+    sections?: Record<string, ContentSubsectionText>;
 }
 
 export interface ContentText {
@@ -25,7 +29,9 @@ export interface ContentText {
     sections: Record<string, ContentSectionText>;
 }
 
-export type PartialContentText = Partial<Omit<ContentText, "sections">> & { sections?: Record<string, Partial<ContentSectionText>> };
+export type PartialContentSectionText = Partial<ContentSubsectionText> & { sections?: Record<string, Partial<ContentSubsectionText>> };
+
+export type PartialContentText = Partial<Omit<ContentText, "sections">> & { sections?: Record<string, PartialContentSectionText> };
 
 // one page folder under src/content/<group>/<slug>/: one text per language (english complete, others may lag key by key), plus the section order taken from en.json; site.json's values are already filled in.
 export interface ContentSource {
@@ -40,7 +46,14 @@ export interface ContentGroup {
     pages: ContentSource[];
 }
 
-export type ContentSection = Required<ContentSectionText> & { id: string };
+export interface ContentSubsection {
+    id: string;
+    number: string;
+    title: string;
+    body: string;
+}
+
+export type ContentSection = ContentSubsection & { sections: ContentSubsection[] };
 
 export interface ContentPage {
     slug: string;
@@ -49,7 +62,7 @@ export interface ContentPage {
     sections: ContentSection[];
 }
 
-// one page in a locale: its text deep-merged over english so a missing translation falls back key by key, sections in the structure's order (the loader already filled the {placeholders}).
+// one page in a locale: its text deep-merged over english so a missing translation falls back key by key, sections and their subsections in the structure's order and numbered by it (1., 2.1), subsection ids prefixed with their section's so they stay unique on the page (the loader already filled the {placeholders}).
 export function resolveContentPage({ slug, structure, text }: ContentSource, locale: Locale): ContentPage {
     const override = text[locale];
     const merged = override
@@ -60,11 +73,22 @@ export function resolveContentPage({ slug, structure, text }: ContentSource, loc
         slug,
         title: merged.title ?? "",
         subtitle: merged.subtitle ?? "",
-        sections: structure.sections.map((id) => ({
-            id,
-            title: merged.sections[id]?.title ?? "",
-            body: merged.sections[id]?.body ?? ""
-        }))
+        sections: structure.sections.map(({ id, sections }, index) => {
+            const section = merged.sections[id];
+
+            return {
+                id,
+                number: `${index + 1}.`,
+                title: section?.title ?? "",
+                body: section?.body ?? "",
+                sections: sections.map((subId, subIndex) => ({
+                    id: `${id}-${subId}`,
+                    number: `${index + 1}.${subIndex + 1}`,
+                    title: section?.sections?.[subId]?.title ?? "",
+                    body: section?.sections?.[subId]?.body ?? ""
+                }))
+            };
+        })
     };
 }
 

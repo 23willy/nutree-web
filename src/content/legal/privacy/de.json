@@ -1,0 +1,213 @@
+{
+  "title": "Datenschutzerklärung",
+  "subtitle": "Stand: {privacyUpdated}",
+  "sections": {
+    "overview": {
+      "title": "Überblick",
+      "body": [
+        "Diese Datenschutzerklärung informiert Sie darüber, welche personenbezogenen Daten nutree zu welchen Zwecken, auf welcher Rechtsgrundlage und für welche Dauer verarbeitet und welche Rechte Ihnen dabei zustehen.",
+        "Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO ist:",
+        [
+          "{name}",
+          "{street}",
+          "{city}",
+          "Deutschland",
+          "E-Mail: [{email}](mailto:{email})"
+        ],
+        "nutree wird als privates Projekt betrieben. Ein Datenschutzbeauftragter ist nicht benannt, da hierzu keine gesetzliche Pflicht besteht (Art. 37 DSGVO, § 38 BDSG).",
+        "nutree setzt keine Tracking- oder Werbetechnologien ein und verkauft keine personenbezogenen Daten. Ihr Profil wird standardmäßig auf Ihrem Endgerät gespeichert und nur dann auf unsere Server übertragen, wenn Sie die Serversynchronisierung aktivieren."
+      ]
+    },
+    "data": {
+      "title": "Daten",
+      "body": "Die folgende Übersicht nennt für jede Datenkategorie den Zweck der Verarbeitung, die Rechtsgrundlage, den Speicherort und die Speicherdauer.",
+      "sections": {
+        "access": {
+          "title": "Zugriff",
+          "body": [
+            [
+              "**Daten:** IP-Adresse, Zeitpunkt des Zugriffs, aufgerufene Adresse sowie die von Ihrem Browser übermittelten Browserinformationen (User-Agent).",
+              "**Zweck:** Bereitstellung des Dienstes und Schutz vor Missbrauch, insbesondere die Begrenzung wiederholter Anmelde-, Registrierungs- und Passwort-Zurücksetzungsversuche.",
+              "**Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt im sicheren und stabilen Betrieb des Dienstes.",
+              "**Speicherort:** Netzwerk von Cloudflare; auf unserem Server ausschließlich im Arbeitsspeicher.",
+              "**Speicherdauer:** Die zur Begrenzung von Versuchen verwendete IP-Adresse wird zu keinem Zeitpunkt dauerhaft gespeichert und spätestens nach 65 Minuten automatisch gelöscht."
+            ]
+          ]
+        },
+        "account": {
+          "title": "Konto",
+          "body": [
+            [
+              "**Daten:** E-Mail-Adresse, Passwort (ausschließlich als Hash gespeichert), Name (optional) sowie für jede aktive Sitzung die IP-Adresse, der Browser, das Betriebssystem und das aus der IP-Adresse abgeleitete Land.",
+              "**Zweck:** Bereitstellung des Benutzerkontos, Authentifizierung und Übersicht über aktive Sitzungen.",
+              "**Rechtsgrundlage:** Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO.",
+              "**Speicherort:** Appwrite, Frankfurt am Main.",
+              "**Speicherdauer:** bis zur Löschung des Kontos; Sitzungsdaten bis zur Abmeldung oder bis zum Ablauf der Sitzung nach 30 Tagen.",
+              "Die Angabe einer E-Mail-Adresse und eines Passworts ist für die Erstellung eines Kontos erforderlich. Ohne diese Angaben ist eine Nutzung von nutree nicht möglich."
+            ]
+          ]
+        },
+        "boards": {
+          "title": "Boards",
+          "body": [
+            [
+              "**Daten:** Titel und Beschreibung Ihrer Boards, deren Inhalte, Kommentare, Mitgliedschaften und Rollen sowie Einladungen (E-Mail-Adresse der eingeladenen Person und die zugewiesene Rolle). Andere Mitglieder eines Boards sehen Ihren Namen.",
+              "**Zweck:** Bereitstellung geteilter Boards und Zusammenarbeit in Echtzeit.",
+              "**Rechtsgrundlage:** Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO.",
+              "**Speicherort:** Verwaltungsdaten der Boards bei Appwrite, Frankfurt am Main; Inhalte und Kommentare bei Liveblocks, Vereinigte Staaten (siehe [5. Empfänger](#recipients)).",
+              "**Speicherdauer:** bis zur Löschung des Boards oder bis Sie es verlassen; Einladungen verfallen nach 30 Tagen."
+            ]
+          ]
+        },
+        "profile": {
+          "title": "Profil",
+          "body": [
+            [
+              "**Daten:** Name, Alter, Geschlecht, Körpergröße, Gewicht, Aktivitätslevel, Gewichtsziel, Ernährungsziele, Ernährungsweise, Lebensmittelvorlieben, Anzahl der Portionen und wöchentliches Budget.",
+              "**Zweck:** Personalisierung von Rezeptvorschlägen und Mahlzeitenplanung.",
+              "**Rechtsgrundlage:** Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO; für die Serversynchronisierung Ihre Einwilligung (siehe [4.1 Synchronisierung](#consent-sync)).",
+              "**Speicherort:** ausschließlich auf Ihrem Endgerät, sofern Sie die Serversynchronisierung nicht aktivieren.",
+              "**Speicherdauer:** bis Sie die Daten löschen oder die lokale Speicherung deaktivieren.",
+              "Die Angabe von Profildaten ist freiwillig. Ohne sie sind Vorschläge weniger auf Sie zugeschnitten."
+            ]
+          ]
+        },
+        "map": {
+          "title": "Karte",
+          "body": [
+            [
+              "**Daten:** gewählte Stadt, Suchradius, bevorzugte Supermarktketten und gespeicherte Supermärkte; Ihr aktueller Standort nur, wenn Sie Ihrem Browser den Zugriff darauf erlauben. Zur Darstellung der Karte werden Ihre IP-Adresse und der angeforderte Kartenausschnitt an CARTO übermittelt.",
+              "**Zweck:** Anzeige von Supermärkten in Ihrer Umgebung.",
+              "**Rechtsgrundlage:** Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO; für das Laden der Kartenkacheln Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt in der Darstellung einer aktuellen Karte ohne Betrieb eines eigenen Kartenservers.",
+              "**Speicherort:** Standorteinstellungen und Ihr Standort ausschließlich auf Ihrem Endgerät; sie werden nicht an uns übermittelt.",
+              "**Speicherdauer:** bis Sie die Daten löschen oder die lokale Speicherung deaktivieren."
+            ]
+          ]
+        },
+        "ai": {
+          "title": "KI-Assistent",
+          "body": [
+            [
+              "**Daten:** Ihre Nachrichten sowie aus Ihrem Profil Ihr Name, Gewichtsziel, Ihre Ernährungsweise, Lebensmittelvorlieben und Ernährungsziele; Ihr API-Schlüssel.",
+              "**Zweck:** Beantwortung Ihrer Anfragen und Erstellung von Rezepten.",
+              "**Rechtsgrundlage:** Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO.",
+              "**Übermittlung:** Ihr Browser sendet Anfragen mit Ihrem eigenen API-Schlüssel unmittelbar an den von Ihnen gewählten KI-Anbieter (Google Gemini oder OpenRouter). nutree erhält, speichert und protokolliert die Inhalte Ihrer Unterhaltungen nicht. Für die Verarbeitung durch den Anbieter gilt dessen Datenschutzerklärung; bei kostenlosen Tarifen kann Google Inhalte zur Verbesserung seiner Produkte verwenden.",
+              "**Speicherort:** Ihr API-Schlüssel wird ausschließlich auf Ihrem Endgerät gespeichert."
+            ]
+          ]
+        }
+      }
+    },
+    "device": {
+      "title": "Speicherung",
+      "body": "nutree speichert Informationen auf Ihrem Endgerät (Cookies, Local Storage und Session Storage). Nach § 25 Abs. 2 Nr. 2 TDDDG ist hierfür keine Einwilligung erforderlich, soweit die Speicherung unbedingt erforderlich ist, um einen von Ihnen ausdrücklich gewünschten Dienst bereitzustellen. Jede darüber hinausgehende Speicherung erfolgt nur mit Ihrer Einwilligung nach § 25 Abs. 1 TDDDG.",
+      "sections": {
+        "required": {
+          "title": "Erforderlich",
+          "body": [
+            [
+              "| Name | Zweck | Speicherdauer |",
+              "| --- | --- | --- |",
+              "| `auth_session` | Hält Sie angemeldet | 30 Tage oder bis zur Abmeldung |",
+              "| `onboarding_complete` | Vermerkt das abgeschlossene Onboarding | 1 Jahr |",
+              "| `nutree_consent` | Speichert Ihre Speicherentscheidung | Bis zur Löschung |",
+              "| `nutree_board_role_changed` | Zeigt nach einer Änderung Ihrer Board-Rolle einmalig einen Hinweis | Bis zum Schließen des Tabs |"
+            ]
+          ]
+        },
+        "settings": {
+          "title": "Einstellungen",
+          "body": [
+            [
+              "| Name | Zweck | Speicherdauer |",
+              "| --- | --- | --- |",
+              "| `nutree_language` | Ihre gewählte Sprache | Bis zur Löschung |",
+              "| `nutree_theme` | Ihr gewählter heller oder dunkler Modus | Bis zur Löschung |"
+            ],
+            "Diese Einträge werden erst geschrieben, wenn Sie eine Einstellung aktiv wählen, und enthalten keine Kennung."
+          ]
+        },
+        "local": {
+          "title": "Lokaler Speicher",
+          "body": [
+            [
+              "| Name | Zweck | Speicherdauer |",
+              "| --- | --- | --- |",
+              "| `nutree_settings` | Ihre Einstellungen | Bis zur Löschung |",
+              "| `nutree_user` | Ihr Profil | Bis zur Löschung |",
+              "| `nutree_map` | Standorteinstellungen und gespeicherte Supermärkte | Bis zur Löschung |",
+              "| `nutree_api_keys` | Ihre API-Schlüssel für KI-Anbieter | Bis zur Löschung |"
+            ],
+            "Die lokale Speicherung wählen Sie im Onboarding; Sie können sie jederzeit unter Einstellungen → Datenschutz deaktivieren. Mit der Deaktivierung werden diese Einträge sofort von Ihrem Endgerät gelöscht."
+          ]
+        }
+      }
+    },
+    "consent": {
+      "title": "Verarbeitung",
+      "body": "Die folgenden Verarbeitungen finden nur statt, wenn Sie sie aktivieren. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie die jeweilige Einstellung unter Einstellungen → Datenschutz deaktivieren. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt (Art. 7 Abs. 3 DSGVO).",
+      "sections": {
+        "sync": {
+          "title": "Synchronisierung",
+          "body": [
+            "Die Serversynchronisierung ist standardmäßig deaktiviert. Mit ihrer Aktivierung im Onboarding oder unter Einstellungen → Datenschutz willigen Sie ein, dass Ihr Profil auf unseren Servern (Appwrite, Frankfurt am Main) gespeichert wird, damit es auf jedem Gerät verfügbar ist, mit dem Sie sich anmelden. Dies umfasst Ihren Namen, Ihr Alter, Ihr Geschlecht, Ihre Körpergröße, Ihr Gewicht, Ihr Aktivitätslevel, Ihr Gewichtsziel, Ihre Ernährungsziele, Ihre Ernährungsweise, Ihre Lebensmittelvorlieben, die Anzahl der Portionen und Ihr wöchentliches Budget.",
+            "Da einzelne Angaben, etwa das Körpergewicht oder Ernährungseinschränkungen, Rückschlüsse auf Ihre Gesundheit zulassen können, stellt Ihre Einwilligung zugleich eine ausdrückliche Einwilligung im Sinne von Art. 9 Abs. 2 lit. a DSGVO dar. Rechtsgrundlage: Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO. Mit der Deaktivierung der Serversynchronisierung wird Ihr Profil von unseren Servern gelöscht; das Profil auf Ihrem Endgerät bleibt erhalten."
+          ]
+        },
+        "analytics": {
+          "title": "Analyse",
+          "body": "Die Analyse ist standardmäßig deaktiviert. Mit ihrer Aktivierung willigen Sie in die Erhebung von Nutzungsstatistiken ein, etwa der aufgerufenen Seiten und der genutzten Funktionen, ohne Bezug zu Ihrem Namen oder Ihrer E-Mail-Adresse, mit dem Zweck, den Dienst zu verbessern. Rechtsgrundlage: § 25 Abs. 1 TDDDG in Verbindung mit Art. 6 Abs. 1 lit. a DSGVO."
+        }
+      }
+    },
+    "recipients": {
+      "title": "Empfänger",
+      "body": [
+        "Wir setzen die folgenden Dienstleister ein. Soweit sie personenbezogene Daten in unserem Auftrag verarbeiten, geschieht dies auf Grundlage eines Vertrags zur Auftragsverarbeitung nach Art. 28 DSGVO.",
+        [
+          "| Anbieter | Zweck | Ort und Garantie |",
+          "| --- | --- | --- |",
+          "| Appwrite | Benutzerkonto, Verwaltung der Boards | Frankfurt am Main, EU |",
+          "| Liveblocks Inc. | Inhalte der Boards, Kommentare, Zusammenarbeit in Echtzeit | Vereinigte Staaten; EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) |",
+          "| Cloudflare, Inc. | Übertragung und Schutz der Verbindungen | Vereinigte Staaten; EU-U.S. Data Privacy Framework (Art. 45 DSGVO) |",
+          "| CARTO | Kartenkacheln | Vereinigte Staaten; EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) |"
+        ],
+        "Wenn Sie den KI-Assistenten nutzen, werden Ihre Anfragen an den von Ihnen gewählten Anbieter (Google oder OpenRouter) gesendet, mit dem Sie einen eigenen Vertrag geschlossen haben. Dessen Verarbeitung, einschließlich etwaiger Übermittlungen in Drittländer, richtet sich nach seiner Datenschutzerklärung.",
+        "Darüber hinaus geben wir personenbezogene Daten nur weiter, soweit wir gesetzlich dazu verpflichtet sind."
+      ]
+    },
+    "rights": {
+      "title": "Ihre Rechte",
+      "body": [
+        "Nach der DSGVO stehen Ihnen hinsichtlich Ihrer personenbezogenen Daten folgende Rechte zu:",
+        [
+          "- Auskunft (Art. 15 DSGVO)",
+          "- Berichtigung (Art. 16 DSGVO)",
+          "- Löschung (Art. 17 DSGVO)",
+          "- Einschränkung der Verarbeitung (Art. 18 DSGVO)",
+          "- Datenübertragbarkeit (Art. 20 DSGVO)",
+          "- Widerspruch (Art. 21 DSGVO, siehe [7. Widerspruch](#objection))",
+          "- Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)"
+        ],
+        "Zur Ausübung dieser Rechte genügt eine formlose Nachricht an [{email}](mailto:{email}). Die Ausübung ist für Sie kostenfrei.",
+        "Sie haben zudem das Recht, sich bei einer Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns zuständig ist:",
+        [
+          "Die Landesbeauftragte für den Datenschutz Niedersachsen",
+          "Prinzenstraße 5",
+          "30159 Hannover",
+          "E-Mail: [poststelle@lfd.niedersachsen.de](mailto:poststelle@lfd.niedersachsen.de)"
+        ],
+        "Eine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne von Art. 22 DSGVO findet nicht statt.",
+        "nutree darf nur von Personen ab 16 Jahren genutzt werden (Art. 8 DSGVO)."
+      ]
+    },
+    "objection": {
+      "title": "Widerspruch",
+      "body": [
+        "**Soweit wir Ihre personenbezogenen Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten, haben Sie das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einzulegen (Art. 21 Abs. 1 DSGVO).**",
+        "Dies betrifft die Verarbeitung von Verbindungsdaten zu Sicherheitszwecken sowie das Laden der Kartenkacheln. Nach einem Widerspruch verarbeiten wir die betroffenen Daten nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe für die Verarbeitung nachweisen, die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.",
+        "Hierzu genügt eine formlose Nachricht an [{email}](mailto:{email})."
+      ]
+    }
+  }
+}

@@ -998,3 +998,74 @@ h3.tiptap-heading + h2.tiptap-heading {
     }
   }
 }
+
+/* content pages (src/core/content): every table shares one key column, so its columns line up down the page, while a label grid sizes its label column to its own longest label; in a section narrower than 32rem both stack, label above value, and nothing scrolls sideways. */
+.content-article {
+  --content-key: 13rem;
+}
+.content-article .content-labels {
+  margin: 0;
+}
+.content-article * + .content-labels {
+  margin-top: var(--typeset-space-block);
+}
+.content-article .content-labels > div + div {
+  margin-top: var(--typeset-space-block);
+}
+.content-article .content-labels dt,
+.content-article td[data-label]:not(:first-child)::before {
+  color: var(--foreground);
+  font-variation-settings: 'wght' 550, 'opsz' 18;
+}
+.content-article .content-labels dd {
+  margin: 0;
+}
+
+@container (width >= 32rem) {
+  .content-article table {
+    table-layout: fixed;
+  }
+  .content-article :is(th, td):first-child {
+    width: var(--content-key);
+  }
+  .content-article .content-labels {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--typeset-space-item) 1.25em;
+  }
+  .content-article .content-labels > div {
+    display: contents;
+  }
+  .content-article .content-labels > div + div {
+    margin-top: 0;
+  }
+}
+
+@container (width < 32rem) {
+  .content-article :is(table, tbody, tr, td) {
+    display: block;
+  }
+  .content-article thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .content-article tr {
+    padding: 0.5em 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .content-article td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .content-article td + td {
+    margin-top: var(--typeset-space-item);
+  }
+  .content-article td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+  }
+}
