@@ -113,5 +113,128 @@
     "decline": "Ablehnen",
     "accepted": "Du bist {title} beigetreten",
     "declined": "Einladung abgelehnt"
+  },
+  "editor": {
+    "placeholder": "Schreib los…",
+    "headerPlaceholder": "Kopfzeile hinzufügen…",
+    "toolbarLabel": "Board",
+    "highlight": "Hervorheben",
+    "removeHighlight": "Hervorhebung entfernen",
+    "fontColor": "Schriftfarbe",
+    "removeFontColor": "Farbe entfernen",
+    "colors": {
+      "default": "Standard",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "pink": "Rosa",
+      "purple": "Lila",
+      "orange": "Orange",
+      "red": "Rot",
+      "teal": "Türkis"
+    },
+    "link": {
+      "button": "Link",
+      "label": "Link zum markierten Text hinzufügen",
+      "remove": "Entfernen",
+      "removeLabel": "Link entfernen",
+      "add": "Hinzufügen"
+    },
+    "image": {
+      "button": "Bild",
+      "label": "Bild-URL hinzufügen",
+      "add": "Hinzufügen"
+    },
+    "align": {
+      "left": "Linksbündig",
+      "center": "Zentriert",
+      "right": "Rechtsbündig",
+      "justify": "Blocksatz"
+    },
+    "history": {
+      "undo": "Rückgängig",
+      "redo": "Wiederherstellen"
+    },
+    "marks": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "strikethrough": "Durchgestrichen"
+    },
+    "comment": {
+      "button": "Kommentar",
+      "tooltip": "Kommentar hinzufügen"
+    },
+    "blocks": {
+      "label": "Blocktyp",
+      "text": "Text",
+      "heading1": "Überschrift 1",
+      "heading2": "Überschrift 2",
+      "heading3": "Überschrift 3",
+      "bulletList": "Aufzählung",
+      "orderedList": "Nummerierte Liste",
+      "blockquote": "Zitat",
+      "taskList": "Aufgabenliste"
+    }
+  },
+  "liveblocks": {
+    "you": "du",
+    "unknownUser": "Anonym",
+    "copy": "Kopieren",
+    "remaining": "{count} weitere",
+    "remainingUsers": {
+      "one": "{count} weitere Person",
+      "other": "{count} weitere Personen"
+    },
+    "remainingComments": {
+      "one": "{count} weiterer Kommentar",
+      "other": "{count} weitere Kommentare"
+    },
+    "emojiSearch": "Suchen…",
+    "emojiEmpty": "Kein Emoji gefunden.",
+    "emojiError": "Die Emoji-Liste konnte nicht geladen werden.",
+    "skinTone": "Hautton ändern",
+    "attachmentTooLarge": "Die Datei ist größer als {size}",
+    "attachmentTooLargeNoSize": "Die Datei ist zu groß",
+    "attachmentError": "Die Datei konnte nicht hochgeladen werden.",
+    "mention": "Jemanden erwähnen",
+    "emoji": "Emoji hinzufügen",
+    "attach": "Dateien anhängen",
+    "removeAttachment": "Anhang entfernen",
+    "composerPlaceholder": "Kommentar schreiben…",
+    "send": "Senden",
+    "marks": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "strikethrough": "Durchgestrichen",
+      "code": "Code"
+    },
+    "edited": "(bearbeitet)",
+    "deleted": "Dieser Kommentar wurde gelöscht.",
+    "more": "Mehr",
+    "edit": "Kommentar bearbeiten",
+    "editPlaceholder": "Kommentar bearbeiten…",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Kommentar löschen",
+    "deleteAttachment": "Anhang löschen",
+    "addReaction": "Reaktion hinzufügen",
+    "reactionList": "{emoji} von {list}",
+    "reactionDescription": {
+      "one": "{count} Reaktion, mit {emoji} reagieren",
+      "other": "{count} Reaktionen, mit {emoji} reagieren"
+    },
+    "resolve": "Thread erledigen",
+    "unresolve": "Thread wieder öffnen",
+    "subscribe": "Thread abonnieren",
+    "unsubscribe": "Thread nicht mehr abonnieren",
+    "new": "Neu",
+    "newDescription": "Neue Kommentare",
+    "showMoreReplies": {
+      "one": "{count} weitere Antwort anzeigen",
+      "other": "{count} weitere Antworten anzeigen"
+    },
+    "replyPlaceholder": "Antworten…",
+    "reply": "Antworten"
   }
 }

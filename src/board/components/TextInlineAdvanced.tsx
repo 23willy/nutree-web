@@ -3,6 +3,7 @@ import { Editor, useEditorState } from "@tiptap/react";
 import { useId, useState } from "react";
 import { CrossIcon, HighlightIcon, LinkIcon } from "@/board/icons";
 import { normalizeUrl } from "@/board/normalizeUrl";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Input } from "@/board/primitives/Input";
 import { Popover } from "@/board/primitives/Popover";
 import { ToolbarPopoverButton } from "./ToolbarPopoverButton";
@@ -13,17 +14,18 @@ type Props = {
 };
 
 const HIGHLIGHT_COLORS = [
-  { label: "Yellow", value: "#fef08a" },
-  { label: "Green", value: "#86efac" },
-  { label: "Blue", value: "#93c5fd" },
-  { label: "Pink", value: "#f9a8d4" },
-  { label: "Purple", value: "#c4b5fd" },
-  { label: "Orange", value: "#fdba74" },
-  { label: "Red", value: "#fca5a5" },
-  { label: "Teal", value: "#5eead4" },
+  { key: "yellow", value: "#fef08a" },
+  { key: "green", value: "#86efac" },
+  { key: "blue", value: "#93c5fd" },
+  { key: "pink", value: "#f9a8d4" },
+  { key: "purple", value: "#c4b5fd" },
+  { key: "orange", value: "#fdba74" },
+  { key: "red", value: "#fca5a5" },
+  { key: "teal", value: "#5eead4" },
 ];
 
 export function ToolbarHighlightColor({ editor }: Props) {
+  const { t } = useTranslation("boards");
   const [open, setOpen] = useState(false);
   const { activeColor, isHighlightActive } = useEditorState({
     editor,
@@ -33,13 +35,9 @@ export function ToolbarHighlightColor({ editor }: Props) {
     }),
   }) ?? { activeColor: undefined, isHighlightActive: false };
 
+  // toggles, so picking the active colour again removes the highlight
   function applyColor(color: string) {
     editor?.chain().focus().toggleHighlight({ color }).run();
-    setOpen(false);
-  }
-
-  function removeHighlight() {
-    editor?.chain().focus().unsetHighlight().run();
     setOpen(false);
   }
 
@@ -49,54 +47,71 @@ export function ToolbarHighlightColor({ editor }: Props) {
       onOpenChange={setOpen}
       content={
         <div className={styles.highlightSwatches}>
-          {HIGHLIGHT_COLORS.map(({ label, value }) => (
-            <button
-              key={value}
-              title={label}
-              aria-label={label}
-              className={styles.highlightSwatch}
-              style={{ background: value }}
-              data-active={activeColor === value}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => applyColor(value)}
-            />
-          ))}
-          <button
-            title="Remove highlight"
-            aria-label="Remove highlight"
-            className={`${styles.highlightSwatch} ${styles.highlightSwatchRemove}`}
-            data-active={!activeColor}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={removeHighlight}
-          >
-            <CrossIcon style={{ width: 10, height: 10 }} />
-          </button>
+          {HIGHLIGHT_COLORS.map(({ key, value }) => {
+            const isActive = activeColor === value;
+            const label = isActive ? t("editor.removeHighlight") : t(`editor.colors.${key}`);
+
+            return (
+              <button
+                key={value}
+                title={label}
+                aria-label={label}
+                className={styles.highlightSwatch}
+                style={{ background: value }}
+                data-active={isActive}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => applyColor(value)}
+              >
+                {isActive && <CrossIcon className={styles.highlightSwatchCross} style={{ width: 10, height: 10 }} />}
+              </button>
+            );
+          })}
         </div>
       }
     >
       <Toolbar.Toggle
-        name="Highlight"
-        icon={<HighlightIcon style={{ width: "17.5px" }} />}
+        name={t("editor.highlight")}
+        icon={
+          <span
+            style={{
+              display: "inline-flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+            }}
+          >
+            <HighlightIcon style={{ width: 13, height: 13 }} />
+            <span
+              style={{
+                width: 14,
+                height: 3,
+                borderRadius: 2,
+                background: activeColor ?? "transparent",
+              }}
+            />
+          </span>
+        }
         active={isHighlightActive}
       />
     </Popover>
   );
 }
 
-// the default swatch is the text's own colour (dark in light mode, light in dark mode); picking it removes the colour mark
+// the default swatch is the text's own colour (dark in light mode, light in dark mode); picking it, or the active colour again, removes the colour mark
 const DEFAULT_COLOR = "currentColor";
 
-const FONT_COLORS = [{ label: "Default", value: DEFAULT_COLOR },
-  { label: "Red", value: "#ef4444" },
-  { label: "Orange", value: "#f97316" },
-  { label: "Yellow", value: "#eab308" },
-  { label: "Green", value: "#22c55e" },
-  { label: "Blue", value: "#3b82f6" },
-  { label: "Purple", value: "#a855f7" },
-  { label: "Pink", value: "#ec4899" },
+const FONT_COLORS = [{ key: "default", value: DEFAULT_COLOR },
+  { key: "red", value: "#ef4444" },
+  { key: "orange", value: "#f97316" },
+  { key: "yellow", value: "#eab308" },
+  { key: "green", value: "#22c55e" },
+  { key: "blue", value: "#3b82f6" },
+  { key: "purple", value: "#a855f7" },
+  { key: "pink", value: "#ec4899" },
 ];
 
 export function ToolbarFontColor({ editor }: Props) {
+  const { t } = useTranslation("boards");
   const [open, setOpen] = useState(false);
   const { activeColor } = useEditorState({
     editor,
@@ -106,7 +121,7 @@ export function ToolbarFontColor({ editor }: Props) {
   }) ?? { activeColor: undefined };
 
   function applyColor(color: string) {
-    if (color === DEFAULT_COLOR) {
+    if (color === DEFAULT_COLOR || color === activeColor) {
       editor?.chain().focus().unsetColor().run();
     } else {
       editor?.chain().focus().setColor(color).run();
@@ -120,23 +135,31 @@ export function ToolbarFontColor({ editor }: Props) {
       onOpenChange={setOpen}
       content={
         <div className={styles.highlightSwatches}>
-          {FONT_COLORS.map(({ label, value }) => (
-            <button
-              key={value}
-              title={label}
-              aria-label={label}
-              className={styles.highlightSwatch}
-              style={{ background: value }}
-              data-active={!activeColor ? value === DEFAULT_COLOR : activeColor === value}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => applyColor(value)}
-            />
-          ))}
+          {FONT_COLORS.map(({ key, value }) => {
+            const isActive = !activeColor ? value === DEFAULT_COLOR : activeColor === value;
+            const isRemovable = isActive && value !== DEFAULT_COLOR;
+            const label = isRemovable ? t("editor.removeFontColor") : t(`editor.colors.${key}`);
+
+            return (
+              <button
+                key={value}
+                title={label}
+                aria-label={label}
+                className={styles.highlightSwatch}
+                style={{ background: value }}
+                data-active={isActive}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => applyColor(value)}
+              >
+                {isRemovable && <CrossIcon className={`${styles.highlightSwatchCross} ${styles.highlightSwatchCrossLight}`} style={{ width: 10, height: 10 }} />}
+              </button>
+            );
+          })}
         </div>
       }
     >
       <Toolbar.Toggle
-        name="Font color"
+        name={t("editor.fontColor")}
         icon={
           <span
             style={{
@@ -164,6 +187,8 @@ export function ToolbarFontColor({ editor }: Props) {
 }
 
 export function ToolbarInlineAdvanced({ editor }: Props) {
+  const { t } = useTranslation("boards");
+
   // sets or replaces the link on the selection, returns false for empty or unsafe urls
   function setLink(input: string) {
     const href = normalizeUrl(input);
@@ -192,7 +217,7 @@ export function ToolbarInlineAdvanced({ editor }: Props) {
       }
     >
       <Toolbar.Toggle
-        name="Link"
+        name={t("editor.link.button")}
         icon={<LinkIcon style={{ width: "17px" }} />}
         active={editor?.isActive("link") ?? false}
         disabled={!editor?.can().chain().focus().setLink({ href: "" }).run()}
@@ -208,6 +233,7 @@ type LinkPopoverProps = {
 };
 
 function LinkPopover({ onSubmit, onRemoveLink, showRemove }: LinkPopoverProps) {
+  const { t } = useTranslation("boards");
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState(false);
   const inputId = useId();
@@ -221,7 +247,7 @@ function LinkPopover({ onSubmit, onRemoveLink, showRemove }: LinkPopoverProps) {
       }}
     >
       <label className={styles.toolbarPopoverLabel} htmlFor={inputId}>
-        Add link to selected text
+        {t("editor.link.label")}
       </label>
       <div className={`lb-root ${styles.toolbarPopoverBar}`}>
         <Input
@@ -237,13 +263,13 @@ function LinkPopover({ onSubmit, onRemoveLink, showRemove }: LinkPopoverProps) {
               e.stopPropagation();
               onRemoveLink();
             }}
-            aria-label="Remove link"
+            aria-label={t("editor.link.removeLabel")}
           >
-            Remove
+            {t("editor.link.remove")}
           </ToolbarPopoverButton>
         ) : null}
         <ToolbarPopoverButton type="submit" primary>
-          Add
+          {t("editor.link.add")}
         </ToolbarPopoverButton>
       </div>
     </form>

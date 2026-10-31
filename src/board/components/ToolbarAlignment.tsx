@@ -6,12 +6,14 @@ import {
   AlignLeftIcon,
   AlignRightIcon,
 } from "@/board/icons";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 type Props = {
   editor: Editor | null;
 };
 
 export function ToolbarAlignment({ editor }: Props) {
+  const { t } = useTranslation("boards");
   const { alignLeft, alignCenter, alignRight, alignJustify } = useEditorState({
     editor,
     selector: (ctx) => ({
@@ -25,7 +27,7 @@ export function ToolbarAlignment({ editor }: Props) {
   return (
     <>
       <Toolbar.Toggle
-        name="Align left"
+        name={t("editor.align.left")}
         icon={<AlignLeftIcon />}
         active={alignLeft}
         onClick={() => editor?.chain().focus().setTextAlign("left").run()}
@@ -33,7 +35,7 @@ export function ToolbarAlignment({ editor }: Props) {
       />
 
       <Toolbar.Toggle
-        name="Align center"
+        name={t("editor.align.center")}
         icon={<AlignCenterIcon />}
         active={alignCenter}
         onClick={() => editor?.chain().focus().setTextAlign("center").run()}
@@ -41,7 +43,7 @@ export function ToolbarAlignment({ editor }: Props) {
       />
 
       <Toolbar.Toggle
-        name="Align right"
+        name={t("editor.align.right")}
         icon={<AlignRightIcon />}
         active={alignRight}
         onClick={() => editor?.chain().focus().setTextAlign("right").run()}
@@ -49,7 +51,7 @@ export function ToolbarAlignment({ editor }: Props) {
       />
 
       <Toolbar.Toggle
-        name="Justify"
+        name={t("editor.align.justify")}
         icon={<AlignJustifyIcon />}
         active={alignJustify}
         onClick={() => editor?.chain().focus().setTextAlign("justify").run()}
