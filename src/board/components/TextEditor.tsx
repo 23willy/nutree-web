@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { useThreads, useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
 import {
@@ -24,21 +24,21 @@ import { TaskList } from "@tiptap/extension-list";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Typography } from "@tiptap/extension-typography";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
-import {EditorContent, useEditor} from "@tiptap/react";
+import {EditorContent, useEditor, useEditorState} from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
 import { EditorView } from "@tiptap/pm/view";
 
 import { CustomTaskItem } from "./CustomTaskItem";
 import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
-import { StaticToolbar, SelectionToolbar, BoardMetaToolbar } from "./Toolbars";
+import { StaticToolbar, SelectionToolbar, HeaderToolbar, BoardMetaToolbar } from "./Toolbars";
 
 import styles from "./TextEditor.module.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
 
-import type { EditorEvents } from "@tiptap/core";
+import type { Editor as TiptapEditor, EditorEvents } from "@tiptap/core";
 
 import type { BoardRole } from "@/board/types";
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
@@ -84,6 +84,10 @@ export function Editor({ boardId, role, title, description, wordCount, character
   const clearPendingImport = useMutation(({ storage }) => {
     storage.set("pendingImport", null);
   }, []);
+
+  const { t } = useTranslation("boards");
+  const placeholder = editable ? t("editor.placeholder") : "";
+  const [headerActive, setHeaderActive] = useState(false);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -152,7 +156,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
         },
       }),
       Placeholder.configure({
-        placeholder: editable ? "Start writing..." : "",
+        placeholder,
         emptyEditorClass: "tiptap-empty",
       }),
       CustomTaskItem,
@@ -202,6 +206,22 @@ export function Editor({ boardId, role, title, description, wordCount, character
     }
 
   }, [editable, isImportLeader, pendingImport, editor, clearPendingImport, isReady]);
+
+  useLivePlaceholder(editor, placeholder);
+
+  // focusing the board text ends header editing, also when the header handed focus to its floating toolbar first
+  useEffect(() => {
+    if (!editor) {
+      return;
+    }
+
+    const endHeaderEditing = () => setHeaderActive(false);
+
+    editor.on("focus", endHeaderEditing);
+    return () => {
+      editor.off("focus", endHeaderEditing);
+    };
+  }, [editor]);
 
   // debounced save of word and character counts
   useEffect(() => {
@@ -265,20 +285,123 @@ export function Editor({ boardId, role, title, description, wordCount, character
   return (
     <div className={`${styles.container} tiptap-root`}>
       <div className={styles.editorHeader}>
-        {editable ? <StaticToolbar editor={editor} /> : <ReadOnlyBadge />}
+        {editable ? <StaticToolbar editor={editor} dimmed={headerActive} /> : <ReadOnlyBadge />}
         <BoardMetaToolbar editor={editor} boardId={boardId} role={role} title={title} description={description} />
       </div>
       <div className={styles.editorPanel}>
         {!isReady && <DocumentSpinner />}
         <div className={styles.editorBody} hidden={!isReady}>
           {editable && <SelectionToolbar editor={editor} />}
-          <EditorContent editor={editor} className={styles.editorContainer} />
+          <div className={styles.paper} data-header-active={headerActive || undefined}>
+            <BoardHeader editable={editable} onActiveChange={setHeaderActive} />
+            <EditorContent editor={editor} className={styles.editorContainer} />
+          </div>
           {editable && <FloatingComposer editor={editor} style={{ width: "min(350px, calc(100vw - 32px))" }}/>}
           <FloatingThreads threads={threads} editor={editor} />
         </div>
       </div>
     </div>
   );
+}
+
+// word-style header above the board text: its own tiptap editor on the room's "header" yjs field, so it syncs live but keeps its own undo and stays out of imports and word count; empty it is an invisible click zone for editors (placeholder only while focused) and gone for viewers; reports when it is being edited so the board dims the top toolbar and the text
+function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActiveChange: (active: boolean) => void }) {
+  const { t } = useTranslation("boards");
+  const placeholder = t("editor.headerPlaceholder");
+  const liveblocks = useLiveblocksExtension({ field: "header", comments: false, mentions: false });
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    editable,
+    editorProps: {
+      attributes: {
+        class: styles.header,
+      },
+    },
+    extensions: [
+      liveblocks,
+      StarterKit.configure({
+        blockquote: false,
+        bulletList: false,
+        code: false,
+        codeBlock: false,
+        heading: false,
+        horizontalRule: false,
+        link: false,
+        listItem: false,
+        listKeymap: false,
+        orderedList: false,
+        undoRedo: false,
+        paragraph: {
+          HTMLAttributes: {
+            class: "tiptap-paragraph",
+          },
+        },
+      }),
+      TextAlign.configure({
+        types: ["paragraph"],
+      }),
+      Placeholder.configure({
+        placeholder,
+        emptyEditorClass: "tiptap-empty",
+      }),
+    ],
+  });
+
+  useLivePlaceholder(editor, placeholder);
+
+  // header editing starts on focus and only ends when focus leaves for something other than the header's own floating toolbar
+  useEffect(() => {
+    if (!editor) {
+      return;
+    }
+
+    const onFocus = () => onActiveChange(true);
+    const onBlur = ({ event }: EditorEvents["blur"]) => {
+      if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".lb-tiptap-floating-toolbar")) {
+        return;
+      }
+
+      onActiveChange(false);
+    };
+
+    editor.on("focus", onFocus);
+    editor.on("blur", onBlur);
+    return () => {
+      editor.off("focus", onFocus);
+      editor.off("blur", onBlur);
+    };
+  }, [editor, onActiveChange]);
+
+  const isEmpty = useEditorState({ editor, selector: (ctx) => ctx.editor?.isEmpty ?? true }) ?? true;
+
+  if (!editable && isEmpty) {
+    return null;
+  }
+
+  return (
+    <>
+      {editable && <HeaderToolbar editor={editor} />}
+      <EditorContent editor={editor} className={isEmpty ? `${styles.headerContainer} ${styles.headerEmpty}` : styles.headerContainer} />
+    </>
+  );
+}
+
+// tiptap reads extension options only at creation, so a language switch writes the new text into the placeholder options and re-applies the selection to redraw it
+function useLivePlaceholder(editor: TiptapEditor | null, placeholder: string) {
+  useEffect(() => {
+    const extension = editor?.extensionManager.extensions.find((item) => item.name === "placeholder");
+
+    if (!editor || editor.isDestroyed || !extension || extension.options.placeholder === placeholder) {
+      return;
+    }
+
+    extension.options.placeholder = placeholder;
+
+    if (editor.isInitialized) {
+      editor.view.dispatch(editor.state.tr.setSelection(editor.state.selection));
+    }
+  }, [editor, placeholder]);
 }
 
 function ReadOnlyBadge() {

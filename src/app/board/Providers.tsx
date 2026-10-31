@@ -1,11 +1,14 @@
 "use client";
 
 import type { PropsWithChildren } from "react";
+import { LiveblocksUiConfig } from "@liveblocks/react-ui";
 import { TextEditorProviders } from "@/board/components/TextEditorProviders";
+import { useLiveblocksOverrides } from "@/board/hooks/useLiveblocksOverrides";
 import {getMemberDirectory} from "@/board/memberDirectory";
 import {userColorFromId} from "@/board/userColor";
 
 export function Providers({ boardId, children }: PropsWithChildren<{ boardId: string }>) {
+  const overrides = useLiveblocksOverrides();
 
   return (
     <TextEditorProviders
@@ -26,7 +29,9 @@ export function Providers({ boardId, children }: PropsWithChildren<{ boardId: st
           return members.filter((member) => member.name.toLowerCase().includes(query)).map((member) => member.userId);
       }}
     >
-      {children}
+      <LiveblocksUiConfig overrides={overrides}>
+        {children}
+      </LiveblocksUiConfig>
     </TextEditorProviders>
   );
 }

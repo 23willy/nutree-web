@@ -3,6 +3,7 @@ import { Editor } from "@tiptap/react";
 import { useId, useState } from "react";
 import { ImageIcon } from "@/board/icons";
 import { normalizeUrl } from "@/board/normalizeUrl";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Input } from "@/board/primitives/Input";
 import { Popover } from "@/board/primitives/Popover";
 import { ToolbarPopoverButton } from "./ToolbarPopoverButton";
@@ -13,6 +14,8 @@ type Props = {
 };
 
 export function ToolbarMedia({ editor }: Props) {
+  const { t } = useTranslation("boards");
+
   // inserts the image at the cursor, returns false for empty or unsafe urls
   function addImage(input: string) {
     const src = normalizeUrl(input);
@@ -29,7 +32,7 @@ export function ToolbarMedia({ editor }: Props) {
     <>
       <Popover content={<MediaPopover onSubmit={addImage} />}>
         <Toolbar.Toggle
-          name="Image"
+          name={t("editor.image.button")}
           icon={<ImageIcon />}
           active={editor?.isActive("image") ?? false}
           disabled={!editor?.can().chain().setImage({ src: "" }).run()}
@@ -44,6 +47,7 @@ type MediaPopoverProps = {
 };
 
 function MediaPopover({ onSubmit }: MediaPopoverProps) {
+  const { t } = useTranslation("boards");
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState(false);
   const inputId = useId();
@@ -57,7 +61,7 @@ function MediaPopover({ onSubmit }: MediaPopoverProps) {
       }}
     >
       <label className={styles.toolbarPopoverLabel} htmlFor={inputId}>
-        Add image URL
+        {t("editor.image.label")}
       </label>
       <div className={`lb-root ${styles.toolbarPopoverBar}`}>
         <Input
@@ -68,7 +72,7 @@ function MediaPopover({ onSubmit }: MediaPopoverProps) {
           onChange={(e) => { setValue(e.target.value); setInvalid(false); }}
         />
         <ToolbarPopoverButton type="submit" primary>
-          Add
+          {t("editor.image.add")}
         </ToolbarPopoverButton>
       </div>
     </form>

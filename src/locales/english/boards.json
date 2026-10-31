@@ -113,5 +113,128 @@
     "decline": "Decline",
     "accepted": "You joined {title}",
     "declined": "Invitation declined"
+  },
+  "editor": {
+    "placeholder": "Start writing…",
+    "headerPlaceholder": "Add a header…",
+    "toolbarLabel": "Board",
+    "highlight": "Highlight",
+    "removeHighlight": "Remove highlight",
+    "fontColor": "Font color",
+    "removeFontColor": "Remove color",
+    "colors": {
+      "default": "Default",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "pink": "Pink",
+      "purple": "Purple",
+      "orange": "Orange",
+      "red": "Red",
+      "teal": "Teal"
+    },
+    "link": {
+      "button": "Link",
+      "label": "Add link to selected text",
+      "remove": "Remove",
+      "removeLabel": "Remove link",
+      "add": "Add"
+    },
+    "image": {
+      "button": "Image",
+      "label": "Add image URL",
+      "add": "Add"
+    },
+    "align": {
+      "left": "Align left",
+      "center": "Align center",
+      "right": "Align right",
+      "justify": "Justify"
+    },
+    "history": {
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "marks": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough"
+    },
+    "comment": {
+      "button": "Comment",
+      "tooltip": "Add a comment"
+    },
+    "blocks": {
+      "label": "Block type",
+      "text": "Text",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "bulletList": "Bullet list",
+      "orderedList": "Numbered list",
+      "blockquote": "Quote",
+      "taskList": "Task list"
+    }
+  },
+  "liveblocks": {
+    "you": "you",
+    "unknownUser": "Anonymous",
+    "copy": "Copy",
+    "remaining": "{count} more",
+    "remainingUsers": {
+      "one": "{count} other",
+      "other": "{count} others"
+    },
+    "remainingComments": {
+      "one": "{count} more comment",
+      "other": "{count} more comments"
+    },
+    "emojiSearch": "Search…",
+    "emojiEmpty": "No emoji found.",
+    "emojiError": "There was an error while getting the list of emoji.",
+    "skinTone": "Change skin tone",
+    "attachmentTooLarge": "The file is larger than {size}",
+    "attachmentTooLargeNoSize": "The file is too large",
+    "attachmentError": "The file couldn’t be uploaded.",
+    "mention": "Mention someone",
+    "emoji": "Add emoji",
+    "attach": "Attach files",
+    "removeAttachment": "Remove attachment",
+    "composerPlaceholder": "Write a comment…",
+    "send": "Send",
+    "marks": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "code": "Inline code"
+    },
+    "edited": "(edited)",
+    "deleted": "This comment has been deleted.",
+    "more": "More",
+    "edit": "Edit comment",
+    "editPlaceholder": "Edit comment…",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete comment",
+    "deleteAttachment": "Delete attachment",
+    "addReaction": "Add reaction",
+    "reactionList": "{list} reacted with {emoji}",
+    "reactionDescription": {
+      "one": "{count} reaction, react with {emoji}",
+      "other": "{count} reactions, react with {emoji}"
+    },
+    "resolve": "Resolve thread",
+    "unresolve": "Re-open thread",
+    "subscribe": "Subscribe to thread",
+    "unsubscribe": "Unsubscribe from thread",
+    "new": "New",
+    "newDescription": "New comments",
+    "showMoreReplies": {
+      "one": "Show {count} more reply",
+      "other": "Show {count} more replies"
+    },
+    "replyPlaceholder": "Reply to thread…",
+    "reply": "Reply"
   }
 }

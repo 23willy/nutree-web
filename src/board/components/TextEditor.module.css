@@ -19,7 +19,10 @@
 }
 
 .editorBody {
-  height: 100%
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: var(--space-8);
 }
 
 .editorHeader {
@@ -70,27 +73,89 @@
   border-radius: inherit;
   flex-grow: 1;
   width: 100%;
-  height: 100%;
-  padding: var(--space-20);
+  padding: var(--space-12) var(--space-20) var(--space-20);
+  transition: opacity 150ms ease-out;
+}
+
+.editor > :first-child {
+  margin-top: 0;
 }
 
 .editor:focus {
   outline: none;
 }
 
-.editorContainer {
-  position: relative;
-  min-height: 100%;
+.paper {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
   width: 100%;
   max-width: 900px;
-  margin: var(--space-8) auto;
+  margin: 0 auto;
+  border-radius: calc(var(--radius) + 8px);
   background: var(--board-paper);
   box-shadow: var(--shadow-3);
 }
 
-:global(.dark) .editorContainer {
+:global(.dark) .paper {
   border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
   box-shadow: none;
+}
+
+/* like a word header: the body fades while the header is being edited */
+.paper[data-header-active] .editor {
+  opacity: 0.5;
+}
+
+.paper[data-header-active] .editor :global(.tiptap-empty)::before {
+  content: none;
+}
+
+/* the top toolbar only works on the board text, so it fades and goes inert while the header is being edited */
+.editorHeader :global(.lb-tiptap-toolbar[data-toolbar="static"]) {
+  transition: opacity 150ms ease-out;
+}
+
+.editorHeader :global(.lb-tiptap-toolbar[data-toolbar="static"][inert]) {
+  opacity: 0.4;
+}
+
+.editorContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.headerContainer {
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  transition: border-color 150ms ease-out;
+}
+
+/* an empty header shows nothing until clicked, like word's top margin */
+.headerEmpty:not(:focus-within) {
+  border-bottom-color: transparent;
+}
+
+.headerEmpty:not(:focus-within) :global(.tiptap-empty)::before {
+  content: none;
+}
+
+.header {
+  padding: var(--space-8) var(--space-20) var(--space-6);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+  transition: color 150ms ease-out;
+}
+
+.header:focus {
+  outline: none;
+  color: var(--foreground);
+}
+
+.header :global(.tiptap-paragraph) {
+  margin: 0;
 }
 
 .placeholder {
