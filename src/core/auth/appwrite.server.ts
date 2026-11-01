@@ -20,7 +20,7 @@ function base(): Client {
 }
 
 export function createPublicAccount(): Account {
-    return new Account(base().setKey(serverEnv.APPWRITE_API_KEY));
+    return new Account(base().setKey(serverEnv.APPWRITE_AUTH_KEY));
 }
 
 export function createSessionAccount(secret: string): Account {
@@ -42,9 +42,9 @@ export function appwriteErrorKey(error: AppwriteException): string {
 }
 
 export function createServerTablesDB(): TablesDB {
-    return new TablesDB(base().setKey(serverEnv.APPWRITE_API_KEY));
+    return new TablesDB(base().setKey(serverEnv.APPWRITE_DATA_KEY));
 }
 
 export function createServerUsers(): Users {
-    return new Users(base().setKey(serverEnv.APPWRITE_API_KEY));
+    return new Users(base().setKey(serverEnv.APPWRITE_DATA_KEY));
 }

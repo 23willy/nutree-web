@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 const serverEnvSchema = z.object({
-    APPWRITE_API_KEY: z.string().min(1),
+    APPWRITE_AUTH_KEY: z.string().min(1),
+    APPWRITE_DATA_KEY: z.string().min(1),
     APPWRITE_DATABASE_ID: z.string().min(1),
     APPWRITE_BOARDS_TABLE_ID: z.string().min(1),
     APPWRITE_BOARD_MEMBERS_TABLE_ID: z.string().min(1),
@@ -10,7 +11,8 @@ const serverEnvSchema = z.object({
 })
 
 const parsed = serverEnvSchema.safeParse({
-    APPWRITE_API_KEY: process.env.APPWRITE_API_KEY,
+    APPWRITE_AUTH_KEY: process.env.APPWRITE_AUTH_KEY,
+    APPWRITE_DATA_KEY: process.env.APPWRITE_DATA_KEY,
     APPWRITE_DATABASE_ID: process.env.APPWRITE_DATABASE_ID,
     APPWRITE_BOARDS_TABLE_ID: process.env.APPWRITE_BOARDS_TABLE_ID,
     APPWRITE_BOARD_MEMBERS_TABLE_ID: process.env.APPWRITE_BOARD_MEMBERS_TABLE_ID,
