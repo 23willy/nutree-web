@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 
 import { createHash } from "node:crypto";
 
-// caller ip trusting the proxy chain: cloudflare then the standard forwarded headers
+// caller ip trusts cf-connecting-ip / x-forwarded-for since the app is deployed through a cloudflare-proxied cloudflared tunnel
 export function getClientIp(request: NextRequest): string {
     return (
         request.headers.get("cf-connecting-ip")
