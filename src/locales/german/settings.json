@@ -34,7 +34,8 @@
       "title": "Sprache",
       "description": "Wähle in welcher Sprache die Benutzeroberfläche und die darin enthaltenen Informationen angezeigt werden sollen.",
       "placeholder": "Sprache auswählen",
-      "menuTitle": "Sprachen"
+      "menuTitle": "Sprachen",
+      "default": "Standard"
     }
   },
 

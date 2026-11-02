@@ -1,16 +1,14 @@
 "use client";
 
 import {z} from "zod";
-import {DIETS, MAX_SERVINGS, NUTRITION_GOALS} from "@/user/stores/UserStore";
+import {DIETS, NUTRITION_GOALS} from "@/user/stores/UserStore";
 import {MutableRefObject, useEffect} from "react";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/hooks/useZodForm";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
-import {Input} from "@/components/ui/input";
-import {Slider} from "@/components/ui/slider";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
-import {FoodPreferencesPicker, pruneForDiet} from "@/user/onboarding/FoodPreferencesPicker";
+import {foodEntrySchema, FoodPreferencesPicker, pruneForDiet} from "@/user/onboarding/FoodPreferencesPicker";
 import {ChoiceRow} from "@/components/ChoiceRow";
 
 const s = onboardingJson.onboarding.step3Goals;
@@ -18,9 +16,7 @@ const s = onboardingJson.onboarding.step3Goals;
 const stepSchema = z.object({
     nutritionGoals: z.array(z.enum(NUTRITION_GOALS)).min(1, s.nutritionGoals.error),
     diet: z.enum(DIETS),
-    foodPreferences: z.object({ love: z.array(z.string()), ratherNot: z.array(z.string()), never: z.array(z.string()) }),
-    servings: z.number().int().min(1).max(MAX_SERVINGS),
-    weeklyBudget: z.coerce.number().min(10, s.weeklyBudget.errorMin).max(10000, s.weeklyBudget.errorMax),
+    foodPreferences: z.object({ love: z.array(foodEntrySchema), ratherNot: z.array(foodEntrySchema), never: z.array(foodEntrySchema) }),
 });
 
 interface Props {
@@ -28,7 +24,7 @@ interface Props {
 }
 
 export default function Step3Goals({validateRef}: Props) {
-    const { nutritionGoals, diet, foodPreferences, servings, weeklyBudget } = useOnboardingStore();
+    const { nutritionGoals, diet, foodPreferences } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
 
     const { translations } = useTranslation("onboarding");
@@ -38,8 +34,6 @@ export default function Step3Goals({validateRef}: Props) {
         nutritionGoals: nutritionGoals ?? undefined,
         diet: diet ?? "omnivore",
         foodPreferences: foodPreferences ?? { love: [], ratherNot: [], never: [] },
-        servings: servings ?? 1,
-        weeklyBudget: weeklyBudget ?? undefined
     });
 
     useEffect(() => {
@@ -89,43 +83,7 @@ export default function Step3Goals({validateRef}: Props) {
                             diet={form.watch("diet")}
                             labels={t?.foodPreferences}
                         />
-                    </Field>
-                </div>
-                <div className="flex flex-col gap-2">
-                    <Field>
-                        <FieldLabel>{t?.servings.title}</FieldLabel>
-                        <Slider
-                            label={t?.servings.label}
-                            min={1}
-                            max={MAX_SERVINGS}
-                            step={1}
-                            value={form.watch("servings")}
-                            onChange={(v) => form.setValue("servings", v as number, { shouldValidate: true })}
-                            formatValue={(v) => v === MAX_SERVINGS ? `${v}+` : String(v)}
-                            className="h-9"
-                        />
-                    </Field>
-                </div>
-                <div className="flex flex-col gap-2">
-                    <Field>
-                        <FieldLabel htmlFor="weeklyBudget">{t?.weeklyBudget.label}</FieldLabel>
-                        <Input
-                            id="weeklyBudget"
-                            type="number"
-                            min={10}
-                            max={10000}
-                            placeholder={t?.weeklyBudget.placeholder}
-                            aria-invalid={!!form.formState.errors.weeklyBudget}
-                            {...form.register("weeklyBudget")}
-                        />
-                        <FieldError errors={[
-                            form.formState.errors.weeklyBudget && {
-                                message: ({
-                                    [s.weeklyBudget.errorMin]: t?.weeklyBudget.errorMin,
-                                    [s.weeklyBudget.errorMax]: t?.weeklyBudget.errorMax,
-                                } as Record<string, string | undefined>)[form.formState.errors.weeklyBudget.message ?? ''] ?? form.formState.errors.weeklyBudget.message
-                            }
-                        ]} />
+                        <FieldError errors={[form.formState.errors.foodPreferences && { message: t?.foodPreferences.invalid }]} />
                     </Field>
                 </div>
             </div>

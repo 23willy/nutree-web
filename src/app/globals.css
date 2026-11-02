@@ -87,6 +87,8 @@
   --color-tint: var(--tint);
   --color-focus-ring: var(--focus-ring);
   --overlay: var(--overlay);
+  --color-brand: var(--brand);
+  --color-brand-red: var(--brand-red);
   --color-surface-0: var(--surface-0);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -230,6 +232,9 @@
   --lh-micro: 14px;
   --fs-micro-compact: 10px;
   --lh-micro-compact: 12px;
+  --brand: var(--green-600);
+  /* brand-red = the brand green's exact lightness + chroma at a red hue (oklch hue 25) */
+  --brand-red: oklch(0.476 0.078 25);
   --surface-0: #F3F0E9;
   --surface-1: #FAF7F3;
   --surface-2: #FCFAF5;
@@ -289,6 +294,8 @@
   --overlay: 255 255 255;
   --tint: rgb(255 255 255 / 0.25);
   --tint-hover: rgb(255 255 255 / 0.2);
+  --brand: var(--green-300);
+  --brand-red: oklch(0.763 0.101 25);
   --surface-0: #171717;
   --surface-1: #171717;
   --surface-2: #1E1E1E;

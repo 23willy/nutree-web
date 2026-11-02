@@ -86,7 +86,7 @@ export function SettingsAppearanceGroup() {
                             <SelectLabel>{t?.language?.menuTitle}</SelectLabel>
                             {LANGUAGE_OPTIONS.map((option, index) => (
                                 <SelectItem key={option.value} index={index} value={option.value}>
-                                    {option.label}
+                                    {option.value === "Default" ? t?.language?.default : option.label}
                                 </SelectItem>
                             ))}
                         </SelectGroup>

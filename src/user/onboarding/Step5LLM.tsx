@@ -1,44 +1,93 @@
 "use client";
 
-import {MutableRefObject, useEffect, useState} from "react";
+import {MutableRefObject, useEffect, useRef, useState} from "react";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 
 import { detectProvider } from "@/core/llm/utils/detectProvider";
-import type { LLMProvider } from "@/core/llm/types/providers";
-import {InteractiveIcon} from "@/components/InteractiveIcon";
-import {Eye, EyeOff} from "lucide-react";
+import { validateApiKey } from "@/core/llm/utils/validateApiKey";
+import { PROVIDER_CONFIG } from "@/core/llm/types/providers";
+import {IconSwap} from "@/components/IconSwap";
+import {Check, ExternalLink, Eye, EyeOff} from "lucide-react";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 
+export type KeyStatus = "empty" | "unvalidated" | "checking" | "validated" | "invalid";
+
+type Failure = "unknown" | "format" | "rejected";
+
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>;
+    onStatusChange?: (status: KeyStatus) => void;
 }
 
-export default function Step5LLM({ validateRef }: Props) {
-    const { apiKey, llmProvider } = useOnboardingStore();
+const EYE_ICONS = { hidden: EyeOff, shown: Eye };
+
+const SUPPORTED_PROVIDERS = Object.values(PROVIDER_CONFIG).map((p) => p.label).join(", ");
+
+// the status a typed key starts in: nothing, the key that is already saved, or a new key still to validate
+function statusFor(key: string): KeyStatus {
+    const trimmed = key.trim();
+    if (!trimmed) return "empty";
+    return trimmed === useOnboardingStore.getState().apiKey ? "validated" : "unvalidated";
+}
+
+export default function Step5LLM({ validateRef, onStatusChange }: Props) {
     const set = useOnboardingStore((state) => state.set);
 
-    const { translations } = useTranslation("onboarding");
+    const { translations, t: tr } = useTranslation("onboarding");
     const t = translations.onboarding?.step5LLM;
 
-    const [newAPIKey, setNewAPIKey] = useState("");
+    const [newAPIKey, setNewAPIKey] = useState(() => useOnboardingStore.getState().apiKey ?? "");
     const [showAPIKey, setShowAPIKey] = useState(false);
-
-    useEffect(() => {
-        validateRef.current = async () => true; // API key is optional — always allow proceeding
-    }, [validateRef]);
+    const [status, setStatus] = useState<KeyStatus>(() => statusFor(newAPIKey));
+    const [failure, setFailure] = useState<Failure | null>(null);
+    const latestKey = useRef(newAPIKey);
 
     const detectedProvider = newAPIKey.length > 6 ? detectProvider(newAPIKey) : null;
-    const canAdd = newAPIKey.length >= 7 && detectedProvider !== null;
+    const savedProvider = useOnboardingStore((state) => state.llmProvider);
 
-    const handleAdd = () => {
-        const provider = detectedProvider as LLMProvider;
-        if (!provider) return;
-        set({ apiKey: newAPIKey, llmProvider: provider });
-        setNewAPIKey("");
+    useEffect(() => { onStatusChange?.(status); }, [status, onStatusChange]);
+
+    // a key is optional: an empty field skips (and drops a saved key); a new key is validated first, and only the next click continues
+    useEffect(() => {
+        validateRef.current = async () => {
+            const key = newAPIKey.trim();
+            if (!key) { set({ apiKey: null, llmProvider: null }); return true; }
+            if (status === "validated") return true;
+            if (status === "checking") return false;
+
+            const fail = (reason: Failure) => { setFailure(reason); setStatus("invalid"); return false; };
+
+            const provider = detectProvider(key);
+            if (!provider) return fail("unknown");
+
+            setStatus("checking");
+            const result = await validateApiKey(key);
+            if (latestKey.current.trim() !== key) return false;
+            if (!result.formatValid) return fail("format");
+            if (!result.valid) return fail("rejected");
+
+            set({ apiKey: key, llmProvider: provider });
+            setStatus("validated");
+            return false;
+        };
+    }, [validateRef, newAPIKey, status, set]);
+
+    const handleChange = (value: string) => {
+        latestKey.current = value;
+        setNewAPIKey(value);
+        setFailure(null);
+        setStatus(statusFor(value));
     };
+
+    const failureMessage = failure === "unknown"
+        ? tr("onboarding.step5LLM.errors.unknown", { providers: SUPPORTED_PROVIDERS })
+        : failure === "format"
+            ? tr("onboarding.step5LLM.errors.format", { provider: detectedProvider ? PROVIDER_CONFIG[detectedProvider].label : "" })
+            : t?.errors.rejected;
 
     return (
         <div className="flex flex-col gap-6">
@@ -52,51 +101,58 @@ export default function Step5LLM({ validateRef }: Props) {
                     <Input
                         placeholder={t?.input.placeholder}
                         aria-label={t?.input.label}
+                        aria-invalid={status === "invalid"}
                         className="flex-1"
                         type={showAPIKey ? "text" : "password"}
                         value={newAPIKey}
-                        onChange={(e) => setNewAPIKey(e.target.value)}
+                        onChange={(e) => handleChange(e.target.value)}
                     />
                     <Button
                         variant="outline"
                         size="icon"
-                        aria-label="Show Input"
+                        aria-label={showAPIKey ? t?.input.hide : t?.input.show}
                         onClick={() => setShowAPIKey(!showAPIKey)}>
-                        <InteractiveIcon
-                            easing="elastic"
-                            startIcon={EyeOff}
-                            endIcon={Eye}
-                            displayedState={showAPIKey}
-                        />
+                        <IconSwap icons={EYE_ICONS} value={showAPIKey ? "shown" : "hidden"} />
                     </Button>
                 </div>
 
-                <p className="text-xs text-muted-foreground min-h-4">
-                    {newAPIKey.length > 6
-                        ? detectedProvider !== null
-                            ? <>{t?.detectedProvider} <strong>{detectedProvider}</strong></>
-                            : t?.unknownProvider
-                        : newAPIKey.length > 0
-                            ? t?.keepTyping
-                            : ""}
-                </p>
-
-                <Button className="w-full" disabled={!canAdd} onClick={handleAdd}>
-                    {t?.addButton}
-                </Button>
+                {status === "invalid" ? (
+                    <FieldError errors={[{ message: failureMessage }]} />
+                ) : (
+                    <p aria-live="polite" className="flex min-h-4 items-center gap-1.5 text-xs text-muted-foreground">
+                        {status === "checking"
+                            ? t?.checking
+                            : status === "validated"
+                                ? <>
+                                    <Check size={14} className="shrink-0 text-foreground" />
+                                    <span>{t?.validated} · <strong>{savedProvider ? PROVIDER_CONFIG[savedProvider].label : ""}</strong></span>
+                                </>
+                                : newAPIKey.length > 6
+                                    ? detectedProvider !== null
+                                        ? <span>{t?.detectedProvider} <strong>{PROVIDER_CONFIG[detectedProvider].label}</strong></span>
+                                        : t?.unknownProvider
+                                    : newAPIKey.length > 0
+                                        ? t?.keepTyping
+                                        : ""}
+                    </p>
+                )}
             </div>
 
-            {llmProvider && apiKey && (
-                <div className="flex flex-col gap-2">
-                    <p className="text-sm font-medium">{t?.savedKeys}</p>
-                    <div className="flex flex-wrap gap-2">
-                        <div className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm">
-                            <span>{llmProvider}</span>
-                            <span className="text-muted-foreground">✓</span>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
+                <p className="text-xs font-medium text-foreground">{t?.guide.title}</p>
+                <ol className="list-decimal space-y-1 pl-4 text-xs text-muted-foreground marker:text-muted-foreground">
+                    {t?.guide.steps.map((line) => <li key={line}>{line}</li>)}
+                </ol>
+                <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-fit items-center gap-1 text-xs text-foreground underline underline-offset-2"
+                >
+                    {t?.guide.link}
+                    <ExternalLink size={12} aria-hidden="true" />
+                </a>
+            </div>
         </div>
     );
 }
