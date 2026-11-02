@@ -16,6 +16,8 @@ import { spring } from "@/lib/springs"
 
 interface LocationPickerProps {
     city: City | null
+    initialCoords?: [number, number] | null
+    initialRadius?: number
     onLocationChange?: (coords: [number, number], radius: number) => void
     className?: string
 }
@@ -49,15 +51,17 @@ function RadiusSlider({ value, onChange, label }: { value: number; onChange: (r:
 }
 
 // a full-width preview row with the picked spot and radius; tapping it opens a bottom sheet with the draggable map and the radius slider.
-export function LocationPicker({ city, onLocationChange, className }: LocationPickerProps) {
+export function LocationPicker({ city, initialCoords, initialRadius, onLocationChange, className }: LocationPickerProps) {
     const activeCity = city ?? DEFAULT_CITY
 
     const { translations } = useTranslation("map")
     const lp = translations.map?.locationPicker
 
     const [webglSupported] = useState(() => isWebGLAvailable())
-    const [picked, setPicked] = useState<{ cityId: string; coords: [number, number] } | null>(null)
-    const [radius, setRadius] = useState(5)
+    const [picked, setPicked] = useState<{ cityId: string; coords: [number, number] } | null>(
+        initialCoords ? { cityId: activeCity.id, coords: initialCoords } : null
+    )
+    const [radius, setRadius] = useState(initialRadius ?? 5)
     const [isDragging, setIsDragging] = useState(false)
 
     // a spot dragged in another city no longer applies once the city changes

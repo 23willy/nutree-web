@@ -210,6 +210,9 @@
           "description": "Dein Profil, deine Einstellungen und API-Keys bleiben nur auf diesem Gerät. Auf einem anderen Gerät richtest du alles neu ein."
         }
       }
+    },
+    "profile": {
+      "save": "Speichern"
     }
   }
 }

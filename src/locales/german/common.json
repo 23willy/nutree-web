@@ -29,6 +29,7 @@
     "label": "Weiter"
   },
   "userMenu": {
+    "profile": "Profil",
     "settings": "Einstellungen",
     "help": "Hilfe nötig?",
     "logout": "Abmelden",
