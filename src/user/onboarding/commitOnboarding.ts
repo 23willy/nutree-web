@@ -3,6 +3,7 @@ import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useMapStore } from "@/core/maps/stores/MapStore";
 import { useOnboardingStore, type OnboardingData } from "@/user/stores/OnboardingStore";
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
+import { DEFAULT_CITY } from "@/core/maps/types/City";
 
 type CommitResult = { ok: true } | { ok: false; error: string };
 
@@ -19,7 +20,7 @@ function validate(snapshot: OnboardingData): CommitResult {
 }
 
 export function commitOnboarding(snapshot: OnboardingData): CommitResult {
-    const { selectedCity, userLocation, radius, preferredSupermarketChains, apiKey, llmProvider, allowServerSync, ...profile } = snapshot;
+    const { apiKey, llmProvider, allowServerSync } = snapshot;
 
     const validation = validate(snapshot);
     if (!validation.ok) {
@@ -33,20 +34,41 @@ export function commitOnboarding(snapshot: OnboardingData): CommitResult {
         settings.setAllowServerSync(allowServerSync);
     }
 
-    useUserStore.getState().setProfile(profile);
+    saveProfile(snapshot);
 
     if (apiKey && llmProvider) {
         useAPIKeyStore.getState().setAPIKey(llmProvider, apiKey);
     }
+
+    useUserStore.getState().setOnboardingComplete(true);
+    useOnboardingStore.getState().reset();
+
+    return { ok: true };
+}
+
+// writes the profile fields of an onboarding snapshot to the user store and its city, radius, supermarkets and spot to the map store; shared by onboarding and the profile page so both save the same way.
+export function saveProfile(snapshot: OnboardingData): void {
+    const { selectedCity, userLocation, radius, preferredSupermarketChains, apiKey: _apiKey, llmProvider: _llmProvider, allowServerSync: _allowServerSync, ...profile } = snapshot;
+
+    useUserStore.getState().setProfile(profile);
 
     const map = useMapStore.getState();
     map.setPreferredCity(selectedCity);
     map.setPreferredRadius(radius);
     map.setPreferredSupermarketChains(preferredSupermarketChains);
     map.setUserLocation(userLocation ?? selectedCity?.center ?? null);
+}
 
-    useUserStore.getState().setOnboardingComplete(true);
-    useOnboardingStore.getState().reset();
+// fills the onboarding store with the saved profile and map preferences, so the step forms open on the current values when reused for editing.
+export function loadProfileDraft(): void {
+    const { setProfile: _setProfile, resetProfile: _resetProfile, setOnboardingComplete: _setOnboardingComplete, ...profile } = useUserStore.getState();
+    const map = useMapStore.getState();
 
-    return { ok: true };
+    useOnboardingStore.getState().set({
+        ...profile,
+        selectedCity: map.preferredCity ?? DEFAULT_CITY,
+        radius: map.preferredRadius,
+        preferredSupermarketChains: map.preferredSupermarketChains,
+        userLocation: map.userLocation,
+    });
 }

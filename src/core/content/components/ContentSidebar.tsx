@@ -19,7 +19,7 @@ import { spring } from "@/lib/springs";
 import { scrollPageTo, useContentPages, type ContentSource, type ContentSubsection } from "@/core/content/content";
 
 // the section the reader is in (the last one whose top passed its own scroll-margin-top, the last one at the page's bottom, measured once per frame) and a scroll to any section that stops on that same margin, records the #hash so links and back work, and holds the highlight on its target while travelling instead of flicking through the sections on the way.
-function useSectionNav(ids: string[]) {
+export function useSectionNav(ids: string[]) {
     const [spied, setSpied] = useState<string | undefined>(ids[0]);
     const [target, setTarget] = useState<string | null>(null);
     const tween = useRef<ReturnType<typeof scrollPageTo> | null>(null);

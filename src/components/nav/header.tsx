@@ -12,7 +12,7 @@ import { LANGUAGE_OPTIONS, useSettingsStore } from "@/core/settings/stores/Setti
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { isLanguagePreference } from "@/locales/registry";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import { HelpCircle, LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, UserRound } from "lucide-react";
 import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 
 export const navLinks = [
@@ -152,14 +152,14 @@ function UserMenu({ current, loading, logout }: NavAuth) {
                     <p className="truncate text-sm font-medium text-foreground/90">{current.name || tm?.fallbackName}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>
                 </div>
+                <Link href="/profile" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
+                    <UserRound className="size-3.5" />
+                    {tm?.profile}
+                </Link>
                 <button onClick={() => setSettingsDialogOpened()} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <Settings className="size-3.5" />
                     {tm?.settings}
                 </button>
-                <Link href="/faq" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
-                    <HelpCircle className="size-3.5" />
-                    {tm?.help}
-                </Link>
                 <div className="-mx-1 my-1 h-px bg-border/60" />
                 <button onClick={logout} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive">
                     <LogOut className="size-3.5" />

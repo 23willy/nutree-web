@@ -34,7 +34,7 @@ interface Props {
 }
 
 export default function Step4City({validateRef}: Props) {
-    const { selectedCity, preferredSupermarketChains, servings, weeklyBudget } = useOnboardingStore();
+    const { selectedCity, userLocation, radius, preferredSupermarketChains, servings, weeklyBudget } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
 
     const { translations } = useTranslation("onboarding");
@@ -76,6 +76,8 @@ export default function Step4City({validateRef}: Props) {
 
             <LocationPicker
                 city={selectedCity}
+                initialCoords={userLocation}
+                initialRadius={radius}
                 onLocationChange={(coords, radius) => set({ userLocation: coords, radius })}
             />
 
