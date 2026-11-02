@@ -9,7 +9,7 @@ import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import Step2Body from "@/user/onboarding/Step2Body";
 import Step3Goals from "@/user/onboarding/Step3Goals";
 import Step4City from "@/user/onboarding/Step4City";
-import Step5LLM from "@/user/onboarding/Step5LLM";
+import Step5LLM, {KeyStatus} from "@/user/onboarding/Step5LLM";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import {useNotification} from "@/hooks/useNotification";
 import {commitOnboarding} from "@/user/onboarding/commitOnboarding";
@@ -17,6 +17,11 @@ import GradientText from "@/components/effects/GradientText";
 import {useAccount} from "@/core/auth/hooks/useAccount";
 import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 import StorageChoiceView from "@/user/onboarding/views/StorageChoiceView";
+import {Header} from "@/components/nav/header";
+
+// light uses a pale green so the glow tints the paper instead of greying it; dark lets the brand mint glow
+const GLOW_LIGHT = "radial-gradient(60% 55% at 50% 45%, color-mix(in oklab, var(--green-100) 55%, transparent), transparent 75%)";
+const GLOW_DARK = "radial-gradient(60% 55% at 50% 45%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 75%)";
 
 interface Props {
     accountName: string
@@ -30,8 +35,20 @@ export default function OnboardingView({ accountName }: Props) {
     const { errorNotification } = useNotification();
     const allowLocalStorage = useSettingsStore((state) => state.allowLocalStorage);
     const [showStorageChoice, setShowStorageChoice] = useState(false);
+    const [keyStatus, setKeyStatus] = useState<KeyStatus>("empty");
 
     const { updateName } = useAccount();
+
+    const s5 = translations.onboarding?.step5LLM;
+    const finalButtonText = showStorageChoice
+        ? undefined
+        : keyStatus === "checking"
+            ? s5?.validatingButton
+            : keyStatus === "unvalidated" || keyStatus === "invalid"
+                ? s5?.validateButton
+                : !allowLocalStorage
+                    ? translations.onboarding?.nextStepButtonLabel
+                    : s5?.continueButton;
 
     const handleBeforeNext = async (goNext: () => void) => {
         if (!validateRef.current) { goNext(); return }
@@ -67,7 +84,8 @@ export default function OnboardingView({ accountName }: Props) {
     }
 
     return (
-        <div className="relative w-full h-full">
+        <div className="relative flex h-dvh flex-col bg-background">
+            <Header focus />
             <AnimatePresence>
                 {completing && (
                     <motion.div
@@ -89,14 +107,16 @@ export default function OnboardingView({ accountName }: Props) {
                 )}
             </AnimatePresence>
 
+            <div className="relative min-h-0 flex-1">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 dark:hidden" style={{ background: GLOW_LIGHT }} />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden dark:block" style={{ background: GLOW_DARK }} />
             {!completing && (
                 <Stepper
                     initialStep={1}
                     onBeforeNext={handleBeforeNext}
                     onFinalStepCompleted={handleComplete}
-                    contentClassName="h-[26rem]"
                     nextButtonText={translations.onboarding?.nextStepButtonLabel}
-                    completeButtonText={!allowLocalStorage && !showStorageChoice ? translations.onboarding?.nextStepButtonLabel : undefined}
+                    completeButtonText={finalButtonText}
                     backButtonText={translations.onboarding?.previousStepButtonLabel}
                     backButtonProps={showStorageChoice ? { onClick: () => setShowStorageChoice(false) } : undefined}
                 >
@@ -115,11 +135,12 @@ export default function OnboardingView({ accountName }: Props) {
                     <Step title={showStorageChoice ? undefined : steps?.["5"]}>
                         {showStorageChoice
                         ? <StorageChoiceView></StorageChoiceView>
-                            : <Step5LLM validateRef={validateRef}></Step5LLM>
+                            : <Step5LLM validateRef={validateRef} onStatusChange={setKeyStatus}></Step5LLM>
                         }
                     </Step>
                 </Stepper>
             )}
+            </div>
         </div>
     )
 }

@@ -6,8 +6,8 @@
     "steps": {
       "1": "Über dich",
       "2": "Körpermaße",
-      "3": "Ziele & Budget",
-      "4": "Dein Standort",
+      "3": "Ziele & Geschmack",
+      "4": "Einkauf",
       "5": "KI-Einstellungen"
     },
     "step1About": {
@@ -32,6 +32,10 @@
           "male": "Männlich",
           "female": "Weiblich",
           "other": "Divers"
+        },
+        "why": {
+          "title": "Warum fragen wir das?",
+          "body": "Dein Energiebedarf wird mit Formeln berechnet, die sich nach biologischem Geschlecht unterscheiden. Wähle die Option, die deinem Körper am nächsten kommt."
         }
       }
     },
@@ -109,6 +113,7 @@
         "add": "Hinzufügen",
         "remove": "Entfernen",
         "noMatch": "Nichts gefunden.",
+        "invalid": "Bitte gib ein gültiges Lebensmittel ein.",
         "levels": {
           "love": "Mag ich",
           "ratherNot": "Mag ich nicht",
@@ -127,17 +132,11 @@
           "onions": "Zwiebeln",
           "garlic": "Knoblauch",
           "spicy": "Scharfes Essen"
+        },
+        "added": {
+          "love": "{item} zu „Mag ich“ hinzugefügt",
+          "ratherNot": "{item} zu „Mag ich nicht“ hinzugefügt"
         }
-      },
-      "servings": {
-        "title": "Du kochst meist für",
-        "label": "Personen"
-      },
-      "weeklyBudget": {
-        "label": "Wöchentliches Lebensmittelbudget",
-        "placeholder": "Geschätztes Wochenbudget...",
-        "errorMin": "Bitte gib ein Budget von mindestens 10 € ein.",
-        "errorMax": "Bitte gib ein Budget von höchstens 10.000 € ein."
       }
     },
     "step4City": {
@@ -153,6 +152,16 @@
       },
       "supermarkets": {
         "label": "Bevorzugte Supermärkte"
+      },
+      "servings": {
+        "title": "Du kochst meist für",
+        "label": "Personen"
+      },
+      "weeklyBudget": {
+        "label": "Wöchentliches Lebensmittelbudget",
+        "placeholder": "Geschätztes Wochenbudget...",
+        "errorMin": "Bitte gib ein Budget von mindestens 10 € ein.",
+        "errorMax": "Bitte gib ein Budget von höchstens 10.000 € ein."
       }
     },
     "step5LLM": {
@@ -160,13 +169,32 @@
       "description": "Optional mit einem KI-Anbieter verbinden. Wir unterstützen Google Gemini und Anthropic.",
       "input": {
         "placeholder": "Key hier eingeben...",
-        "label": "API-Keys-Eingabe"
+        "label": "API-Keys-Eingabe",
+        "show": "Key anzeigen",
+        "hide": "Key verbergen"
       },
       "detectedProvider": "Erkannter Anbieter:",
       "unknownProvider": "Unbekannter Anbieter — Key nicht erkannt",
       "keepTyping": "Unbekannter Anbieter — weiter tippen",
-      "addButton": "Hinzufügen",
-      "savedKeys": "Gespeicherte Keys"
+      "checking": "Key wird geprüft…",
+      "validated": "Key bestätigt",
+      "validateButton": "Prüfen",
+      "validatingButton": "Wird geprüft…",
+      "continueButton": "Weiter",
+      "errors": {
+        "unknown": "Key konnte nicht geprüft werden: Er stammt von keinem unterstützten Anbieter ({providers}). Prüfe, was du eingefügt hast, oder leere das Feld zum Überspringen.",
+        "format": "Key konnte nicht geprüft werden: Er scheint für {provider} unvollständig zu sein. Prüfe, ob du ihn vollständig kopiert hast.",
+        "rejected": "Key konnte nicht geprüft werden: Der Anbieter hat ihn nicht akzeptiert. Prüfe, ob er korrekt und aktiv ist, oder leere das Feld zum Überspringen."
+      },
+      "guide": {
+        "title": "Noch keinen Key? Hol dir in 2 Minuten einen kostenlosen:",
+        "steps": [
+          "Öffne Google AI Studio und melde dich mit deinem Google-Konto an.",
+          "Klicke auf „Create API key“.",
+          "Kopiere den Key und füge ihn oben ein."
+        ],
+        "link": "Google AI Studio öffnen"
+      }
     },
     "storageChoice": {
       "title": "Wo sollen deine Daten gespeichert werden?",

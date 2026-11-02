@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/nav/mobile-nav";
 import ShinyText from "@/components/effects/ShinyText";
 import { useAuth } from "@/core/auth/hooks/useAuth";
-import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
+import { LANGUAGE_OPTIONS, useSettingsStore } from "@/core/settings/stores/SettingsStore";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { isLanguagePreference } from "@/locales/registry";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { HelpCircle, LogOut, Settings } from "lucide-react";
 import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 
@@ -99,6 +102,8 @@ export type NavAuth = Pick<ReturnType<typeof useAuth>, "current" | "loading" | "
 
 function UserMenu({ current, loading, logout }: NavAuth) {
     const { setSettingsDialogOpened } = useSettingsStore();
+    const { translations } = useTranslation("common");
+    const tm = translations.userMenu;
 
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
@@ -144,30 +149,64 @@ function UserMenu({ current, loading, logout }: NavAuth) {
                 )}
             >
                 <div className="mb-1 border-b border-border/60 px-2 py-2">
-                    <p className="truncate text-sm font-medium text-foreground/90">{current.name || "User"}</p>
+                    <p className="truncate text-sm font-medium text-foreground/90">{current.name || tm?.fallbackName}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>
                 </div>
                 <button onClick={() => setSettingsDialogOpened()} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <Settings className="size-3.5" />
-                    Settings
+                    {tm?.settings}
                 </button>
                 <Link href="/faq" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <HelpCircle className="size-3.5" />
-                    Need help?
+                    {tm?.help}
                 </Link>
                 <div className="-mx-1 my-1 h-px bg-border/60" />
                 <button onClick={logout} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive">
                     <LogOut className="size-3.5" />
-                    Log out
+                    {tm?.logout}
                 </button>
             </div>
         </div>
     );
 }
 
-export function Header() {
+// the compact language picker for the reduced header; same store and options as the settings dialog.
+function LanguageSelect() {
+    const selectedLanguage = useSettingsStore((state) => state.selectedLanguage);
+    const setSelectedLanguage = useSettingsStore((state) => state.setSelectedLanguage);
+    const { translations } = useTranslation("settings");
+
+    return (
+        <Select
+            value={selectedLanguage}
+            onValueChange={(value) => { if (isLanguagePreference(value)) setSelectedLanguage(value); }}
+            size="compact"
+        >
+            <SelectTrigger variant="borderless" aria-label={translations.appearance?.language?.title} className="w-auto min-w-0" />
+            <SelectContent>
+                {LANGUAGE_OPTIONS.map((option, index) => (
+                    <SelectItem key={option.value} index={index} value={option.value}>{option.value === "Default" ? translations.appearance?.language?.default : option.label}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+interface HeaderProps {
+    focus?: boolean
+}
+
+// the app header; focus mode (onboarding) keeps only the wordmark, a language picker and the account menu, because the nav links would bounce back anyway.
+export function Header({ focus = false }: HeaderProps) {
     const scrolled = useScroll(10);
     const { current, loading, logout } = useAuth();
+
+    const wordmark = (
+        <>
+            <span className="text-base font-semibold text-foreground tracking-tight">nutree</span>
+            <span className="text-base text-green-400">.</span>
+        </>
+    );
 
     return (
         <header
@@ -179,17 +218,27 @@ export function Header() {
             )}
         >
             <nav className="flex h-14 w-full items-center justify-between px-6 md:px-12">
-                <Link href="/dashboard" className="flex items-baseline gap-0">
-                    <span className="text-base font-semibold text-foreground tracking-tight">nutree</span>
-                    <span className="text-base text-green-400">.</span>
-                </Link>
-                <div className="hidden items-center gap-1 md:flex">
-                    <NavLinks></NavLinks>
-                    <div className="ml-3">
+                {focus ? (
+                    <span className="flex items-baseline gap-0">{wordmark}</span>
+                ) : (
+                    <Link href="/dashboard" className="flex items-baseline gap-0">{wordmark}</Link>
+                )}
+                {focus ? (
+                    <div className="flex items-center gap-3">
+                        <LanguageSelect />
                         <UserMenu current={current} loading={loading} logout={logout}></UserMenu>
                     </div>
-                </div>
-                <MobileNav current={current} loading={loading} logout={logout}></MobileNav>
+                ) : (
+                    <>
+                        <div className="hidden items-center gap-1 md:flex">
+                            <NavLinks></NavLinks>
+                            <div className="ml-3">
+                                <UserMenu current={current} loading={loading} logout={logout}></UserMenu>
+                            </div>
+                        </div>
+                        <MobileNav current={current} loading={loading} logout={logout}></MobileNav>
+                    </>
+                )}
             </nav>
         </header>
     );

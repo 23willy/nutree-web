@@ -1,13 +1,13 @@
 {
   "onboarding": {
-    "previousStepButtonLabel": "Go Back",
-    "nextStepButtonLabel": "Next Step",
+    "previousStepButtonLabel": "Back",
+    "nextStepButtonLabel": "Continue",
     "completedLabel": "All done!",
     "steps": {
       "1": "About You",
       "2": "Body Measurements",
-      "3": "Goals & Budget",
-      "4": "Your Location",
+      "3": "Goals & Taste",
+      "4": "Shopping",
       "5": "AI Settings"
     },
     "step1About": {
@@ -32,6 +32,10 @@
           "male": "Male",
           "female": "Female",
           "other": "Other"
+        },
+        "why": {
+          "title": "Why do we ask?",
+          "body": "Your body's energy needs are calculated with formulas that differ by biological sex. Please choose the option closest to your physiology."
         }
       }
     },
@@ -109,6 +113,7 @@
         "add": "Add",
         "remove": "Remove",
         "noMatch": "Nothing found.",
+        "invalid": "Please enter a valid food.",
         "levels": {
           "love": "Like",
           "ratherNot": "Dislike",
@@ -127,17 +132,11 @@
           "onions": "Onions",
           "garlic": "Garlic",
           "spicy": "Spicy food"
+        },
+        "added": {
+          "love": "{item} added to likes",
+          "ratherNot": "{item} added to dislikes"
         }
-      },
-      "servings": {
-        "title": "Usually cooking for",
-        "label": "People"
-      },
-      "weeklyBudget": {
-        "label": "Weekly grocery budget",
-        "placeholder": "Estimated weekly budget...",
-        "errorMin": "Please enter a budget of at least €10.",
-        "errorMax": "Please enter a budget of at most €10,000."
       }
     },
     "step4City": {
@@ -153,6 +152,16 @@
       },
       "supermarkets": {
         "label": "Preferred supermarkets"
+      },
+      "servings": {
+        "title": "Usually cooking for",
+        "label": "People"
+      },
+      "weeklyBudget": {
+        "label": "Weekly grocery budget",
+        "placeholder": "Estimated weekly budget...",
+        "errorMin": "Please enter a budget of at least €10.",
+        "errorMax": "Please enter a budget of at most €10,000."
       }
     },
     "step5LLM": {
@@ -160,13 +169,32 @@
       "description": "Optionally connect an AI provider. We support Google Gemini and Anthropic.",
       "input": {
         "placeholder": "Enter your key here...",
-        "label": "API Key Input"
+        "label": "API Key Input",
+        "show": "Show key",
+        "hide": "Hide key"
       },
       "detectedProvider": "Detected provider:",
       "unknownProvider": "Unknown provider — key not recognized",
       "keepTyping": "Unknown provider — keep typing",
-      "addButton": "Add",
-      "savedKeys": "Saved keys"
+      "checking": "Checking your key…",
+      "validated": "Key validated",
+      "validateButton": "Validate",
+      "validatingButton": "Validating…",
+      "continueButton": "Continue",
+      "errors": {
+        "unknown": "Couldn't validate this key: it isn't from a supported provider ({providers}). Check what you pasted, or clear the field to skip.",
+        "format": "Couldn't validate this key: it looks incomplete for {provider}. Check that you copied all of it.",
+        "rejected": "Couldn't validate this key: the provider didn't accept it. Check that it's correct and active, or clear the field to skip."
+      },
+      "guide": {
+        "title": "No key yet? Get a free one in 2 minutes:",
+        "steps": [
+          "Open Google AI Studio and sign in with your Google account.",
+          "Click “Create API key”.",
+          "Copy the key and paste it above."
+        ],
+        "link": "Open Google AI Studio"
+      }
     },
     "storageChoice": {
       "title": "Where should your data be stored?",

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { MotionConfig } from "motion/react";
 import { useProfileSync } from "@/user/hooks/useProfileSync";
 import { useCookieConsent } from "@/hooks/useCookieConsent";
 import { useLocale } from "@/core/settings/hooks/useTranslation";
@@ -19,5 +20,5 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     useProfileSync();
     useCookieConsent();
     useDocumentLanguage();
-    return <>{children}</>;
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

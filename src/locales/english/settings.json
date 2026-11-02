@@ -34,7 +34,8 @@
       "title": "Language",
       "description": "Select the language in which the user interface and the information it contains should be displayed.",
       "placeholder": "Select Language",
-      "menuTitle": "Languages"
+      "menuTitle": "Languages",
+      "default": "Default"
     }
   },
 

@@ -7,8 +7,6 @@ import {useOnboardingStore} from "@/user/stores/OnboardingStore";
 import {useZodForm} from "@/hooks/useZodForm";
 import {Input} from "@/components/ui/input";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
-import {HoverCard, HoverCardContent, HoverCardTrigger} from "@/components/ui/hover-card";
-import {Info} from "lucide-react";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
 import {changeNameSchema} from "@/core/auth/auth.schemas";
@@ -22,11 +20,7 @@ const stepSchema = z.object({
     gender: z.enum(["male", "female", "other"] as const, { message: s.gender.error })
 })
 
-const GENDERS: { value: UserGender, label: string }[] = [
-    { value: "male", label: "Male" },
-    { value: "female", label: "Female" },
-    { value: "other", label: "Other" },
-]
+const GENDERS: UserGender[] = ["male", "female", "other"];
 
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
@@ -104,30 +98,19 @@ export default function Step1About({ validateRef, accountName }: Props) {
                 </div>
                 <div className="flex flex-col gap-2">
                     <Field>
-                        <FieldLabel>
-                            <HoverCard openDelay={100}>
-                                <HoverCardTrigger asChild>
-                                    <span className="inline-flex items-center gap-1.5 cursor-help w-fit">
-                                        {t?.gender.label}
-                                        <Info size={12} className="text-muted-foreground/60 transition-colors group-hover:text-muted-foreground" />
-                                    </span>
-                                </HoverCardTrigger>
-                                <HoverCardContent align="start" className="w-72">
-                                    <p className="text-sm font-medium">Why do we ask?</p>
-                                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                                        Required for metabolic formulas. Please choose the biological gender closest to your physiological profile.
-                                    </p>
-                                </HoverCardContent>
-                            </HoverCard>
-                        </FieldLabel>
+                        <FieldLabel>{t?.gender.label}</FieldLabel>
                         <ChoiceRow
-                            options={GENDERS.map((g) => g.value)}
-                            labels={Object.fromEntries(GENDERS.map((g) => [g.value, t?.gender.options?.[g.value] ?? g.label]))}
+                            options={GENDERS}
+                            labels={t?.gender.options}
                             selected={selectedGender ? [selectedGender] : []}
                             onChange={(next) => form.setValue("gender", next[0], { shouldValidate: true })}
                         />
                         <FieldError errors={[form.formState.errors.gender && { message: t?.gender.error }]} />
                     </Field>
+                </div>
+                <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
+                    <p className="text-xs font-medium text-foreground">{t?.gender.why.title}</p>
+                    <p className="text-xs text-muted-foreground">{t?.gender.why.body}</p>
                 </div>
             </div>
         </div>

@@ -27,5 +27,11 @@
   },
   "nextPage": {
     "label": "Weiter"
+  },
+  "userMenu": {
+    "settings": "Einstellungen",
+    "help": "Hilfe nötig?",
+    "logout": "Abmelden",
+    "fallbackName": "Nutzer"
   }
 }
