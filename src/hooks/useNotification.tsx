@@ -35,12 +35,7 @@ export function useNotification() {
     }
 
     const settingSavedNotification = (description?: string) => {
-        return toast.success(
-            tSettings("status.settingSaved.title"), {
-                description: description ?? tSettings("status.settingSaved.description"),
-                duration: 3000,
-            }
-        );
+        return toast.success(description || tSettings("status.settingSaved.description"), { duration: 3000 });
     }
 
     const apiKeyValidationNotification = (result: ValidationResult)=> {
@@ -55,10 +50,7 @@ export function useNotification() {
                     duration: 3000,
                 });
             } else {
-                toast.success("Key is valid.", {
-                    description: "Key has been successfully connected to the provider.",
-                    duration: 3000,
-                });
+                toast.success("Key has been successfully connected to the provider.", { duration: 3000 });
             }
         } else {
             if(isQuotaIssue) {
