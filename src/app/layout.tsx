@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </main>
                 <SettingsView />
             </AppProviders>
-            <Toaster position="bottom-right" richColors />
+            <Toaster position="bottom-right" />
 
         </ThemeProvider>
         </body>

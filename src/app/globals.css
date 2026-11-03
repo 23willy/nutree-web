@@ -89,6 +89,7 @@
   --overlay: var(--overlay);
   --color-brand: var(--brand);
   --color-brand-red: var(--brand-red);
+  --color-brand-amber: var(--brand-amber);
   --color-surface-0: var(--surface-0);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -235,6 +236,8 @@
   --brand: var(--green-600);
   /* brand-red = the brand green's exact lightness + chroma at a red hue (oklch hue 25) */
   --brand-red: oklch(0.476 0.078 25);
+  /* brand-amber = the same recipe at hue 75, for warnings */
+  --brand-amber: oklch(0.476 0.078 75);
   --surface-0: #F3F0E9;
   --surface-1: #FAF7F3;
   --surface-2: #FCFAF5;
@@ -296,6 +299,7 @@
   --tint-hover: rgb(255 255 255 / 0.2);
   --brand: var(--green-300);
   --brand-red: oklch(0.763 0.101 25);
+  --brand-amber: oklch(0.763 0.101 75);
   --surface-0: #171717;
   --surface-1: #171717;
   --surface-2: #1E1E1E;
@@ -1074,5 +1078,18 @@ h3.tiptap-heading + h2.tiptap-heading {
   .content-article td[data-label]:not(:first-child)::before {
     content: attr(data-label);
     display: block;
+  }
+}
+
+/* toasts: sonner's slide runs on the moderate spring (the var holds "<ms> linear(…)" from motion's spring, set on the toaster in components/ui/sonner.tsx), exits on the shorter exit spring; swipes keep sonner's own rules. reduced motion: sonner turns every transition off, we keep a plain fade instead so a toast never pops in. */
+[data-sonner-toaster] [data-sonner-toast] {
+  transition: transform var(--toast-enter), opacity var(--toast-enter), height var(--toast-enter), box-shadow 200ms;
+}
+[data-sonner-toaster] [data-sonner-toast][data-removed="true"] {
+  transition: transform var(--toast-exit), opacity var(--toast-exit), height var(--toast-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast] {
+    transition: opacity 160ms ease-out !important;
   }
 }
