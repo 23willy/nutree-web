@@ -212,7 +212,7 @@
       }
     },
     "profile": {
-      "save": "Speichern"
+      "saved": "Deine Änderungen wurden gespeichert."
     }
   }
 }
