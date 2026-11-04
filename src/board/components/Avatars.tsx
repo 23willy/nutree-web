@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { useOthers, useSelf } from "@liveblocks/react/suspense";
-import { Toolbar } from "@liveblocks/react-tiptap";
-import { Tooltip as RadixTooltip } from "radix-ui";
+import { ToolbarSeparator, ToolbarTooltip } from "./ToolbarPopoverButton";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
@@ -46,25 +45,18 @@ export function Avatars() {
           </Avatar>
         )}
       </div>
-      <Toolbar.Separator />
+      <ToolbarSeparator />
     </>
   );
 }
 
-// liveblocks tooltip classes so it matches the toolbar tooltips, provider comes from the toolbar
+// avatar with its name in the same tooltip as the toolbar buttons
 function Avatar({ label, className, style, children }: { label: string; className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
-    <RadixTooltip.Root disableHoverableContent>
-      <RadixTooltip.Trigger asChild>
-        <span className={`${styles.avatar} ${className ?? ""}`} style={style} role="img" aria-label={label}>
-          <span aria-hidden="true">{children}</span>
-        </span>
-      </RadixTooltip.Trigger>
-      <RadixTooltip.Portal>
-        <RadixTooltip.Content className="lb-root lb-portal lb-tooltip" side="top" align="center" sideOffset={6} collisionPadding={10}>
-          {label}
-        </RadixTooltip.Content>
-      </RadixTooltip.Portal>
-    </RadixTooltip.Root>
+    <ToolbarTooltip content={label}>
+      <span className={`${styles.avatar} ${className ?? ""}`} style={style} role="img" aria-label={label}>
+        <span aria-hidden="true">{children}</span>
+      </span>
+    </ToolbarTooltip>
   );
 }

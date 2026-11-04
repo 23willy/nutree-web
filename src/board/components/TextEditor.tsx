@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { useThreads, useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
-import {
-  FloatingComposer,
-  FloatingThreads, useIsEditorReady,
+import { useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
+import { useIsEditorReady,
   useLiveblocksExtension,
 } from "@liveblocks/react-tiptap";
 
@@ -34,8 +32,6 @@ import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
 import { StaticToolbar, SelectionToolbar, HeaderToolbar, BoardMetaToolbar } from "./Toolbars";
 
 import styles from "./TextEditor.module.css";
-import "@liveblocks/react-ui/styles.css";
-import "@liveblocks/react-ui/styles/dark/attributes.css";
 import "@liveblocks/react-tiptap/styles.css";
 
 import type { Editor as TiptapEditor, EditorEvents } from "@tiptap/core";
@@ -70,7 +66,7 @@ export function TextEditor({ boardId, role, title, description, wordCount, chara
 // Collaborative text editor with simple rich text and live cursors, read-only for viewers
 export function Editor({ boardId, role, title, description, wordCount, characterCount }: Props) {
   const editable = role !== "viewer";
-  const liveblocks = useLiveblocksExtension();
+  const liveblocks = useLiveblocksExtension( { comments: false, mentions: false});
 
   const pendingImport = useStorage((root) => root.pendingImport);
   const isReady = useIsEditorReady();
@@ -280,8 +276,6 @@ export function Editor({ boardId, role, title, description, wordCount, character
 
   }, [editor, editable, boardId, wordCount, characterCount]);
 
-  const { threads } = useThreads();
-
   return (
     <div className={`${styles.container} tiptap-root`}>
       <div className={styles.editorHeader}>
@@ -296,8 +290,6 @@ export function Editor({ boardId, role, title, description, wordCount, character
             <BoardHeader editable={editable} onActiveChange={setHeaderActive} />
             <EditorContent editor={editor} className={styles.editorContainer} />
           </div>
-          {editable && <FloatingComposer editor={editor} style={{ width: "min(350px, calc(100vw - 32px))" }}/>}
-          <FloatingThreads threads={threads} editor={editor} />
         </div>
       </div>
     </div>
@@ -358,7 +350,7 @@ function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActive
 
     const onFocus = () => onActiveChange(true);
     const onBlur = ({ event }: EditorEvents["blur"]) => {
-      if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".lb-tiptap-floating-toolbar")) {
+      if (event.relatedTarget instanceof Element && event.relatedTarget.closest("[data-floating-toolbar]")) {
         return;
       }
 

@@ -161,10 +161,6 @@
       "underline": "Unterstrichen",
       "strikethrough": "Durchgestrichen"
     },
-    "comment": {
-      "button": "Kommentar",
-      "tooltip": "Kommentar hinzufügen"
-    },
     "blocks": {
       "label": "Blocktyp",
       "text": "Text",

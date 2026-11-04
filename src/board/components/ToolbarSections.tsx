@@ -1,13 +1,13 @@
-import { Toolbar } from "@liveblocks/react-tiptap";
+import { ToolbarButton } from "./ToolbarPopoverButton";
 import { Editor, useEditorState } from "@tiptap/react";
-import { Bold, Italic, MessageSquare, Redo2, Strikethrough, Underline, Undo2 } from "lucide-react";
+import { Bold, Italic, Redo2, Strikethrough, Underline, Undo2 } from "lucide-react";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 type Props = {
   editor: Editor | null;
 };
 
-const ICON = { className: "lb-icon", strokeWidth: 1.5 };
+const ICON = { strokeWidth: 1.5 };
 
 // undo and redo with translated tooltips, replacing liveblocks' SectionHistory whose labels are fixed english
 export function ToolbarHistory({ editor }: Props) {
@@ -22,14 +22,14 @@ export function ToolbarHistory({ editor }: Props) {
 
   return (
     <>
-      <Toolbar.Button
+      <ToolbarButton
         name={t("editor.history.undo")}
         icon={<Undo2 {...ICON} />}
         shortcut="Mod-Z"
         onClick={() => editor?.chain().focus().undo().run()}
         disabled={!canUndo}
       />
-      <Toolbar.Button
+      <ToolbarButton
         name={t("editor.history.redo")}
         icon={<Redo2 {...ICON} />}
         shortcut="Mod-Shift-Z"
@@ -58,7 +58,7 @@ export function ToolbarMarks({ editor }: Props) {
   return (
     <>
       {"toggleBold" in commands && (
-        <Toolbar.Toggle
+        <ToolbarButton
           name={t("editor.marks.bold")}
           icon={<Bold {...ICON} />}
           shortcut="Mod-B"
@@ -67,7 +67,7 @@ export function ToolbarMarks({ editor }: Props) {
         />
       )}
       {"toggleItalic" in commands && (
-        <Toolbar.Toggle
+        <ToolbarButton
           name={t("editor.marks.italic")}
           icon={<Italic {...ICON} />}
           shortcut="Mod-I"
@@ -76,7 +76,7 @@ export function ToolbarMarks({ editor }: Props) {
         />
       )}
       {"toggleUnderline" in commands && (
-        <Toolbar.Toggle
+        <ToolbarButton
           name={t("editor.marks.underline")}
           icon={<Underline {...ICON} />}
           shortcut="Mod-U"
@@ -85,7 +85,7 @@ export function ToolbarMarks({ editor }: Props) {
         />
       )}
       {"toggleStrike" in commands && (
-        <Toolbar.Toggle
+        <ToolbarButton
           name={t("editor.marks.strikethrough")}
           icon={<Strikethrough {...ICON} />}
           shortcut="Mod-Shift-S"
@@ -94,24 +94,5 @@ export function ToolbarMarks({ editor }: Props) {
         />
       )}
     </>
-  );
-}
-
-// comment button with translated label and tooltip, replacing liveblocks' SectionCollaboration; hidden when the editor has no comments extension
-export function ToolbarComment({ editor }: Props) {
-  const { t } = useTranslation("boards");
-
-  if (!editor || !("addPendingComment" in editor.commands)) {
-    return null;
-  }
-
-  return (
-    <Toolbar.Button
-      name={t("editor.comment.tooltip")}
-      icon={<MessageSquare {...ICON} />}
-      onClick={() => editor.chain().focus().addPendingComment().run()}
-    >
-      {t("editor.comment.button")}
-    </Toolbar.Button>
   );
 }
