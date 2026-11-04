@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useSelf } from "@liveblocks/react/suspense";
-import { Toolbar } from "@liveblocks/react-tiptap";
+import { ToolbarButton } from "@/board/components/ToolbarPopoverButton";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
@@ -53,9 +53,9 @@ export function BoardAccessView({ boardId, role, title, description }: Props) {
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-                <Toolbar.Button name={t("access.tooltip")} icon={<SlidersIcon style={{ width: "18px" }} />}>
+                <ToolbarButton name={t("access.tooltip")} icon={<SlidersIcon style={{ width: "18px" }} />}>
                     {t("access.button")}
-                </Toolbar.Button>
+                </ToolbarButton>
             </DialogTrigger>
 
             <DialogContent>

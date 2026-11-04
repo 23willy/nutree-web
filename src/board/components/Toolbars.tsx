@@ -1,10 +1,10 @@
-import { FloatingToolbar, Toolbar } from "@liveblocks/react-tiptap";
+import { FloatingToolbar, Toolbar, ToolbarSeparator } from "./ToolbarPopoverButton";
 import { Editor, useEditorState } from "@tiptap/react";
 import { ToolbarMedia } from "./ToolbarMedia";
 import { ToolbarInlineAdvanced, ToolbarHighlightColor, ToolbarFontColor } from "./TextInlineAdvanced";
 import { ToolbarAlignment } from "./ToolbarAlignment";
 import { ToolbarBlockSelector } from "./ToolbarBlockSelector";
-import { ToolbarComment, ToolbarHistory, ToolbarMarks } from "./ToolbarSections";
+import { ToolbarHistory, ToolbarMarks } from "./ToolbarSections";
 import { Avatars } from "./Avatars";
 import { BoardAccessView } from "@/board/views/BoardAccessView";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
@@ -24,21 +24,19 @@ export function StaticToolbar({ editor, dimmed = false }: Props & { dimmed?: boo
   });
 
   return (
-    <Toolbar editor={editor} data-toolbar="static" inert={dimmed}>
+    <Toolbar data-toolbar="static" inert={dimmed}>
       <ToolbarHistory editor={editor} />
-      <Toolbar.Separator />
+      <ToolbarSeparator />
       <ToolbarBlockSelector editor={editor} />
-      <Toolbar.Separator />
+      <ToolbarSeparator />
       <ToolbarMarks editor={editor} />
       <ToolbarHighlightColor editor={editor} />
       <ToolbarFontColor editor={editor} />
       <ToolbarInlineAdvanced editor={editor} />
-      <Toolbar.Separator />
+      <ToolbarSeparator />
       <ToolbarAlignment editor={editor} />
-      <Toolbar.Separator />
+      <ToolbarSeparator />
       <ToolbarMedia editor={editor} />
-      <Toolbar.Separator />
-      <ToolbarComment editor={editor} />
     </Toolbar>
   );
 }
@@ -53,12 +51,10 @@ export function SelectionToolbar({ editor }: Props) {
   return (
     <FloatingToolbar editor={editor} data-toolbar="selection">
       <ToolbarBlockSelector editor={editor} />
-      <Toolbar.Separator />
+      <ToolbarSeparator />
       <ToolbarMarks editor={editor} />
       <ToolbarHighlightColor editor={editor} />
       <ToolbarFontColor editor={editor} />
-      <Toolbar.Separator />
-      <ToolbarComment editor={editor} />
     </FloatingToolbar>
   );
 }
@@ -74,7 +70,7 @@ export function HeaderToolbar({ editor }: Props) {
   return (
     <FloatingToolbar editor={editor} data-toolbar="selection">
       <ToolbarMarks editor={editor} />
-      <Toolbar.Separator />
+      <ToolbarSeparator />
       <ToolbarAlignment editor={editor} />
     </FloatingToolbar>
   );
@@ -83,11 +79,11 @@ export function HeaderToolbar({ editor }: Props) {
 type MetaProps = Props & BoardDetails & { boardId: string; role: BoardRole };
 
 // right side of the header: who is online and board settings
-export function BoardMetaToolbar({ editor, boardId, role, title, description }: MetaProps) {
+export function BoardMetaToolbar({ boardId, role, title, description }: MetaProps) {
   const { t } = useTranslation("boards");
 
   return (
-    <Toolbar editor={editor} data-toolbar="meta" aria-label={t("editor.toolbarLabel")}>
+    <Toolbar data-toolbar="meta" aria-label={t("editor.toolbarLabel")}>
       <Avatars />
       <BoardAccessView boardId={boardId} role={role} title={title} description={description} />
     </Toolbar>
