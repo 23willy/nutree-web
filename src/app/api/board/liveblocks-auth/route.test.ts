@@ -6,7 +6,7 @@ const requireSessionUser = vi.fn();
 const identifyUser = vi.fn();
 
 vi.mock("@/board/authorize.server", () => ({ requireSessionUser: () => requireSessionUser() }));
-vi.mock("@/board/liveblocks.server", () => ({
+vi.mock("@/board/liveblocks/liveblocks.server", () => ({
     liveblocks: { identifyUser: (...args: unknown[]) => identifyUser(...args) },
 }));
 

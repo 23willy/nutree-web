@@ -7,12 +7,12 @@ const deleteInvite = vi.fn();
 const getMembership = vi.fn();
 const addMember = vi.fn();
 const removeMember = vi.fn();
-const setRoomAccess = vi.fn();
+const setAccess = vi.fn();
 
 vi.mock("@/board/authorize.server", () => ({ parseId: (id: string) => id, requireSessionUser }));
 vi.mock("@/board/invites.server", () => ({ getInvite, deleteInvite }));
 vi.mock("@/board/membership.server", () => ({ getMembership, addMember, removeMember, listMembers: async () => [] }));
-vi.mock("@/board/room.server", () => ({ setRoomAccess }));
+vi.mock("@/board/collaboration.server", () => ({ setAccess }));
 vi.mock("@/board/rateLimit.server", () => ({ boardRateLimit: () => null }));
 
 const { POST } = await import("./route");
@@ -32,7 +32,7 @@ describe("POST /api/board/invites/[inviteId]", () => {
     it("joins with the invited role and clears the invite", async () => {
         expect((await accept()).status).toBe(204);
         expect(addMember).toHaveBeenCalledWith("b1", "u2", "editor", "u1");
-        expect(setRoomAccess).toHaveBeenCalledWith("b1", "u2", "editor");
+        expect(setAccess).toHaveBeenCalledWith("b1", "u2", "editor");
         expect(deleteInvite).toHaveBeenCalledWith("i1");
     });
 
@@ -51,8 +51,8 @@ describe("POST /api/board/invites/[inviteId]", () => {
         expect(deleteInvite).toHaveBeenCalled();
     });
 
-    it("rolls the member back and keeps the invite when room access fails", async () => {
-        setRoomAccess.mockRejectedValueOnce(new Error("liveblocks down"));
+    it("rolls the member back and keeps the invite when the access update fails", async () => {
+        setAccess.mockRejectedValueOnce(new Error("liveblocks down"));
 
         expect((await accept()).status).toBe(502);
         expect(removeMember).toHaveBeenCalledWith("b1", "u2");

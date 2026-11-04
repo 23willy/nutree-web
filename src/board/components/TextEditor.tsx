@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
-import { useIsEditorReady,
-  useLiveblocksExtension,
-} from "@liveblocks/react-tiptap";
-
-import { buildIngredientNodes } from "@/board/tiptap/buildIngredientNodes";
+import { useCollaborationExtension, useCollaborationReady, usePendingImport } from "@/board/collaboration.client";
 import { DocumentSpinner } from "@/board/primitives/Spinner";
 import { EyeIcon } from "@/board/icons";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
@@ -37,7 +32,6 @@ import "@liveblocks/react-tiptap/styles.css";
 import type { Editor as TiptapEditor, EditorEvents } from "@tiptap/core";
 
 import type { BoardRole } from "@/board/types";
-import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 import {saveBoardStats} from "@/board/hooks/useBoards";
 
 const STATS_DEBOUNCE_MS = 5000;
@@ -66,20 +60,9 @@ export function TextEditor({ boardId, role, title, description, wordCount, chara
 // Collaborative text editor with simple rich text and live cursors, read-only for viewers
 export function Editor({ boardId, role, title, description, wordCount, characterCount }: Props) {
   const editable = role !== "viewer";
-  const liveblocks = useLiveblocksExtension( { comments: false, mentions: false});
+  const collaboration = useCollaborationExtension();
 
-  const pendingImport = useStorage((root) => root.pendingImport);
-  const isReady = useIsEditorReady();
-
-  const selfWriterId = useSelf((me) => (me.canWrite ? me.connectionId : null));
-  const lowestOtherWriterId = useOthers((others) =>
-      others.reduce((min, other) => (other.canWrite ? Math.min(min, other.connectionId) : min), Infinity));
-
-  const isImportLeader = selfWriterId !== null && selfWriterId < lowestOtherWriterId;
-
-  const clearPendingImport = useMutation(({ storage }) => {
-    storage.set("pendingImport", null);
-  }, []);
+  const isReady = useCollaborationReady();
 
   const { t } = useTranslation("boards");
   const placeholder = editable ? t("editor.placeholder") : "";
@@ -95,7 +78,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
       },
     },
     extensions: [
-      liveblocks,
+      collaboration,
       StarterKit.configure({
         blockquote: {
           HTMLAttributes: {
@@ -173,35 +156,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
     ],
   });
 
-  useEffect(() => {
-    if (!editable || !isImportLeader || !pendingImport || !editor || editor.isDestroyed || !isReady) {
-      return;
-    }
-
-    let cancelled = false;
-
-    queueMicrotask(() => {
-      if (cancelled || editor.isDestroyed) {
-        return;
-      }
-
-      try {
-        const payload = JSON.parse(pendingImport as string) as ParsedRecipe;
-        const nodes = buildIngredientNodes(payload);
-
-        editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
-      } catch {
-        // malformed Liveblocks payload — discard silently
-      } finally {
-        clearPendingImport();
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    }
-
-  }, [editable, isImportLeader, pendingImport, editor, clearPendingImport, isReady]);
+  usePendingImport(editor, editable);
 
   useLivePlaceholder(editor, placeholder);
 
@@ -296,11 +251,11 @@ export function Editor({ boardId, role, title, description, wordCount, character
   );
 }
 
-// word-style header above the board text: its own tiptap editor on the room's "header" yjs field, so it syncs live but keeps its own undo and stays out of imports and word count; empty it is an invisible click zone for editors (placeholder only while focused) and gone for viewers; reports when it is being edited so the board dims the top toolbar and the text
+// word-style header above the board text: its own tiptap editor on the board's "header" field, so it syncs live but keeps its own undo and stays out of imports and word count; empty it is an invisible click zone for editors (placeholder only while focused) and gone for viewers; reports when it is being edited so the board dims the top toolbar and the text
 function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActiveChange: (active: boolean) => void }) {
   const { t } = useTranslation("boards");
   const placeholder = t("editor.headerPlaceholder");
-  const liveblocks = useLiveblocksExtension({ field: "header", comments: false, mentions: false });
+  const collaboration = useCollaborationExtension("header");
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -311,7 +266,7 @@ function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActive
       },
     },
     extensions: [
-      liveblocks,
+      collaboration,
       StarterKit.configure({
         blockquote: false,
         bulletList: false,

@@ -317,7 +317,7 @@ export default function BoardFolders() {
                                         )}
                                     </div>
                                     <Link
-                                        href={`/board?room=${board.id}`}
+                                        href={`/board?document=${board.id}`}
                                         className="rounded-sm text-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {t("folders.openLink")}
