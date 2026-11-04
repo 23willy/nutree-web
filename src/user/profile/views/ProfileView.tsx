@@ -2,6 +2,7 @@
 
 import {type ComponentProps, type ReactNode, useCallback, useEffect, useRef, useState} from "react";
 import {Header} from "@/components/nav/header";
+import {SimpleFooter} from "@/components/nav/Footer";
 import {
     Sidebar,
     SidebarContent,
@@ -202,7 +203,12 @@ export default function ProfileView({ accountName }: { accountName: string }) {
                 <ProfileSidebar />
 
                 <SidebarInset className="bg-surface-2 px-4 pt-8 pb-12 [--background:var(--surface-2)] md:px-10 md:pt-12">
-                    {mounted && <ProfileForms accountName={accountName} />}
+                    {mounted && (
+                        <>
+                            <ProfileForms accountName={accountName} />
+                            <SimpleFooter className="mt-16" />
+                        </>
+                    )}
                 </SidebarInset>
             </SidebarProvider>
         </div>

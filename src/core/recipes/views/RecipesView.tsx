@@ -7,7 +7,7 @@ import { useRecipeStore } from "../stores/RecipeStore";
 import { RecipeCard } from "../components/RecipeCard";
 import { AddRecipeDialog } from "../components/AddRecipeDialog";
 import { Header } from "@/components/nav/header";
-import { MotionFooter } from "@/components/nav/MotionFooter";
+import { Footer } from "@/components/nav/Footer";
 
 export function RecipesView() {
     const recipes = useRecipeStore((s) => s.recipes);
@@ -96,7 +96,7 @@ export function RecipesView() {
             </section>
 
             <div className="w-full border-t border-border/60" />
-            <MotionFooter />
+            <Footer />
 
             <AddRecipeDialog open={showAdd} onOpenChange={setShowAdd} />
         </div>

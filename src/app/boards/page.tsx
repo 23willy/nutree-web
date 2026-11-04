@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import BoardFolders from "@/board/components/BoardFolders";
 import { ReceivedInvites } from "@/board/components/ReceivedInvites";
-import { MotionFooter } from "@/components/nav/MotionFooter";
+import { Footer } from "@/components/nav/Footer";
 import { Header } from "@/components/nav/header";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { spring } from "@/lib/springs";
@@ -41,7 +41,7 @@ export default function BoardsPage() {
             </section>
 
             <div className="w-full border-t border-border/60" />
-            <MotionFooter />
+            <Footer />
         </div>
     );
 }

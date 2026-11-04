@@ -3,14 +3,14 @@
 import ForgotPasswordView from "@/core/auth/views/ForgotPasswordView";
 
 import { Header } from "@/components/nav/header";
-import { MotionFooter } from "@/components/nav/MotionFooter";
+import { Footer } from "@/components/nav/Footer";
 
 export default function ForgotPasswordPage() {
     return (
         <div>
             <Header />
             <ForgotPasswordView />
-            <MotionFooter />
+            <Footer />
         </div>
     );
 }

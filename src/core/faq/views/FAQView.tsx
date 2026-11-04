@@ -4,7 +4,7 @@ import faqContent from "@/data/views/faq/content.json";
 import { FAQSection, type FAQData } from "@/core/faq/components/FAQSection";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Header } from "@/components/nav/header";
-import { MotionFooter } from "@/components/nav/MotionFooter";
+import { Footer } from "@/components/nav/Footer";
 
 interface FAQViewProps {
     initialCategory?: string;
@@ -40,7 +40,7 @@ export default function FAQView({ initialCategory, initialItem }: FAQViewProps) 
         <div>
             <Header />
             <FAQSection data={data} initialCategory={initialCategory} initialItem={initialItem} />
-            <MotionFooter />
+            <Footer />
         </div>
     );
 }
