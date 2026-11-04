@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { useOthers, useSelf } from "@liveblocks/react/suspense";
+import { useOnlineUsers } from "@/board/collaboration.client";
 import { ToolbarSeparator, ToolbarTooltip } from "./ToolbarPopoverButton";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
@@ -11,19 +11,10 @@ import styles from "./Avatars.module.css";
 
 const MAX_VISIBLE = 3;
 
-type OnlineUser = { id: string; name: string; color: string };
-
-function sameUsers(a: OnlineUser[], b: OnlineUser[]): boolean {
-  return a.length === b.length && a.every((user, index) => user.id === b[index].id && user.name === b[index].name && user.color === b[index].color);
-}
-
-// others in the room deduped by user id, only re-renders on join and leave
+// avatars of everyone else on the board, the first three plus a +n
 export function Avatars() {
   const { t } = useTranslation("boards");
-  const selfId = useSelf((me) => me.id);
-  const others = useOthers((others) => others.map(({ id, info }) => ({ id, name: info.name, color: info.color })), sameUsers);
-
-  const online = [...new Map(others.filter((user) => user.id !== selfId).map((user) => [user.id, user])).values()];
+  const online = useOnlineUsers();
 
   if (online.length === 0) {
     return null;

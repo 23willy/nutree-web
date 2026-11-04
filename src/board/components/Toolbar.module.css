@@ -31,14 +31,13 @@
 }
 
 .toolbarPopoverBar .toolbarPopoverPrimary {
-  background: var(--tb-subtle);
-  color: var(--tb-secondary);
+  background: var(--muted);
+  color: var(--foreground);
 }
 
 .toolbarPopoverBar .toolbarPopoverPrimary:enabled:hover,
 .toolbarPopoverBar .toolbarPopoverPrimary:focus-visible {
-  background: color-mix(in srgb, var(--tb-subtle), var(--tb-fg) 6%);
-  color: var(--tb-fg);
+  background: var(--selected);
 }
 
 .headingsSelect {
@@ -105,30 +104,17 @@
   width: 150px;
 }
 
-/* colours copied from the old liveblocks toolbar: one foreground mixed into the toolbar background at fixed steps */
-.toolbar,
-.toolbarPopoverBar,
+/* tooltip colours copied from the old liveblocks tooltip: one foreground mixed into its background at fixed steps */
 .tooltip {
   --tb-fg: var(--foreground);
   --tb-bg: var(--surface-3);
   --tb-contrast: 8%;
-  --tb-accent: #17f;
   --tb-inset: none;
   --tb-subtle: color-mix(in srgb, var(--tb-fg), var(--tb-bg) calc(100% - var(--tb-contrast)));
-  --tb-moderate: color-mix(in srgb, var(--tb-fg), var(--tb-bg) calc(100% - (var(--tb-contrast) + 3 * ((100% - var(--tb-contrast)) / 9))));
   --tb-tertiary: color-mix(in srgb, var(--tb-fg), var(--tb-bg) calc(100% - (var(--tb-contrast) + 5 * ((100% - var(--tb-contrast)) / 9))));
   --tb-secondary: color-mix(in srgb, var(--tb-fg), var(--tb-bg) calc(100% - (var(--tb-contrast) + 7 * ((100% - var(--tb-contrast)) / 9))));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-:global(.dark) .toolbar,
-:global(.dark) .toolbarPopoverBar {
-  --tb-fg: #fff;
-  --tb-bg: #222;
-  --tb-contrast: 10%;
-  --tb-accent: #4af;
-  --tb-inset: inset 0 0 0 1px #ffffff0f;
 }
 
 /* toolbar row: one line that scrolls sideways when narrow, no scrollbar */
@@ -157,23 +143,9 @@
   min-width: max-content;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 8px;
-  background: var(--tb-bg);
-  box-shadow: 0 0 0 1px #0000000a, 0 2px 6px #00000014, 0 8px 26px #0000001f;
-}
-
-:global(.dark) .floatingToolbar {
-  --tb-bg: #333;
-}
-
-.floatingToolbar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  box-shadow: var(--tb-inset);
-  pointer-events: none;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-4);
 }
 
 .separator {
@@ -188,7 +160,7 @@
   content: "";
   position: absolute;
   inset: 10% 0;
-  background: var(--tb-subtle);
+  background: var(--border);
 }
 
 .button {
@@ -200,7 +172,7 @@
   justify-content: center;
   padding: 4px;
   border-radius: 6px;
-  color: var(--tb-tertiary);
+  color: var(--muted-foreground);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -221,18 +193,21 @@
 }
 
 .button:focus-visible::after {
-  box-shadow: var(--tb-bg) 0 0 0 2px, var(--tb-accent) 0 0 0 4px;
+  box-shadow: var(--surface-3) 0 0 0 2px, var(--focus-ring) 0 0 0 4px;
 }
 
+/* hover and on are the global transparent steps (--hover, --active), so they darken the header and the floating panel by the same amount */
 .button:enabled:hover,
 .button:enabled:focus-visible,
 .button[aria-expanded="true"] {
-  background: var(--tb-subtle);
+  background: var(--hover);
+  color: var(--foreground);
 }
 
-.button[aria-pressed="true"] {
-  background: var(--tb-subtle);
-  color: var(--tb-secondary);
+.button[aria-pressed="true"],
+.button[aria-pressed="true"]:enabled:hover {
+  background: var(--active);
+  color: var(--foreground);
 }
 
 .button:disabled {

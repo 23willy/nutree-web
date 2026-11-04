@@ -28,7 +28,7 @@ const SPOTS = [
 const LINE_WIDTHS = ["w-full", "w-4/5", "w-full", "w-3/5"];
 
 // shown by the board page instead of next's not-found (which stays stuck while the pathname is /board): the floating scene of the root 404, with the user's most recently edited boards (loaded on the server, so cards and text are in the first paint) as mini pages (tap opens one in-app, holding shows last edited + members), a single ghost page when they have none; back always renders and goes to /boards when there is no history.
-export function BoardUnavailableView({ room, boards }: { room: string; boards: BoardSummary[] }) {
+export function BoardUnavailableView({ boardId, boards }: { boardId: string; boards: BoardSummary[] }) {
     const { t } = useTranslation("boards");
     const { t: tc } = useTranslation("common");
     const router = useRouter();
@@ -59,7 +59,7 @@ export function BoardUnavailableView({ room, boards }: { room: string; boards: B
                     />
                 ),
                 label: board.memberCount > 1 ? `${lastEdited} · ${t("folders.notFound.members", { count: board.memberCount })}` : lastEdited,
-                onTap: () => router.push(`/board?room=${board.id}`),
+                onTap: () => router.push(`/board?document=${board.id}`),
                 ...SPOTS[index],
             };
         });
@@ -80,7 +80,7 @@ export function BoardUnavailableView({ room, boards }: { room: string; boards: B
             </div>
 
             <code className="w-fit max-w-full break-all rounded-md border border-border/50 bg-muted/30 px-2 py-1 font-mono text-xs text-muted-foreground">
-                {room}
+                {boardId}
             </code>
 
             <div className="flex items-center gap-2">

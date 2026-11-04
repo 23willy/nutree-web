@@ -1,5 +1,5 @@
 import { requireSessionUser } from "@/board/authorize.server";
-import { liveblocks } from "@/board/liveblocks.server";
+import { liveblocks } from "@/board/liveblocks/liveblocks.server";
 import { userColorFromId } from "@/board/userColor";
 import { boardErrorResponse } from "@/board/errors";
 import { boardRateLimit } from "@/board/rateLimit.server";

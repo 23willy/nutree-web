@@ -1,8 +1,5 @@
 import "@/board/styles/tokens.css";
-import { Providers } from "./Providers";
-import { Room } from "@/board/components/Room";
 import { TextEditor } from "@/board/components/TextEditor";
-import { buildRoomId } from "@/board/roomId";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/core/auth/session.server";
 import { boardIdSchema } from "@/board/board.schemas";
@@ -10,15 +7,16 @@ import { requireBoardAccess } from "@/board/authorize.server";
 import { BoardAccessGuard } from "@/board/components/BoardAccessGuard";
 import { BoardUnavailableView } from "@/board/views/BoardUnavailableView";
 import { listBoardsForUser } from "@/board/boards.server";
+import { LiveBoard } from "@/board/collaboration.client";
 
 type Props = {
-  searchParams: Promise<{ room?: string }>;
+  searchParams: Promise<{ document?: string }>;
 };
 
 // redirect before unnecessary calls and renders
 export default async function Home({ searchParams }: Props) {
-  const { room } = await searchParams;
-  const parsed = boardIdSchema.safeParse(room);
+  const { document } = await searchParams;
+  const parsed = boardIdSchema.safeParse(document);
 
   if (!parsed.success) {
     redirect("/boards");
@@ -37,23 +35,20 @@ export default async function Home({ searchParams }: Props) {
     throw error;
   });
 
-  // rendered here instead of notFound(): next's not-found boundary only resets on a pathname change, so switching rooms from it would get stuck
+  // rendered here instead of notFound(): next's not-found boundary only resets on a pathname change, so switching boards from it would get stuck
   if (!access) {
     const boards = await listBoardsForUser(user.$id);
 
     return (
       <main className="h-full">
-        <BoardUnavailableView room={parsed.data} boards={boards} />
+        <BoardUnavailableView boardId={parsed.data} boards={boards} />
       </main>
     );
   }
 
-  const roomId = buildRoomId(access.board.$id);
-
   return (
-    <Providers boardId={access.board.$id}>
       <main>
-        <Room roomId={roomId}>
+        <LiveBoard boardId={access.board.$id}>
           <BoardAccessGuard boardId={access.board.$id} role={access.role} />
           <TextEditor
               boardId={access.board.$id}
@@ -63,8 +58,7 @@ export default async function Home({ searchParams }: Props) {
               wordCount={access.board.wordCount}
               characterCount={access.board.characterCount}
           />
-        </Room>
+        </LiveBoard>
       </main>
-    </Providers>
   )
 }
