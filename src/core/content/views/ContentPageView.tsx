@@ -11,6 +11,7 @@ import { spring } from "@/lib/springs";
 import { cn } from "@/lib/utils";
 import { useContentPages, type ContentSection as ContentSectionData, type ContentSource } from "@/core/content/content";
 import { NextPageRunway, RUNWAY_BAR_HEIGHT } from "@/core/content/components/NextPageRunway";
+import { SimpleFooter } from "@/components/nav/Footer";
 
 // module-level so react-markdown keeps stable component identities; links leave the app in a new tab.
 const markdownComponents: Components = {
@@ -54,7 +55,7 @@ function ContentSection({ section, className, ref }: { section: ContentSectionDa
     );
 }
 
-// one content page inside the content shell, fading in on every page switch: ff .typeset prose at reading width (headings in foreground, body muted, a single newline in the json is a line break for addresses), the last section at least a viewport minus its scroll margin tall so every section can scroll up to the header however short the page, then the runway to the next page in the group (its line pinned to the screen's bottom, the last section holding still above it while it fills), the sidebar trigger above the title on phones or while the sidebar is collapsed.
+// one content page inside the content shell, fading in on every page switch: ff .typeset prose at reading width (headings in foreground, body muted, a single newline in the json is a line break for addresses), the last section at least a viewport minus its scroll margin tall so every section can scroll up to the header however short the page, then the runway to the next page in the group (its line pinned to the screen's bottom, the last section holding still above it while it fills) or, on the group's last page, the slim footer, the sidebar trigger above the title on phones or while the sidebar is collapsed.
 export default function ContentPageView({ source, nextSource }: { source: ContentSource; nextSource?: ContentSource }) {
     const sources = useMemo(() => (nextSource ? [source, nextSource] : [source]), [source, nextSource]);
     const [page, next] = useContentPages(sources);
@@ -121,6 +122,8 @@ export default function ContentPageView({ source, nextSource }: { source: Conten
                 />
                 {next && <NextPageRunway href={`/${next.slug}`} title={next.title} onComplete={openNext} />}
             </div>
+
+            {!next && <SimpleFooter className="mt-16" />}
         </motion.article>
     );
 }

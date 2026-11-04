@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import {MessageCircle, Map, NotebookPen, ChefHat} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MotionFooter } from "@/components/nav/MotionFooter";
+import { Footer } from "@/components/nav/Footer";
 import { Header } from "@/components/nav/header";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { ContentSlider } from "@/components/ContentSlider";
@@ -136,7 +136,7 @@ export function DashboardView() {
                 </div>
             </section>
 
-            <MotionFooter />
+            <Footer />
         </div>
     );
 }

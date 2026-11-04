@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { FloatingScene } from "@/components/FloatingScene";
 import { Header } from "@/components/nav/header";
+import { LegalLinks } from "@/components/nav/Footer";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
@@ -33,7 +34,7 @@ const PHOTO_FADE = { duration: 0.4, ease: "easeOut" } as const;
 
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
 
-// root 404 for unmatched urls and notFound() outside /board: header + the floating scene with food photos that show a goofy caption while held, version and report link in the corner; back always renders and goes home when there is no history.
+// root 404 for unmatched urls and notFound() outside /board: header + the floating scene with food photos that show a goofy caption while held, the footer's legal links in the bottom-left corner and version + report link in the bottom-right, both the same distance from their edges (on phones the links sit one line higher and the card is lifted to clear both); back always renders and goes home when there is no history.
 export default function NotFound() {
     const { t } = useTranslation("common");
     const pathname = usePathname();
@@ -54,45 +55,49 @@ export default function NotFound() {
 
             <Header />
 
-            <FloatingScene
-                className="min-h-0 flex-1"
-                items={items}
-                pauseLabel={t("notFound.pauseAnimation")}
-                corner={
-                    <>
-                        {APP_VERSION && <span>v{APP_VERSION}</span>}
-                        <a
-                            href={`mailto:hey@nutree.life?subject=${encodeURIComponent("Broken link")}&body=${encodeURIComponent(`path: ${pathname}\napp-version: ${APP_VERSION}`)}`}
-                            className="rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        >
-                            {t("notFound.report")}
-                        </a>
-                    </>
-                }
-            >
-                <div className="flex flex-col gap-2">
-                    <h1 className="text-2xl font-semibold text-foreground">
-                        <span className="sr-only">404 – </span>
-                        {t("notFound.oops")}
-                    </h1>
-                    <p className="text-base text-foreground">{t("notFound.title")}</p>
-                    <p className="text-sm text-muted-foreground">{t("notFound.description")}</p>
-                </div>
+            <div className="relative flex min-h-0 flex-1 flex-col">
+                <FloatingScene
+                    className="min-h-0 flex-1 pb-24 md:pb-0"
+                    items={items}
+                    pauseLabel={t("notFound.pauseAnimation")}
+                    corner={
+                        <>
+                            {APP_VERSION && <span>v{APP_VERSION}</span>}
+                            <a
+                                href={`mailto:hey@nutree.life?subject=${encodeURIComponent("Broken link")}&body=${encodeURIComponent(`path: ${pathname}\napp-version: ${APP_VERSION}`)}`}
+                                className="rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            >
+                                {t("notFound.report")}
+                            </a>
+                        </>
+                    }
+                >
+                    <div className="flex flex-col gap-2">
+                        <h1 className="text-2xl font-semibold text-foreground">
+                            <span className="sr-only">404 – </span>
+                            {t("notFound.oops")}
+                        </h1>
+                        <p className="text-base text-foreground">{t("notFound.title")}</p>
+                        <p className="text-sm text-muted-foreground">{t("notFound.description")}</p>
+                    </div>
 
-                <code className="w-fit max-w-full break-all rounded-md border border-border/50 bg-muted/30 px-2 py-1 font-mono text-xs text-muted-foreground">
-                    {pathname}
-                </code>
+                    <code className="w-fit max-w-full break-all rounded-md border border-border/50 bg-muted/30 px-2 py-1 font-mono text-xs text-muted-foreground">
+                        {pathname}
+                    </code>
 
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" onClick={goBack}>
-                        <ArrowLeft />
-                        {t("notFound.back")}
-                    </Button>
-                    <Button asChild>
-                        <Link href="/">{t("notFound.home")}</Link>
-                    </Button>
-                </div>
-            </FloatingScene>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" onClick={goBack}>
+                            <ArrowLeft />
+                            {t("notFound.back")}
+                        </Button>
+                        <Button asChild>
+                            <Link href="/">{t("notFound.home")}</Link>
+                        </Button>
+                    </div>
+                </FloatingScene>
+
+                <LegalLinks className="absolute bottom-12 left-4 z-10 h-7 md:bottom-6 md:left-6" />
+            </div>
         </div>
     );
 }

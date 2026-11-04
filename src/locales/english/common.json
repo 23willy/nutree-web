@@ -28,6 +28,13 @@
   "nextPage": {
     "label": "Next"
   },
+  "footer": {
+    "legal": {
+      "imprint": "Imprint",
+      "privacy": "Privacy Policy",
+      "terms-of-service": "Terms of Service"
+    }
+  },
   "userMenu": {
     "profile": "Profile",
     "settings": "Settings",

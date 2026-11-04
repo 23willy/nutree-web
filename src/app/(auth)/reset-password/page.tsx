@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import ResetPasswordView from "@/core/auth/views/ResetPasswordView";
 
 import { Header } from "@/components/nav/header";
-import { MotionFooter } from "@/components/nav/MotionFooter";
+import { Footer } from "@/components/nav/Footer";
 
 export default function ResetPasswordPage() {
     return (
@@ -13,7 +13,7 @@ export default function ResetPasswordPage() {
             <Suspense fallback={null}>
                 <ResetPasswordView />
             </Suspense>
-            <MotionFooter />
+            <Footer />
         </div>
     );
 }

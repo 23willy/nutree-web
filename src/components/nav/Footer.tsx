@@ -7,6 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ShinyText from "@/components/effects/ShinyText";
 import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
+import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { cn } from "@/lib/utils";
+import site from "@/content/site.json";
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
@@ -26,20 +29,13 @@ const STYLES = `
 }
 `;
 
-const links: { label: string; href: string }[] = [
-    {label: "About", href: "/about"},
-    {label: "Mission", href: "/mission"},
-    {label: "Legal notice", href: "/imprint"},
-    {label: "Terms of Service", href: "/terms-of-service"}
-];
+const LEGAL_SLUGS = site.order.legal;
 
 const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
+const FEEDBACK_HREF = `mailto:${site.values.email}?subject=Feedback%3A&body=app-version%3A${appVersion}`;
 const quickLinks: { label: string; href: string }[] = [
     { label: "Get the mobile app", href: "#" },
-    {
-        label: "Send us your feedback",
-        href: `mailto:hey@nutree.life?subject=Feedback%3A&body=app-version%3A${appVersion}`,
-    },
+    { label: "Send us your feedback", href: FEEDBACK_HREF },
     { label: "nutree for your Business", href: "#" },
 ];
 
@@ -85,7 +81,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
     );
 }
 
-export function MotionFooter() {
+export function Footer() {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const giantTextRef = useRef<HTMLDivElement>(null);
     const topSectionRef = useRef<HTMLDivElement>(null);
@@ -174,7 +170,7 @@ function FooterBottomBar({ ref, style, backToTop = false }: { ref?: Ref<HTMLDivE
                 © 2026 nutree
             </p>
 
-            <LegalLinks />
+            <LegalLinks className="order-1 md:order-2" />
 
             {backToTop && (
                 <button
@@ -188,16 +184,39 @@ function FooterBottomBar({ ref, style, backToTop = false }: { ref?: Ref<HTMLDivE
     );
 }
 
-// the legal links under one ff fluid-hover highlight that glides sideways between them; -mx-2 cancels the link padding so the text stays aligned with the bar's edges.
-function LegalLinks() {
+// the slim end-of-page footer for long scrolling pages (profile, the last legal page): a hairline, then wordmark + ©, the legal links and the app version in one row, no motion so it's there on first paint; phones get the links on top and wordmark | version below.
+export function SimpleFooter({ className }: { className?: string }) {
+    return (
+        <footer className={cn("not-typeset grid grid-cols-2 items-center gap-y-3 border-t border-border/60 pt-6 md:grid-cols-[1fr_auto_1fr]", className)}>
+            <p className="row-start-2 flex items-baseline text-xs text-foreground/40 md:col-start-1 md:row-start-1">
+                <span className="font-semibold text-foreground/80">nutree</span>
+                <span className="text-green-400">.</span>
+                <span className="ml-2">© 2026</span>
+            </p>
+
+            <LegalLinks className="col-span-2 row-start-1 w-fit md:col-span-1 md:col-start-2" />
+
+            {appVersion && (
+                <span className="row-start-2 justify-self-end text-xs text-foreground/40 md:col-start-3 md:row-start-1">
+                    v{appVersion}
+                </span>
+            )}
+        </footer>
+    );
+}
+
+// the legal pages in site.json's order under one ff fluid-hover highlight that glides sideways between them, labels from common.footer.legal; -mx-2 cancels the link padding so the text stays aligned with the bar's edges.
+export function LegalLinks({ className }: { className?: string }) {
     const containerRef = useRef<HTMLDivElement>(null);
     const hover = useFluidHover(containerRef, { axis: "x" });
+    const { translations } = useTranslation("common");
+    const labels: Record<string, string | undefined> = translations.footer?.legal ?? {};
 
     return (
-        <div ref={containerRef} {...hover.handlers} className="relative -mx-2 flex items-center gap-1 order-1 md:order-2">
+        <div ref={containerRef} {...hover.handlers} className={cn("relative -mx-2 flex items-center gap-1", className)}>
             <FluidHoverHighlight hover={hover} className="rounded-md" />
-            {links.map(({label, href}, index) => (
-                <LegalLink key={label} index={index} registerItem={hover.registerItem} label={label} href={href} />
+            {LEGAL_SLUGS.map((slug, index) => (
+                <LegalLink key={slug} index={index} registerItem={hover.registerItem} label={labels[slug] ?? ""} href={`/${slug}`} />
             ))}
         </div>
     );

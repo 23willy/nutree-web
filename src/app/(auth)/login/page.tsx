@@ -3,14 +3,14 @@
 import LoginView from "@/core/auth/views/LoginView";
 
 import {Header} from "@/components/nav/header";
-import {MotionFooter} from "@/components/nav/MotionFooter";
+import {Footer} from "@/components/nav/Footer";
 
 export default function LoginPage() {
     return (
         <div>
             <Header />
             <LoginView />
-            <MotionFooter />
+            <Footer />
         </div>
     );
 }
