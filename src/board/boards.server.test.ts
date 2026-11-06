@@ -6,6 +6,7 @@ const getRow = vi.fn();
 const listRows = vi.fn();
 const createDocument = vi.fn();
 const deleteDocument = vi.fn();
+const notifyAccessChanged = vi.fn();
 
 vi.mock("@/board/tablesdb.server", () => ({
     DATABASE_ID: "db",
@@ -23,6 +24,7 @@ vi.mock("@/core/auth/appwrite.server", () => ({
 vi.mock("@/board/collaboration.server", () => ({
     createDocument: (...args: unknown[]) => createDocument(...args),
     deleteDocument: (...args: unknown[]) => deleteDocument(...args),
+    notifyAccessChanged: (...args: unknown[]) => notifyAccessChanged(...args),
 }));
 
 const { createBoard, deleteBoard } = await import("./boards.server");
@@ -35,6 +37,7 @@ beforeEach(() => {
     listRows.mockReset().mockResolvedValue({ rows: [] });
     createDocument.mockReset().mockResolvedValue(undefined);
     deleteDocument.mockReset().mockResolvedValue(undefined);
+    notifyAccessChanged.mockReset().mockResolvedValue(undefined);
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -125,6 +128,13 @@ describe("deleteBoard", () => {
             { action: "delete", tableId: "invites", rowId: "i1" },
             { action: "delete", tableId: "boards", rowId: "b1" },
         ]));
+    });
+
+    it("notifies the collaboration server only after the rows are deleted, so reconnecting clients fail auth", async () => {
+        await deleteBoard("b1");
+
+        expect(notifyAccessChanged).toHaveBeenCalledWith("b1", "");
+        expect(runTransaction.mock.invocationCallOrder[0]).toBeLessThan(notifyAccessChanged.mock.invocationCallOrder[0]);
     });
 
     it("keeps the rows when the document delete fails, so the delete can be retried", async () => {
