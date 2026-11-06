@@ -3,7 +3,7 @@ import { BoardRecord, BoardRole, BoardSummary, MAX_MEMBERS, MAX_OWNED_BOARDS } f
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
 import { BOARDS_TABLE, DATABASE_ID, INVITES_TABLE, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
-import { createDocument, deleteDocument } from "@/board/collaboration.server";
+import {createDocument, deleteDocument, notifyAccessChanged} from "@/board/collaboration.server";
 import { accountName, getAccount } from "@/board/membership.server";
 
 const MAX_BOARDS = 50;
@@ -227,5 +227,7 @@ export async function deleteBoard(boardId: string): Promise<void> {
             tableId: BOARDS_TABLE,
             rowId: boardId,
         }
-    ])
+    ]);
+
+    await notifyAccessChanged(boardId, "")
 }

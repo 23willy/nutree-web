@@ -1,2 +1,6 @@
-// the collab backend the server side talks to: liveblocks for now, the hocuspocus switch lands here in D
-export { createDocument, deleteDocument, setAccess, notifyAccessChanged } from "./liveblocks/documents.server";
+import * as liveblocks from "./liveblocks/documents.server";
+import * as hocuspocus from "./hocuspocus/documents.server";
+
+const documentHost: typeof liveblocks = process.env.NEXT_PUBLIC_COLLABORATION === "hocuspocus" ? hocuspocus : liveblocks;
+
+export const { createDocument, deleteDocument, setAccess, notifyAccessChanged } = documentHost;
