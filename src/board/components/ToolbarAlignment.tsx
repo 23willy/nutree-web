@@ -1,4 +1,4 @@
-import { Toolbar } from "@liveblocks/react-tiptap";
+import { ToolbarButton } from "./ToolbarPopoverButton";
 import { Editor, useEditorState } from "@tiptap/react";
 import {
   AlignCenterIcon,
@@ -26,7 +26,7 @@ export function ToolbarAlignment({ editor }: Props) {
 
   return (
     <>
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.align.left")}
         icon={<AlignLeftIcon />}
         active={alignLeft}
@@ -34,7 +34,7 @@ export function ToolbarAlignment({ editor }: Props) {
         disabled={!editor?.can().chain().focus().setTextAlign("left").run()}
       />
 
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.align.center")}
         icon={<AlignCenterIcon />}
         active={alignCenter}
@@ -42,7 +42,7 @@ export function ToolbarAlignment({ editor }: Props) {
         disabled={!editor?.can().chain().focus().setTextAlign("center").run()}
       />
 
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.align.right")}
         icon={<AlignRightIcon />}
         active={alignRight}
@@ -50,7 +50,7 @@ export function ToolbarAlignment({ editor }: Props) {
         disabled={!editor?.can().chain().focus().setTextAlign("right").run()}
       />
 
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.align.justify")}
         icon={<AlignJustifyIcon />}
         active={alignJustify}

@@ -4,7 +4,7 @@ import {SessionUser} from "@/core/auth/session.server";
 import {InviteRecord, MAX_MEMBERS} from "@/board/types";
 import {deleteInvite, getInvite} from "@/board/invites.server";
 import {addMember, getMembership, listMembers, removeMember} from "@/board/membership.server";
-import {setRoomAccess} from "@/board/room.server";
+import { setAccess } from "@/board/collaboration.server";
 import {BoardError, boardErrorResponse} from "@/board/errors";
 import {boardRateLimit} from "@/board/rateLimit.server";
 
@@ -22,7 +22,7 @@ async function requireOwnInvite(inviteId: string, user: SessionUser): Promise<In
     return invite;
 }
 
-// member row + room access, rolled back on failure
+// member row + document access, rolled back on failure
 async function joinBoard(invite: InviteRecord, userId: string): Promise<void> {
     if ((await listMembers(invite.boardId)).length >= MAX_MEMBERS) {
         throw new BoardError(409, "board.memberLimit");
@@ -31,12 +31,12 @@ async function joinBoard(invite: InviteRecord, userId: string): Promise<void> {
     await addMember(invite.boardId, userId, invite.role, invite.invitedBy);
 
     try {
-        await setRoomAccess(invite.boardId, userId, invite.role);
+        await setAccess(invite.boardId, userId, invite.role);
 
     } catch (error) {
-        console.error("[api/board/invites] room access failed", error);
+        console.error("[api/board/invites] access update failed", error);
         await removeMember(invite.boardId, userId).catch(() => undefined);
-        throw new BoardError(502, "board.roomAccessFailed");
+        throw new BoardError(502, "board.accessUpdateFailed");
     }
 }
 

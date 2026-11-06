@@ -18,7 +18,7 @@ import { useLocale, useTranslation } from "@/core/settings/hooks/useTranslation"
 import { flattenOffers, type FlatOffer } from "@/core/maps/types/Offer";
 import type { Locale } from "@/locales/registry";
 
-import { writePendingImport } from "@/board/liveblocksImport";
+import { importRecipe } from "@/board/collaboration.client";
 
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
@@ -118,11 +118,11 @@ function AddToBoardButton({ offer, locale }: { offer: FlatOffer; locale: Locale 
                     },
                 ],
             };
-            await writePendingImport(board.id, recipe);
+            await importRecipe(board.id, recipe);
             toast.success(t("map.offers.addedToBoard", { board: board.title }), {
                 action: {
                     label: t("map.offers.openBoard"),
-                    onClick: () => router.push(`/board?room=${board.id}`),
+                    onClick: () => router.push(`/board?document=${board.id}`),
                 },
             });
         } catch {

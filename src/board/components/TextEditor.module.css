@@ -40,16 +40,16 @@
   z-index: 1;
 }
 
-.editorHeader :global(.lb-tiptap-toolbar) {
+.editorHeader [role="toolbar"] {
   background: var(--board-header);
 }
 
-.editorHeader :global(.lb-tiptap-toolbar[data-toolbar="static"]) {
+.editorHeader [data-toolbar="static"] {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.editorHeader :global(.lb-tiptap-toolbar[data-toolbar="meta"]) {
+.editorHeader [data-toolbar="meta"] {
   flex: none;
   margin-left: auto;
 }
@@ -112,11 +112,11 @@
 }
 
 /* the top toolbar only works on the board text, so it fades and goes inert while the header is being edited */
-.editorHeader :global(.lb-tiptap-toolbar[data-toolbar="static"]) {
+.editorHeader [data-toolbar="static"] {
   transition: opacity 150ms ease-out;
 }
 
-.editorHeader :global(.lb-tiptap-toolbar[data-toolbar="static"][inert]) {
+.editorHeader [data-toolbar="static"][inert] {
   opacity: 0.4;
 }
 

@@ -1,4 +1,3 @@
-import { Toolbar } from "@liveblocks/react-tiptap";
 import { Editor, useEditorState } from "@tiptap/react";
 import { useId, useState } from "react";
 import { CrossIcon, HighlightIcon, LinkIcon } from "@/board/icons";
@@ -6,7 +5,7 @@ import { normalizeUrl } from "@/board/normalizeUrl";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Input } from "@/board/primitives/Input";
 import { Popover } from "@/board/primitives/Popover";
-import { ToolbarPopoverButton } from "./ToolbarPopoverButton";
+import { ToolbarButton, ToolbarPopoverButton } from "./ToolbarPopoverButton";
 import styles from "./Toolbar.module.css";
 
 type Props = {
@@ -69,7 +68,7 @@ export function ToolbarHighlightColor({ editor }: Props) {
         </div>
       }
     >
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.highlight")}
         icon={
           <span
@@ -158,7 +157,7 @@ export function ToolbarFontColor({ editor }: Props) {
         </div>
       }
     >
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.fontColor")}
         icon={
           <span
@@ -216,7 +215,7 @@ export function ToolbarInlineAdvanced({ editor }: Props) {
         />
       }
     >
-      <Toolbar.Toggle
+      <ToolbarButton
         name={t("editor.link.button")}
         icon={<LinkIcon style={{ width: "17px" }} />}
         active={editor?.isActive("link") ?? false}
@@ -249,7 +248,7 @@ function LinkPopover({ onSubmit, onRemoveLink, showRemove }: LinkPopoverProps) {
       <label className={styles.toolbarPopoverLabel} htmlFor={inputId}>
         {t("editor.link.label")}
       </label>
-      <div className={`lb-root ${styles.toolbarPopoverBar}`}>
+      <div className={styles.toolbarPopoverBar}>
         <Input
           id={inputId}
           aria-invalid={invalid || undefined}

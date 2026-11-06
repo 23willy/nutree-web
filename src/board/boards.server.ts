@@ -3,7 +3,7 @@ import { BoardRecord, BoardRole, BoardSummary, MAX_MEMBERS, MAX_OWNED_BOARDS } f
 import { createServerTablesDB } from "@/core/auth/appwrite.server";
 import { BOARDS_TABLE, DATABASE_ID, INVITES_TABLE, MEMBERS_TABLE, runTransaction } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
-import { deleteRoom, ensureRoom } from "@/board/room.server";
+import {createDocument, deleteDocument, notifyAccessChanged} from "@/board/collaboration.server";
 import { accountName, getAccount } from "@/board/membership.server";
 
 const MAX_BOARDS = 50;
@@ -148,10 +148,10 @@ export async function createBoard(ownerId: string, title: string, description = 
     ]);
 
     try {
-        await ensureRoom(boardId, ownerId);
+        await createDocument(boardId, ownerId);
 
     } catch (error) {
-        console.error("[boards] failed to create room:", error);
+        console.error("[boards] failed to create document:", error);
 
         await runTransaction([
             {
@@ -166,7 +166,7 @@ export async function createBoard(ownerId: string, title: string, description = 
             }
         ]).catch(() => {});
 
-        throw new BoardError(502, "board.roomCreationFailed");
+        throw new BoardError(502, "board.documentCreationFailed");
     }
 
     return getBoard(boardId);
@@ -195,7 +195,7 @@ export async function updateBoard(
 }
 
 export async function deleteBoard(boardId: string): Promise<void> {
-    await deleteRoom(boardId);
+    await deleteDocument(boardId);
 
     const tables = createServerTablesDB();
 
@@ -227,5 +227,7 @@ export async function deleteBoard(boardId: string): Promise<void> {
             tableId: BOARDS_TABLE,
             rowId: boardId,
         }
-    ])
+    ]);
+
+    await notifyAccessChanged(boardId, "")
 }
