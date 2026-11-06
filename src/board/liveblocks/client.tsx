@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { ClientSideSuspense, LiveblocksProvider, RoomProvider, useErrorListener, useEventListener, useMutation, useOthers, useSelf, useStorage } from "@liveblocks/react/suspense";
+import { ClientSideSuspense, LiveblocksProvider, RoomProvider, useErrorListener, useEventListener, useMutation, useOthers, useSelf, useStorage, useStatus, useSyncStatus } from "@liveblocks/react/suspense";
 import { useIsEditorReady, useLiveblocksExtension } from "@liveblocks/react-tiptap";
 import type { Editor } from "@tiptap/react";
 
@@ -12,6 +12,7 @@ import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
 const NOT_ALLOWED = 4001;
 
+type ConnectionState = { online: boolean; unsaved: boolean };
 type OnlineUser = { id: string; name: string; color: string };
 
 // one board, live: liveblocks provider on the auth route plus the board's room, spinner until it is connected
@@ -67,6 +68,13 @@ export function useAccessChange(onChange: () => void) {
             onChange();
         }
     });
+}
+
+export function useConnectionState(): ConnectionState {
+    const status = useStatus();
+    const syncStatus = useSyncStatus();
+
+    return { online: status === "connected", unsaved: syncStatus === "synchronizing" };
 }
 
 // appends a recipe that importRecipe left in storage, then clears it: only the writer tab with the lowest connection id does it, so it lands once

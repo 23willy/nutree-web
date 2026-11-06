@@ -5,7 +5,7 @@ import { ToolbarInlineAdvanced, ToolbarHighlightColor, ToolbarFontColor } from "
 import { ToolbarAlignment } from "./ToolbarAlignment";
 import { ToolbarBlockSelector } from "./ToolbarBlockSelector";
 import { ToolbarHistory, ToolbarMarks } from "./ToolbarSections";
-import { Avatars } from "./Avatars";
+import {Avatars, ConnectionStatus} from "./Avatars";
 import { BoardAccessView } from "@/board/views/BoardAccessView";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import type { BoardRole } from "@/board/types";
@@ -84,8 +84,9 @@ export function BoardMetaToolbar({ boardId, role, title, description }: MetaProp
 
   return (
     <Toolbar data-toolbar="meta" aria-label={t("editor.toolbarLabel")}>
-      <Avatars />
-      <BoardAccessView boardId={boardId} role={role} title={title} description={description} />
+        <ConnectionStatus />
+        <Avatars />
+        <BoardAccessView boardId={boardId} role={role} title={title} description={description} />
     </Toolbar>
   );
 }

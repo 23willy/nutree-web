@@ -9,7 +9,7 @@ const client = createClient({
   authEndpoint: "/api/board/liveblocks-auth",
 });
 
-// joins the board's room just long enough to leave the recipe in storage; the next open editor appends it
+// joins the board's room just long enough to leave the recipe in storage, the next opened editor appends it
 export async function importRecipe(boardId: string, recipe: ParsedRecipe): Promise<void> {
   const { room, leave } = client.enterRoom(buildDocumentId(boardId), {
     initialPresence: { cursor: null },

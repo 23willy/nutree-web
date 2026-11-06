@@ -1,5 +1,11 @@
 "use client";
-import {HocuspocusProvider} from "@hocuspocus/provider";
+
+import {
+    HocuspocusProvider,
+    HocuspocusProviderWebsocket,
+    type onStatusParameters,
+    WebSocketStatus
+} from "@hocuspocus/provider";
 import {
     createContext,
     type ReactNode,
@@ -18,12 +24,14 @@ import {buildIngredientNodes} from "@/board/tiptap/buildIngredientNodes";
 import type {ParsedRecipe} from "@/core/recipes/types/recipeExport";
 import {useRouter} from "next/navigation";
 
-const BOARD_MAP = "board";
-const PENDING_IMPORT = "pendingImport";
+export const BOARD_MAP = "board";
+export const PENDING_IMPORT = "pendingImport";
+const RECONNECT_MAX_DELAY = 5_000;
 
 type OnlineUser = { id: string; name: string; color: string };
 type PresenceUser = OnlineUser & { canWrite: boolean };
 type Session = { provider: HocuspocusProvider; selfId: string };
+type ConnectionState = { online: boolean; unsaved: boolean }
 
 const SessionContext = createContext<Session | null>(null);
 
@@ -46,8 +54,10 @@ export function LiveBoard({ boardId, children }: { boardId: string; children: Re
         let selfId = "";
         let hasSynced = false;
 
+        const socket = new HocuspocusProviderWebsocket({ url: COLLABORATION_SOCKET_URL, maxDelay: RECONNECT_MAX_DELAY });
+
         const provider = new HocuspocusProvider({
-            url: COLLABORATION_SOCKET_URL,
+            websocketProvider: socket,
             name: documentId,
             token: async () => {
                 const { token, userId } = await fetchCollaborationToken();
@@ -67,9 +77,12 @@ export function LiveBoard({ boardId, children }: { boardId: string; children: Re
             }
         });
 
+        provider.attach();
+
         return () => {
             setSession(null);
             provider.destroy();
+            socket.destroy();
             provider.document.destroy();
         }
     }, [documentId, router])
@@ -81,7 +94,7 @@ export function LiveBoard({ boardId, children }: { boardId: string; children: Re
     return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>
 }
 
-// comment
+// tiptap extension syncing a field with live carets
 export function useCollaborationExtension(field = "default") {
     const { provider, selfId } = useSession();
 
@@ -94,7 +107,7 @@ export function useCollaborationExtension(field = "default") {
     }), [provider, selfId, field]);
 }
 
-// always return true but required by liveblocks
+// always returns true but required by liveblocks
 export function useCollaborationReady(): boolean {
     return true;
 }
@@ -103,6 +116,7 @@ export function useSelfId(): string {
     return useSession().selfId;
 }
 
+// other users online on the board
 export function useOnlineUsers(): OnlineUser[] {
     const { provider, selfId } = useSession();
     const [users, setUsers] = useState(() => onlineUsersOf(provider, selfId));
@@ -117,6 +131,7 @@ export function useOnlineUsers(): OnlineUser[] {
     return users;
 }
 
+// access change -> server closes connection -> reconnect with fresh token
 export function useAccessChange(onChange: () => void) {
     const { provider } = useSession();
     const handle = useEffectEvent(onChange);
@@ -134,6 +149,29 @@ export function useAccessChange(onChange: () => void) {
     }, [provider]);
 }
 
+// connection to documentProvider -> feeds offline notice
+export function useConnectionState(): ConnectionState {
+    const { provider } = useSession();
+    const [online, setOnline] = useState(() => provider.configuration.websocketProvider.status === WebSocketStatus.Connected);
+    const [unsaved, setUnsaved] = useState(() => provider.hasUnsyncedChanges);
+
+    useEffect(() => {
+        const onStatus = ({ status }: onStatusParameters) => setOnline(status === WebSocketStatus.Connected);
+        const onUnsyncedChanges = () => setUnsaved(() => provider.hasUnsyncedChanges);
+
+        provider.on("status", onStatus);
+        provider.on("unsyncedChanges", onUnsyncedChanges);
+
+        return () => {
+            provider.off("status", onStatus);
+            provider.off("unsyncedChanges", onUnsyncedChanges);
+        }
+    }, [provider]);
+
+    return { online, unsaved }
+}
+
+// appends a pending recipe -> clears it
 export function usePendingImport(editor: Editor | null, editable: boolean) {
     const { provider } = useSession();
 
@@ -163,11 +201,12 @@ export function usePendingImport(editor: Editor | null, editable: boolean) {
             }
         }
 
-        importPending();
+        const initialImport = setTimeout(importPending);
         board.observe(importPending);
         provider.awareness?.on("change", importPending);
 
         return () => {
+            clearTimeout(initialImport)
             board.unobserve(importPending);
             provider.awareness?.off("change", importPending);
         }

@@ -18,7 +18,7 @@ export async function createDocument(boardId: string): Promise<void> {
         databaseId: DATABASE_ID,
         tableId: DOCUMENTS_TABLE,
         rowId: documentRowId(boardId),
-        data: {}
+        data: { state: null }
     });
 }
 

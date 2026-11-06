@@ -41,7 +41,9 @@
   },
   "header": {
     "readOnly": "Read only",
-    "online": "{count} online"
+    "online": "{count} online",
+    "offline": "Offline",
+    "offlineUnsaved": "Offline – unsaved changes"
   },
   "access": {
     "button": "Board settings",
