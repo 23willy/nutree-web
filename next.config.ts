@@ -18,6 +18,18 @@ const appwriteOrigin = (() => {
     }
 })();
 
+const collaborationSocketOrigin = (() => {
+    if (process.env.NEXT_PUBLIC_COLLABORATION !== "hocuspocus") {
+        return "";
+    }
+
+    try {
+        return new URL(process.env.NEXT_PUBLIC_COLLABORATION_SOCKET_URL ?? "ws://localhost:1234").origin;
+    } catch {
+        return "";
+    }
+})();
+
 // next/font/google inlines fonts via fonts.gstatic.com / fonts.googleapis.com.
 // MapLibre GL fetches tile styles + tiles from Carto CDN.
 // 'unsafe-inline' for script/style is required by Next.js without a nonce setup — a
@@ -39,6 +51,7 @@ const csp = [
         "https://*.openstreetmap.org",
         "https://api.liveblocks.io",
         "wss://api.liveblocks.io",
+        collaborationSocketOrigin,
     ].filter(Boolean).join(" "),
     "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
     "worker-src 'self' blob:",

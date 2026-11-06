@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { useSelf } from "@liveblocks/react/suspense";
-import { Toolbar } from "@liveblocks/react-tiptap";
+import { useSelfId } from "@/board/collaboration.client";
+import { ToolbarButton } from "@/board/components/ToolbarPopoverButton";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
@@ -28,7 +28,7 @@ type Props = BoardDetails & { boardId: string; role: BoardRole };
 // people and board management of one board, sections depend on the own role
 export function BoardAccessView({ boardId, role, title, description }: Props) {
     const { t } = useTranslation("boards");
-    const selfId = useSelf((me) => me.id);
+    const selfId = useSelfId();
 
     const isOwner = role === "owner";
 
@@ -53,9 +53,9 @@ export function BoardAccessView({ boardId, role, title, description }: Props) {
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-                <Toolbar.Button name={t("access.tooltip")} icon={<SlidersIcon style={{ width: "18px" }} />}>
+                <ToolbarButton name={t("access.tooltip")} icon={<SlidersIcon style={{ width: "18px" }} />}>
                     {t("access.button")}
-                </Toolbar.Button>
+                </ToolbarButton>
             </DialogTrigger>
 
             <DialogContent>

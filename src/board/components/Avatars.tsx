@@ -1,30 +1,24 @@
-import type { CSSProperties, ReactNode } from "react";
+import {CSSProperties, ReactNode, useEffect, useState} from "react";
 
-import { useOthers, useSelf } from "@liveblocks/react/suspense";
-import { Toolbar } from "@liveblocks/react-tiptap";
-import { Tooltip as RadixTooltip } from "radix-ui";
+import { useOnlineUsers } from "@/board/collaboration.client";
+import { ToolbarSeparator, ToolbarTooltip } from "./ToolbarPopoverButton";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
 import { initials } from "@/board/initials";
 
 import styles from "./Avatars.module.css";
+import {useConnectionState} from "@/board/hocuspocus/client";
+import {CloudOff} from "lucide-react";
+
+const OFFLINE_GRACE = 2_000;
 
 const MAX_VISIBLE = 3;
 
-type OnlineUser = { id: string; name: string; color: string };
-
-function sameUsers(a: OnlineUser[], b: OnlineUser[]): boolean {
-  return a.length === b.length && a.every((user, index) => user.id === b[index].id && user.name === b[index].name && user.color === b[index].color);
-}
-
-// others in the room deduped by user id, only re-renders on join and leave
+// avatars of everyone else on the board, the first three plus a +n
 export function Avatars() {
   const { t } = useTranslation("boards");
-  const selfId = useSelf((me) => me.id);
-  const others = useOthers((others) => others.map(({ id, info }) => ({ id, name: info.name, color: info.color })), sameUsers);
-
-  const online = [...new Map(others.filter((user) => user.id !== selfId).map((user) => [user.id, user])).values()];
+  const online = useOnlineUsers();
 
   if (online.length === 0) {
     return null;
@@ -46,25 +40,49 @@ export function Avatars() {
           </Avatar>
         )}
       </div>
-      <Toolbar.Separator />
+      <ToolbarSeparator />
     </>
   );
 }
 
-// liveblocks tooltip classes so it matches the toolbar tooltips, provider comes from the toolbar
+export function ConnectionStatus() {
+    const { online, unsaved } = useConnectionState();
+
+    return online ? null : <OfflineNotice unsaved={unsaved}></OfflineNotice>
+}
+
+function OfflineNotice({ unsaved }: { unsaved: boolean }) {
+    const { t } = useTranslation("boards");
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setVisible(true), OFFLINE_GRACE);
+        return () => clearTimeout(timer);
+    }, []);
+
+    if (!visible) {
+        return null;
+    }
+
+    return (
+        <>
+        <span className={styles.offline} role="status">
+          <CloudOff aria-hidden="true" className={styles.offlineIcon} />
+            {unsaved ? t("header.offlineUnsaved") : t("header.offline")}
+        </span>
+            <ToolbarSeparator />
+        </>
+    );
+}
+
+
+// avatar with its name in the same tooltip as the toolbar buttons
 function Avatar({ label, className, style, children }: { label: string; className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
-    <RadixTooltip.Root disableHoverableContent>
-      <RadixTooltip.Trigger asChild>
-        <span className={`${styles.avatar} ${className ?? ""}`} style={style} role="img" aria-label={label}>
-          <span aria-hidden="true">{children}</span>
-        </span>
-      </RadixTooltip.Trigger>
-      <RadixTooltip.Portal>
-        <RadixTooltip.Content className="lb-root lb-portal lb-tooltip" side="top" align="center" sideOffset={6} collisionPadding={10}>
-          {label}
-        </RadixTooltip.Content>
-      </RadixTooltip.Portal>
-    </RadixTooltip.Root>
+    <ToolbarTooltip content={label}>
+      <span className={`${styles.avatar} ${className ?? ""}`} style={style} role="img" aria-label={label}>
+        <span aria-hidden="true">{children}</span>
+      </span>
+    </ToolbarTooltip>
   );
 }

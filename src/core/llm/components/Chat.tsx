@@ -10,7 +10,7 @@ import { useChatInput } from "@/core/llm/hooks/useChatInput";
 import { ChatMessages } from "@/core/llm/components/chat/ChatMessages";
 import { ChatComposer } from "@/core/llm/components/chat/ChatComposer";
 import { RecipeExportCard } from "@/core/llm/components/RecipeExportCard";
-import { writePendingImport } from "@/board/liveblocksImport";
+import { importRecipe } from "@/board/collaboration.client";
 
 export function AIChat() {
     const router = useRouter();
@@ -65,12 +65,12 @@ export function AIChat() {
                                     clearPendingRecipe();
                                     disableExport();
                                     try {
-                                        await writePendingImport(boardId, recipe);
+                                        await importRecipe(boardId, recipe);
                                         resolveExport(true, recipe.recipeTitle);
                                         toast.success(`Added to ${boardTitle}`, {
                                             action: {
                                                 label: "Open board →",
-                                                onClick: () => router.push(`/board?room=${boardId}`),
+                                                onClick: () => router.push(`/board?document=${boardId}`),
                                             },
                                         });
                                     } catch {

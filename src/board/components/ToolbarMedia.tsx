@@ -1,4 +1,3 @@
-import { Toolbar } from "@liveblocks/react-tiptap";
 import { Editor } from "@tiptap/react";
 import { useId, useState } from "react";
 import { ImageIcon } from "@/board/icons";
@@ -6,7 +5,7 @@ import { normalizeUrl } from "@/board/normalizeUrl";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Input } from "@/board/primitives/Input";
 import { Popover } from "@/board/primitives/Popover";
-import { ToolbarPopoverButton } from "./ToolbarPopoverButton";
+import { ToolbarButton, ToolbarPopoverButton } from "./ToolbarPopoverButton";
 import styles from "./Toolbar.module.css";
 
 type Props = {
@@ -31,7 +30,7 @@ export function ToolbarMedia({ editor }: Props) {
   return (
     <>
       <Popover content={<MediaPopover onSubmit={addImage} />}>
-        <Toolbar.Toggle
+        <ToolbarButton
           name={t("editor.image.button")}
           icon={<ImageIcon />}
           active={editor?.isActive("image") ?? false}
@@ -63,7 +62,7 @@ function MediaPopover({ onSubmit }: MediaPopoverProps) {
       <label className={styles.toolbarPopoverLabel} htmlFor={inputId}>
         {t("editor.image.label")}
       </label>
-      <div className={`lb-root ${styles.toolbarPopoverBar}`}>
+      <div className={styles.toolbarPopoverBar}>
         <Input
           id={inputId}
           aria-invalid={invalid || undefined}

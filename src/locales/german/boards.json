@@ -41,7 +41,9 @@
   },
   "header": {
     "readOnly": "Nur lesen",
-    "online": "{count} online"
+    "online": "{count} online",
+    "offline": "Offline",
+    "offlineUnsaved": "Offline – ungespeicherte Änderungen"
   },
   "access": {
     "button": "Board-Einstellungen",
@@ -160,10 +162,6 @@
       "italic": "Kursiv",
       "underline": "Unterstrichen",
       "strikethrough": "Durchgestrichen"
-    },
-    "comment": {
-      "button": "Kommentar",
-      "tooltip": "Kommentar hinzufügen"
     },
     "blocks": {
       "label": "Blocktyp",

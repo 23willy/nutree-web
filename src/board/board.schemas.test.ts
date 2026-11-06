@@ -21,7 +21,7 @@ describe("boardIdSchema", () => {
         expect(boardIdSchema.safeParse("_board").success).toBe(false);
     });
 
-    it("rejects characters that would break a room id", () => {
+    it("rejects characters that would break a document id", () => {
         expect(boardIdSchema.safeParse("nutree:board").success).toBe(false);
         expect(boardIdSchema.safeParse("my board").success).toBe(false);
         expect(boardIdSchema.safeParse("board.id").success).toBe(false);

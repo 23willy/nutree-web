@@ -1,6 +1,6 @@
 import { createClient } from "@liveblocks/client";
 
-import { buildRoomId } from "@/board/roomId";
+import { buildDocumentId } from "@/board/documentId";
 
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
@@ -9,9 +9,9 @@ const client = createClient({
   authEndpoint: "/api/board/liveblocks-auth",
 });
 
-// enter the room to import recipeExport and leaves, inserted into the editor on the next load
-export async function writePendingImport(boardId: string, recipe: ParsedRecipe): Promise<void> {
-  const { room, leave } = client.enterRoom(buildRoomId(boardId), {
+// joins the board's room just long enough to leave the recipe in storage, the next opened editor appends it
+export async function importRecipe(boardId: string, recipe: ParsedRecipe): Promise<void> {
+  const { room, leave } = client.enterRoom(buildDocumentId(boardId), {
     initialPresence: { cursor: null },
     initialStorage: { pendingImport: null },
   });

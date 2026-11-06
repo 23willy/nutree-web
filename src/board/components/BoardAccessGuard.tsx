@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
 
-import {useSelf, useErrorListener, useEventListener} from "@liveblocks/react/suspense";
+import { useAccessChange } from "@/board/collaboration.client";
 
 import { refreshBoards } from "@/board/hooks/useBoards";
 import { fetchOwnRole } from "@/board/hooks/useMembers";
@@ -15,13 +15,10 @@ import { isIntentionalExit, resetIntentionalExit } from "@/board/intentionalExit
 import { toast } from "@/components/ui/sonner";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 
-const NOT_ALLOWED = 4001;
-
 type Props = { boardId: string, role: BoardRole };
 
 export function BoardAccessGuard({ boardId, role }: Props) {
     const router = useRouter();
-    const selfId = useSelf((me) => me.id);
     const hasLeft = useRef(false);
 
     const { t } = useTranslation("feedback");
@@ -38,12 +35,6 @@ export function BoardAccessGuard({ boardId, role }: Props) {
         router.replace("/boards");
 
     }, [router, t]);
-
-    useErrorListener((error) => {
-        if (error.context.type === "ROOM_CONNECTION_ERROR" && error.context.code === NOT_ALLOWED) {
-            leave();
-        }
-    });
 
     useEffect(() => {
         resetIntentionalExit();
@@ -70,12 +61,8 @@ export function BoardAccessGuard({ boardId, role }: Props) {
         }
     }, [boardId, role, leave]);
 
-    // recheck when accessChanged is broadcasted
-    useEventListener(({ event, connectionId }) => {
-        if (connectionId === -1 && event.type === "accessChanged" && event.userId === selfId ) {
-            void recheck();
-        }
-    });
+    // recheck the own role when access was removed or changed
+    useAccessChange(() => void recheck());
 
     // recheck when the tab becomes visible
     useEffect(() => {

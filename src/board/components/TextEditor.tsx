@@ -2,14 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useThreads, useStorage, useMutation, useOthers, useSelf } from "@liveblocks/react/suspense";
-import {
-  FloatingComposer,
-  FloatingThreads, useIsEditorReady,
-  useLiveblocksExtension,
-} from "@liveblocks/react-tiptap";
-
-import { buildIngredientNodes } from "@/board/tiptap/buildIngredientNodes";
+import { useCollaborationExtension, useCollaborationReady, usePendingImport } from "@/board/collaboration.client";
 import { DocumentSpinner } from "@/board/primitives/Spinner";
 import { EyeIcon } from "@/board/icons";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
@@ -34,14 +27,10 @@ import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
 import { StaticToolbar, SelectionToolbar, HeaderToolbar, BoardMetaToolbar } from "./Toolbars";
 
 import styles from "./TextEditor.module.css";
-import "@liveblocks/react-ui/styles.css";
-import "@liveblocks/react-ui/styles/dark/attributes.css";
-import "@liveblocks/react-tiptap/styles.css";
 
 import type { Editor as TiptapEditor, EditorEvents } from "@tiptap/core";
 
 import type { BoardRole } from "@/board/types";
-import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 import {saveBoardStats} from "@/board/hooks/useBoards";
 
 const STATS_DEBOUNCE_MS = 5000;
@@ -70,20 +59,9 @@ export function TextEditor({ boardId, role, title, description, wordCount, chara
 // Collaborative text editor with simple rich text and live cursors, read-only for viewers
 export function Editor({ boardId, role, title, description, wordCount, characterCount }: Props) {
   const editable = role !== "viewer";
-  const liveblocks = useLiveblocksExtension();
+  const collaboration = useCollaborationExtension();
 
-  const pendingImport = useStorage((root) => root.pendingImport);
-  const isReady = useIsEditorReady();
-
-  const selfWriterId = useSelf((me) => (me.canWrite ? me.connectionId : null));
-  const lowestOtherWriterId = useOthers((others) =>
-      others.reduce((min, other) => (other.canWrite ? Math.min(min, other.connectionId) : min), Infinity));
-
-  const isImportLeader = selfWriterId !== null && selfWriterId < lowestOtherWriterId;
-
-  const clearPendingImport = useMutation(({ storage }) => {
-    storage.set("pendingImport", null);
-  }, []);
+  const isReady = useCollaborationReady();
 
   const { t } = useTranslation("boards");
   const placeholder = editable ? t("editor.placeholder") : "";
@@ -99,7 +77,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
       },
     },
     extensions: [
-      liveblocks,
+      collaboration,
       StarterKit.configure({
         blockquote: {
           HTMLAttributes: {
@@ -177,35 +155,7 @@ export function Editor({ boardId, role, title, description, wordCount, character
     ],
   });
 
-  useEffect(() => {
-    if (!editable || !isImportLeader || !pendingImport || !editor || editor.isDestroyed || !isReady) {
-      return;
-    }
-
-    let cancelled = false;
-
-    queueMicrotask(() => {
-      if (cancelled || editor.isDestroyed) {
-        return;
-      }
-
-      try {
-        const payload = JSON.parse(pendingImport as string) as ParsedRecipe;
-        const nodes = buildIngredientNodes(payload);
-
-        editor.chain().focus().insertContentAt(editor.state.doc.content.size, nodes).run();
-      } catch {
-        // malformed Liveblocks payload — discard silently
-      } finally {
-        clearPendingImport();
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    }
-
-  }, [editable, isImportLeader, pendingImport, editor, clearPendingImport, isReady]);
+  usePendingImport(editor, editable);
 
   useLivePlaceholder(editor, placeholder);
 
@@ -280,8 +230,6 @@ export function Editor({ boardId, role, title, description, wordCount, character
 
   }, [editor, editable, boardId, wordCount, characterCount]);
 
-  const { threads } = useThreads();
-
   return (
     <div className={`${styles.container} tiptap-root`}>
       <div className={styles.editorHeader}>
@@ -296,19 +244,17 @@ export function Editor({ boardId, role, title, description, wordCount, character
             <BoardHeader editable={editable} onActiveChange={setHeaderActive} />
             <EditorContent editor={editor} className={styles.editorContainer} />
           </div>
-          {editable && <FloatingComposer editor={editor} style={{ width: "min(350px, calc(100vw - 32px))" }}/>}
-          <FloatingThreads threads={threads} editor={editor} />
         </div>
       </div>
     </div>
   );
 }
 
-// word-style header above the board text: its own tiptap editor on the room's "header" yjs field, so it syncs live but keeps its own undo and stays out of imports and word count; empty it is an invisible click zone for editors (placeholder only while focused) and gone for viewers; reports when it is being edited so the board dims the top toolbar and the text
+// word-style header above the board text: its own tiptap editor on the board's "header" field, so it syncs live but keeps its own undo and stays out of imports and word count; empty it is an invisible click zone for editors (placeholder only while focused) and gone for viewers; reports when it is being edited so the board dims the top toolbar and the text
 function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActiveChange: (active: boolean) => void }) {
   const { t } = useTranslation("boards");
   const placeholder = t("editor.headerPlaceholder");
-  const liveblocks = useLiveblocksExtension({ field: "header", comments: false, mentions: false });
+  const collaboration = useCollaborationExtension("header");
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -319,7 +265,7 @@ function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActive
       },
     },
     extensions: [
-      liveblocks,
+      collaboration,
       StarterKit.configure({
         blockquote: false,
         bulletList: false,
@@ -358,7 +304,7 @@ function BoardHeader({ editable, onActiveChange }: { editable: boolean, onActive
 
     const onFocus = () => onActiveChange(true);
     const onBlur = ({ event }: EditorEvents["blur"]) => {
-      if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".lb-tiptap-floating-toolbar")) {
+      if (event.relatedTarget instanceof Element && event.relatedTarget.closest("[data-floating-toolbar]")) {
         return;
       }
 

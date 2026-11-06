@@ -41,7 +41,9 @@
   },
   "header": {
     "readOnly": "Read only",
-    "online": "{count} online"
+    "online": "{count} online",
+    "offline": "Offline",
+    "offlineUnsaved": "Offline – unsaved changes"
   },
   "access": {
     "button": "Board settings",
@@ -160,10 +162,6 @@
       "italic": "Italic",
       "underline": "Underline",
       "strikethrough": "Strikethrough"
-    },
-    "comment": {
-      "button": "Comment",
-      "tooltip": "Add a comment"
     },
     "blocks": {
       "label": "Block type",
