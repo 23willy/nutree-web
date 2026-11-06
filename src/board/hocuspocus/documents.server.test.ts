@@ -38,7 +38,7 @@ describe("createDocument", () => {
     it("creates the board's empty documents row under the board id", async () => {
         await documents.createDocument("b1");
 
-        expect(createRow).toHaveBeenCalledWith({ databaseId: "db", tableId: "documents", rowId: "b1", data: {} });
+        expect(createRow).toHaveBeenCalledWith({ databaseId: "db", tableId: "documents", rowId: "b1", data: { state: null } });
     });
 
     it("rejects an invalid board id before calling appwrite", async () => {

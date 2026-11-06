@@ -27,7 +27,6 @@ import { ListItemLiftOnBackspace } from "./ListItemLiftOnBackspace";
 import { StaticToolbar, SelectionToolbar, HeaderToolbar, BoardMetaToolbar } from "./Toolbars";
 
 import styles from "./TextEditor.module.css";
-import "@liveblocks/react-tiptap/styles.css";
 
 import type { Editor as TiptapEditor, EditorEvents } from "@tiptap/core";
 

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import {CSSProperties, ReactNode, useEffect, useState} from "react";
 
 import { useOnlineUsers } from "@/board/collaboration.client";
 import { ToolbarSeparator, ToolbarTooltip } from "./ToolbarPopoverButton";
@@ -8,6 +8,10 @@ import { useTranslation } from "@/core/settings/hooks/useTranslation";
 import { initials } from "@/board/initials";
 
 import styles from "./Avatars.module.css";
+import {useConnectionState} from "@/board/hocuspocus/client";
+import {CloudOff} from "lucide-react";
+
+const OFFLINE_GRACE = 2_000;
 
 const MAX_VISIBLE = 3;
 
@@ -40,6 +44,37 @@ export function Avatars() {
     </>
   );
 }
+
+export function ConnectionStatus() {
+    const { online, unsaved } = useConnectionState();
+
+    return online ? null : <OfflineNotice unsaved={unsaved}></OfflineNotice>
+}
+
+function OfflineNotice({ unsaved }: { unsaved: boolean }) {
+    const { t } = useTranslation("boards");
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setVisible(true), OFFLINE_GRACE);
+        return () => clearTimeout(timer);
+    }, []);
+
+    if (!visible) {
+        return null;
+    }
+
+    return (
+        <>
+        <span className={styles.offline} role="status">
+          <CloudOff aria-hidden="true" className={styles.offlineIcon} />
+            {unsaved ? t("header.offlineUnsaved") : t("header.offline")}
+        </span>
+            <ToolbarSeparator />
+        </>
+    );
+}
+
 
 // avatar with its name in the same tooltip as the toolbar buttons
 function Avatar({ label, className, style, children }: { label: string; className?: string; style?: CSSProperties; children: ReactNode }) {
