@@ -48,14 +48,16 @@ export type Messages<N extends Namespace> = (typeof namespaces)[N]["English"];
 
 export type LanguagePreference = "Default" | Locale;
 
-export function resolveLocale(preference: LanguagePreference): Locale {
-    return preference === "Default" ? BASE_LOCALE : preference;
-}
-
 export function isLanguagePreference(value: unknown): value is LanguagePreference {
     return value === "Default" || LOCALES.includes(value as Locale);
 }
 
+//
+export function localeFromTag(tag: string | undefined): Locale | undefined {
+    return LOCALES.find((locale) => LOCALE_META[locale].tag === tag);
+}
+
+// one namespaces locales + fallback to en
 export function messagesFor<N extends Namespace>(locale: Locale, namespace: N): Messages<N> {
     const base = namespaces[namespace].English;
 

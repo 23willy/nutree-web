@@ -1,8 +1,15 @@
 "use client";
 
-import { useLanguage } from "@/core/settings/hooks/useLanguage";
-import { BASE_LOCALE, Messages, messagesFor, Namespace, resolveLocale, type Locale } from "@/locales/registry";
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import {
+    BASE_LOCALE,
+    Messages,
+    messagesFor,
+    Namespace,
+    type Locale,
+    localeFromTag
+} from "@/locales/registry";
+import { useCallback, useMemo } from "react";
+import {useParams, usePathname} from "next/navigation";
 
 // walks a dotted key ("appearance.language.title") through the nested message object.
 export function valueAt(messages: Record<string, unknown>, key: string): string | undefined {
@@ -23,17 +30,20 @@ export function interpolate(template: string, vars?: Record<string, string | num
     );
 }
 
-// hydration never unsubscribes, so there is nothing to listen to — only the two snapshots matter.
-const noSubscribe = () => () => {};
-
-// the locale in effect: the base locale until hydration, the stored preference after. the settings
-// store reads localStorage synchronously at module load, so resolving it on the first client render
-// would contradict the english html the server prerendered.
+// locale of the current route
 export function useLocale(): Locale {
-    const { language } = useLanguage();
-    const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+    const { lang } = useParams<{ lang: string }>();
+    return localeFromTag(lang) ?? BASE_LOCALE;
+}
 
-    return hydrated ? resolveLocale(language) : BASE_LOCALE;
+export function useRoutePathname(): string {
+    const pathname = usePathname();
+    const segments = pathname.split("/");
+
+    if (!localeFromTag(segments[1])) {
+        return pathname;
+    }
+    return "/" + segments.slice(2).join("/");
 }
 
 // typed access to one namespace in the active locale; the registry deep-merges it over english,
@@ -59,4 +69,5 @@ export function useTranslation<N extends Namespace>(namespace: N) {
         t,
         rt: t
     };
+
 }
