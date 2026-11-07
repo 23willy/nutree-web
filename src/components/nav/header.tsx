@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useScroll } from "@/hooks/useScroll";
 import { Button } from "@/components/ui/button";
@@ -9,7 +8,7 @@ import { MobileNav } from "@/components/nav/mobile-nav";
 import ShinyText from "@/components/effects/ShinyText";
 import { useAuth } from "@/core/auth/hooks/useAuth";
 import { LANGUAGE_OPTIONS, useSettingsStore } from "@/core/settings/stores/SettingsStore";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useRoutePathname, useTranslation } from "@/core/settings/hooks/useTranslation";
 import { isLanguagePreference } from "@/locales/registry";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { LogOut, Settings, UserRound } from "lucide-react";
@@ -105,7 +104,7 @@ function UserMenu({ current, loading, logout }: NavAuth) {
     const { translations } = useTranslation("common");
     const tm = translations.userMenu;
 
-    const pathname = usePathname();
+    const pathname = useRoutePathname();
     const [open, setOpen] = useState(false);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

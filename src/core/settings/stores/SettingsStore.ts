@@ -6,7 +6,7 @@ import { createMemoryStorage } from "@/lib/createMemoryStorage";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
 
-import { isLanguagePreference, LOCALE_META, type LanguagePreference, LOCALES } from "@/locales/registry";
+import {LOCALE_META, type LanguagePreference, LOCALES, localeFromTag} from "@/locales/registry";
 
 export type { LanguagePreference } from "@/locales/registry";
 
@@ -94,16 +94,29 @@ export function createConditionalStorage(): StateStorage {
 }
 
 const settingsStorage = createJSONStorage(() => createConditionalStorage());
+const LANGUAGE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-// language lives in its own key outside the consent gate: a picked preference without an identifier needs no consent (§ 25 Abs. 2 Nr. 2 TDDDG).
+// picked language lives in the nutree_language so the proxy can render it in correct lang on server.
 function readLanguage(): LanguagePreference {
-    if (typeof window === "undefined") return "Default";
-    try {
-        const value = window.localStorage.getItem(STORAGE_KEYS.language);
-        return isLanguagePreference(value) ? value : "Default";
-    } catch {
+    if (typeof document === "undefined") {
         return "Default";
     }
+
+    const cookies = document.cookie.split("; ");
+    const languageCookie = cookies.find((cookie) => cookie.startsWith(STORAGE_KEYS.language + "="));
+    const tag = languageCookie?.split("=")[1];
+
+    return localeFromTag(tag) ?? "Default";
+}
+
+function writeLanguageCookie(tag: string, maxAge: number): void {
+    document.cookie = [
+        STORAGE_KEYS.language + "=" + tag,
+        "path=/",
+        "SameSite=Lax",
+        "Secure",
+        "max-age=" + maxAge,
+    ].join("; ");
 }
 
 // Zustand store
@@ -117,12 +130,15 @@ export const useSettingsStore = create<SettingsStoreState>()(
             allowServerSync: false,
 
             setSelectedLanguage: (language) => {
-                try {
-                    window.localStorage.setItem(STORAGE_KEYS.language, language);
-                } catch (error) {
-                    console.warn("[SettingsStore] Failed to store language:", error);
+                if ( language === "Default" ) {
+                    writeLanguageCookie("", 0);
+
+                } else {
+                    writeLanguageCookie(LOCALE_META[language].tag, LANGUAGE_COOKIE_MAX_AGE);
                 }
+
                 set({selectedLanguage: language});
+                window.location.reload();
             },
             setAllowOptionalCookies: (allow: boolean) => {set({allowOptionalCookies: allow});
             },
