@@ -12,7 +12,8 @@ import { SettingsView } from "@/core/settings/views/SettingsView";
 
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 
-import "./globals.css";
+import "../globals.css";
+import {LOCALE_META, LOCALES} from "@/locales/registry";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,9 +33,17 @@ export const metadata: Metadata = {
   description: "Mindful nutrition made easy.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export async function generateStaticParams() {
+    return LOCALES.map((locale) => ({ lang: LOCALE_META[locale].tag }));
+}
+
+export const dynamicParams = false;
+
+export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+    const { lang } = await params;
+
     return (
-        <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+        <html lang={lang} className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
         <body className="antialiased flex flex-col min-h-screen">
         <ThemeProvider
             attribute="class"

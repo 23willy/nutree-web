@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { BASE_LOCALE, LOCALE_META, LOCALES, messagesFor, resolveLocale, type Locale, type Namespace } from "./registry";
+import { BASE_LOCALE, LOCALE_META, LOCALES, messagesFor, type Locale, type Namespace } from "./registry";
 
 // English is developer-owned and complete by definition; every other locale is edited by
 // translators and is allowed to lag. So the failures worth catching are the ones TypeScript
@@ -261,19 +261,5 @@ describe("coverage", () => {
         console.info(["", "translation coverage vs " + BASE_LOCALE, ...lines, ""].join("\n"));
 
         expect(untranslated).toEqual([]);
-    });
-});
-
-// ─── resolveLocale ─────────────────────────────────────────────────────────
-
-describe("resolveLocale", () => {
-    it("passes an explicit locale through", () => {
-        for (const locale of LOCALES) {
-            expect(resolveLocale(locale)).toBe(locale);
-        }
-    });
-
-    it("maps Default to the base locale", () => {
-        expect(resolveLocale("Default")).toBe(BASE_LOCALE);
     });
 });

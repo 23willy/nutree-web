@@ -4,14 +4,14 @@ import { useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { FloatingScene } from "@/components/FloatingScene";
 import { Header } from "@/components/nav/header";
 import { LegalLinks } from "@/components/nav/Footer";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import {useRoutePathname, useTranslation} from "@/core/settings/hooks/useTranslation";
 
 import food1 from "@/assets/not-found/pexels-amine-kubranur-cakiroglu.jpg";
 import food2 from "@/assets/not-found/pexels-ekrulila.jpg";
@@ -37,7 +37,7 @@ const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
 // root 404 for unmatched urls and notFound() outside /board: header + the floating scene with food photos that show a goofy caption while held, the footer's legal links in the bottom-left corner and version + report link in the bottom-right, both the same distance from their edges (on phones the links sit one line higher and the card is lifted to clear both); back always renders and goes home when there is no history.
 export default function NotFound() {
     const { t } = useTranslation("common");
-    const pathname = usePathname();
+    const pathname = useRoutePathname();
     const router = useRouter();
 
     const goBack = () => (window.history.length > 1 ? router.back() : router.push("/"));

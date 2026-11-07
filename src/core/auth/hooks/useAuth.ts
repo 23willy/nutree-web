@@ -1,10 +1,11 @@
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { OAuthProvider } from "appwrite";
 import { account } from "@/core/auth/appwrite";
 import { useAuthStore, type AuthUser } from "@/core/auth/stores/AuthStore";
 import { PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
 import { useBoardStore } from "@/board/stores/BoardStore";
+import { useRoutePathname } from "@/core/settings/hooks/useTranslation";
 
 // returns true if the session was valid
 async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
@@ -39,7 +40,7 @@ export function useAuth() {
     const loading = useAuthStore((state) => state.loading);
     const { setCurrent } = useAuthStore.getState();
     const router = useRouter();
-    const pathname = usePathname();
+    const pathname = useRoutePathname();
 
     const register = async (email: string, password: string): Promise<void> => {
         const response = await fetch("/api/auth/register", {
