@@ -6,11 +6,11 @@ const updateRoom = vi.fn();
 const deleteRoom = vi.fn();
 
 vi.mock("@/board/liveblocks/liveblocks.server", () => ({
-    liveblocks: {
+    getLiveblocks: () => ({
         upsertRoom: (...args: unknown[]) => upsertRoom(...args),
         updateRoom: (...args: unknown[]) => updateRoom(...args),
         deleteRoom: (...args: unknown[]) => deleteRoom(...args),
-    },
+    }),
 }));
 
 const documents = await import("./documents.server");

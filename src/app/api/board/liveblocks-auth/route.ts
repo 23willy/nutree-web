@@ -1,5 +1,5 @@
 import { requireSessionUser } from "@/board/authorize.server";
-import { liveblocks } from "@/board/liveblocks/liveblocks.server";
+import { getLiveblocks } from "@/board/liveblocks/liveblocks.server";
 import { userColorFromId } from "@/board/userColor";
 import { boardErrorResponse } from "@/board/errors";
 import { boardRateLimit } from "@/board/rateLimit.server";
@@ -17,7 +17,7 @@ export async function POST() {
         return limited;
     }
 
-    const { body, status } = await liveblocks.identifyUser(
+    const { body, status } = await getLiveblocks().identifyUser(
         {
           userId: user.$id,
           groupIds: []

@@ -31,6 +31,57 @@ function preferredLanguage(request: NextRequest): string {
     return DEFAULT_LANGUAGE;
 }
 
+// extract just the origin from the appwrite endpoint env var
+const appwriteOrigin = (() => {
+    try {
+        return new URL(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ?? "").origin;
+    } catch {
+        return "";
+    }
+})();
+
+const collaborationSocketOrigin = (() => {
+    if (process.env.NEXT_PUBLIC_COLLABORATION !== "hocuspocus") {
+        return "";
+    }
+
+    try {
+        return new URL(process.env.NEXT_PUBLIC_COLLABORATION_SOCKET_URL ?? "ws://localhost:1234").origin;
+    } catch {
+        return "";
+    }
+})();
+
+const isDev = process.env.NODE_ENV === "development";
+
+// builds the pages  content security policy, only scripts carrying this nonce may run.
+function contentSecurityPolicy(nonce: string): string {
+    return [
+        "default-src 'self'",
+        "script-src 'self' 'nonce-" + nonce + "' 'strict-dynamic'" + (isDev ? " 'unsafe-eval'" : ""),
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self' fonts.gstatic.com",
+        [
+            "connect-src 'self'",
+            appwriteOrigin,
+            "https://accounts.google.com",
+            "https://generativelanguage.googleapis.com",
+            "https://openrouter.ai",
+            "https://*.cartocdn.com",
+            "https://*.openstreetmap.org",
+            "https://api.liveblocks.io",
+            "wss://api.liveblocks.io",
+            collaborationSocketOrigin,
+        ].filter(Boolean).join(" "),
+        "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
+        "worker-src 'self' blob:",
+        "frame-src 'none'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ].join("; ");
+}
+
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
@@ -81,9 +132,20 @@ export function proxy(request: NextRequest) {
     }
 
     // serve app in preferred lang
+    const nonce = btoa(crypto.randomUUID());
+    const policy = contentSecurityPolicy(nonce);
+
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-nonce", nonce);
+    requestHeaders.set("Content-Security-Policy", policy);
+
     const localizedUrl = request.nextUrl.clone();
     localizedUrl.pathname = "/" + preferredLanguage(request) + pathname;
-    return NextResponse.rewrite(localizedUrl);
+
+    const response = NextResponse.rewrite(localizedUrl, { request: { headers: requestHeaders } });
+    response.headers.set("Content-Security-Policy", policy);
+
+    return response;
 }
 
 export const config = {

@@ -100,23 +100,22 @@ export async function listBoardsForUser(userId: string): Promise<BoardSummary[]>
     return summaries;
 }
 
-// number of boards the user owns - limit(1) keeps the payload small, total carries the count
-async function countOwnedBoards(ownerId: string): Promise<number> {
-    const owned = await createServerTablesDB().listRows({
+// checks whether the board is among the owner's oldest allowed boards, so two creates at once can't both pass the limit.
+async function isWithinBoardLimit(ownerId: string, boardId: string): Promise<boolean> {
+    const oldest = await createServerTablesDB().listRows({
         databaseId: DATABASE_ID,
         tableId: BOARDS_TABLE,
-        queries: [Query.equal("ownerId", ownerId), Query.limit(1)]
+        queries: [Query.equal("ownerId", ownerId), Query.orderAsc("$createdAt"), Query.orderAsc("$id"), Query.limit(MAX_OWNED_BOARDS)]
     });
 
-    return owned.total;
+    if (oldest.rows.length < MAX_OWNED_BOARDS) {
+        return true;
+    }
 
+    return oldest.rows.some(row => row.$id === boardId);
 }
 
 export async function createBoard(ownerId: string, title: string, description = ""): Promise<BoardRecord> {
-
-    if (await countOwnedBoards(ownerId) >= MAX_OWNED_BOARDS) {
-        throw new BoardError(409, "board.maxOwnedBoardsReached");
-    }
 
     const boardId = ID.unique();
     const memberId = ID.unique();
@@ -148,11 +147,15 @@ export async function createBoard(ownerId: string, title: string, description = 
     ]);
 
     try {
+        const withinLimit = await isWithinBoardLimit(ownerId, boardId);
+
+        if (!withinLimit) {
+            throw new BoardError(409, "board.maxOwnedBoardsReached");
+        }
+
         await createDocument(boardId, ownerId);
 
     } catch (error) {
-        console.error("[boards] failed to create document:", error);
-
         await runTransaction([
             {
                 action: "delete",
@@ -166,6 +169,11 @@ export async function createBoard(ownerId: string, title: string, description = 
             }
         ]).catch(() => {});
 
+        if (error instanceof BoardError) {
+            throw error;
+        }
+
+        console.error("[boards] failed to create document:", error);
         throw new BoardError(502, "board.documentCreationFailed");
     }
 

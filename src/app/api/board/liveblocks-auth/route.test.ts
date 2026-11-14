@@ -7,7 +7,7 @@ const identifyUser = vi.fn();
 
 vi.mock("@/board/authorize.server", () => ({ requireSessionUser: () => requireSessionUser() }));
 vi.mock("@/board/liveblocks/liveblocks.server", () => ({
-    liveblocks: { identifyUser: (...args: unknown[]) => identifyUser(...args) },
+    getLiveblocks: () => ({ identifyUser: (...args: unknown[]) => identifyUser(...args) }),
 }));
 
 const { POST } = await import("./route");
