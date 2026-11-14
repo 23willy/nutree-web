@@ -1,4 +1,12 @@
 import { Liveblocks } from "@liveblocks/node";
 import { serverEnv } from "@/core/auth/env.server";
 
-export const liveblocks = new Liveblocks({ secret: serverEnv.LIVEBLOCKS_SECRET_KEY });
+let client: Liveblocks | undefined;
+
+export function getLiveblocks(): Liveblocks {
+    if (!client) {
+        client = new Liveblocks({ secret: serverEnv.LIVEBLOCKS_SECRET_KEY! });
+    }
+
+    return client;
+}

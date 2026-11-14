@@ -14,6 +14,7 @@ import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 import "../globals.css";
 import {LOCALE_META, LOCALES} from "@/locales/registry";
+import {headers} from "next/headers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +42,7 @@ export const dynamicParams = false;
 
 export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
     const { lang } = await params;
+    const nonce = (await headers()).get("x-nonce") ?? undefined;
 
     return (
         <html lang={lang} className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
@@ -51,6 +53,7 @@ export default async function RootLayout({ children, params }: { children: React
             enableSystem
             disableTransitionOnChange
             storageKey={STORAGE_KEYS.theme}
+            nonce={nonce}
         >
             <AppProviders>
                 <main className="flex-1">
