@@ -6,8 +6,6 @@ import React from "react";
 import {create} from "zustand";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 
-// Note: ai-spaghetticodeslob included, since this hydration race condition otherwise would have ended me lol
-
 interface APIKeyStoreState {
     apiKeys: Partial<Record<LLMProvider, string>>;
     setAPIKey: (provider: LLMProvider, key: string) => boolean;

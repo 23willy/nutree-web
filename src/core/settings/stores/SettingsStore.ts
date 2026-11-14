@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
-import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
-import { createMemoryStorage } from "@/lib/createMemoryStorage";
+import { createConditionalStorage } from "@/lib/createMemoryStorage";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
 
@@ -30,7 +30,6 @@ interface SettingsStoreState {
     setAllowServerSync: (allow: boolean) => void;
 
     // Settings Dialog
-    // do we even need this lol?
     isSettingsDialogOpened: boolean;
 
     setSettingsDialogOpened: () => void;
@@ -51,52 +50,11 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
     ...LOCALES.map((locale) => ({ value: locale, label: LOCALE_META[locale].endonym }))
 ]
 
-// StateStorage that conditionally uses localStorage based on user consent and availability
-export function createConditionalStorage(): StateStorage {
-    const memory = createMemoryStorage();
-
-    const isAllowedToStoreLocally = () => useSettingsStore.getState().allowLocalStorage;
-
-    const canUseLocalStorage = typeof window !== "undefined" && typeof window.localStorage !== "undefined";
-
-    return {
-        getItem: (name) => {
-            if(canUseLocalStorage) {
-                const value = window.localStorage.getItem(name);
-                if(value !== null) return value;
-            }
-            return memory.getItem(name);
-        },
-
-        setItem: (name, value) => {
-            if(canUseLocalStorage && isAllowedToStoreLocally()) {
-                window.localStorage.setItem(name, value);
-                return;
-            }
-            memory.setItem(name, value);
-
-        },
-
-        removeItem: (name) => {
-            memory.removeItem(name);
-
-            if(canUseLocalStorage) {
-                try {
-                    window.localStorage.removeItem(name);
-                } catch (error) {
-                    console.warn("[SettingsStore] Failed to clear localStorage — storage may be blocked:", error);
-                }
-            }
-
-        }
-    }
-
-}
-
-const settingsStorage = createJSONStorage(() => createConditionalStorage());
+const isAllowedToStoreLocally = (): boolean => useSettingsStore.getState().allowLocalStorage;
+const settingsStorage = createJSONStorage(() => createConditionalStorage(isAllowedToStoreLocally));
 const LANGUAGE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-// picked language lives in the nutree_language so the proxy can render it in correct lang on server.
+// picked language lives in the nutree_language so the proxy can render it in correct lang on server
 function readLanguage(): LanguagePreference {
     if (typeof document === "undefined") {
         return "Default";
