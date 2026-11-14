@@ -5,6 +5,7 @@ node_modules/
 
 # Testing
 coverage
+test-results/
 
 # Next.js build output
 .next/
@@ -37,7 +38,9 @@ Thumbs.db
 
 # TypeScript
 tsconfig.tsbuildinfo
+next-env.d.ts
 
 # Agents / Claude
 AGENTS.md
 CLAUDE.md
+.claude/settings.local.json

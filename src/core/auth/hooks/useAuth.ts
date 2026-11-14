@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import {useEffect, useEffectEvent} from "react";
 import { useRouter } from "next/navigation";
 import { OAuthProvider } from "appwrite";
 import { account } from "@/core/auth/appwrite";
@@ -7,7 +7,6 @@ import { PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants"
 import { useBoardStore } from "@/board/stores/BoardStore";
 import { useRoutePathname } from "@/core/settings/hooks/useTranslation";
 
-// returns true if the session was valid
 async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
     const { setCurrent, setLoading } = useAuthStore.getState();
     try {
@@ -20,7 +19,7 @@ async function getCurrentUser(signal: AbortSignal): Promise<boolean> {
         setCurrent(user);
         return true;
     } catch (error) {
-        // aborted on unmount/cfcache — a newer check owns the state now
+        // aborted on unmount/cfcache
         if (signal.aborted) return false;
         console.warn("[useAuth] Failed to get current user:", error);
         setCurrent(null);
@@ -87,16 +86,26 @@ export function useAuth() {
         router.push("/login");
     };
 
+    const redirectIfSignedOut = useEffectEvent((authenticated: boolean) => {
+        if (authenticated) {
+            return;
+        }
+        if (!requiresAuth(pathname)) {
+            return;
+        }
+        router.push("/login");
+    })
+
+    // checks session on mount, a session ending on mid-visit is  caught on next navigation
     useEffect(() => {
         const controller = new AbortController();
         getCurrentUser(controller.signal).then((authenticated) => {
-            if (!controller.signal.aborted && !authenticated && requiresAuth(pathname)) {
-                router.push("/login");
+            if (controller.signal.aborted) {
+                return;
             }
+            redirectIfSignedOut(authenticated);
         });
         return () => controller.abort();
-        // Only re-check on mount — a session that dies mid-visit is caught on next navigation.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return {

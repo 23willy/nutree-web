@@ -1,5 +1,7 @@
 "use client";
 
+// mapcn vendored component, hook-dependency suppressions but no actual fixes since updates would override em
+
 import * as MapLibreGL from "maplibre-gl";
 import type {MarkerOptions, PopupOptions} from "maplibre-gl";
 

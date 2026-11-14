@@ -23,7 +23,7 @@ export function RadiusCircleLayer({ center, radius }: { center: [number, number]
     // Add source + layers once, remove on unmount
     useEffect(() => {
         if (!map || !isLoaded) return
-        map.addSource("radius-circle", { type: "geojson", data: generateCircle(center, radius) })
+        map.addSource("radius-circle", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
         map.addLayer({ id: "radius-circle-fill", type: "fill", source: "radius-circle", paint: { "fill-color": "#34d399", "fill-opacity": 0.12 } })
         map.addLayer({ id: "radius-circle-line", type: "line", source: "radius-circle", paint: { "line-color": "#34d399", "line-width": 1.5, "line-opacity": 0.7 } })
         return () => {
@@ -31,9 +31,10 @@ export function RadiusCircleLayer({ center, radius }: { center: [number, number]
                 if (map.getLayer("radius-circle-line")) map.removeLayer("radius-circle-line")
                 if (map.getLayer("radius-circle-fill")) map.removeLayer("radius-circle-fill")
                 if (map.getSource("radius-circle")) map.removeSource("radius-circle")
-            } catch { /* map already removed */ }
+            } catch {
+                /* map already removed */
+            }
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, isLoaded])
 
     // Update data whenever center or radius changes

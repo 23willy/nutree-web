@@ -16,7 +16,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { motion, AnimatePresence, animate, useMotionValue, type MotionValue } from "framer-motion";
+import { motion, AnimatePresence, animate, useMotionValue, type MotionValue } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useIcons, type IconComponent } from "@/lib/icon-context";
