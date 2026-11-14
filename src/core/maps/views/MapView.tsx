@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@/core/maps/components/map";
 import type { FeatureCollection, Point } from "geojson";
 import { cn } from "@/lib/utils";
@@ -43,24 +43,12 @@ export default function MapView({ className }: MapViewProps = {}) {
             ...parseOsmSupermarkets(reweData as unknown as OsmData),
             ...parseOsmSupermarkets(lidlData as unknown as OsmData),
         ]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [setSupermarkets]);
 
-    const [viewport, setViewport] = useState<MapViewport>({
-        center: DEFAULT_CITY.center,
-        zoom: DEFAULT_CITY.zoom ?? 12,
-    });
-
-    const viewportInitialized = useRef(false);
-    useEffect(() => {
-        if (viewportInitialized.current) return;
-        viewportInitialized.current = true;
-        setViewport({
-            center: userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center,
-            zoom: preferredCity?.zoom ?? DEFAULT_CITY.zoom ?? 12,
-        });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const [viewport, setViewport] = useState<MapViewport>(() => ({
+        center: userLocation ?? preferredCity?.center ?? DEFAULT_CITY.center,
+        zoom: preferredCity?.zoom ?? DEFAULT_CITY.zoom ?? 12
+    }));
 
     const handleViewportChange = useCallback(
         (vp: MapViewport & { bounds?: { _ne: { lng: number; lat: number }; _sw: { lng: number; lat: number } } }) => {

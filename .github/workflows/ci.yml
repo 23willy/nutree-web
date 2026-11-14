@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_APPWRITE_ENDPOINT: https://appwrite.invalid/v1
+      NEXT_PUBLIC_APPWRITE_PROJECT_ID: ci
+      APPWRITE_AUTH_KEY: ci
+      APPWRITE_DATA_KEY: ci
+      APPWRITE_DATABASE_ID: ci
+      APPWRITE_BOARDS_TABLE_ID: ci
+      APPWRITE_BOARD_MEMBERS_TABLE_ID: ci
+      APPWRITE_BOARD_INVITES_TABLE_ID: ci
+      APPWRITE_BOARD_DOCUMENTS_TABLE_ID: ci
+      LIVEBLOCKS_SECRET_KEY: sk_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
