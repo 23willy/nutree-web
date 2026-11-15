@@ -1,3 +1,5 @@
+import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
+
 // every key nutree writes to web storage; one place so names stay uniform and clear/opt-out can enumerate them.
 export const STORAGE_KEYS = {
     consent: "nutree_consent",
@@ -36,3 +38,19 @@ function migrateLegacyKeys(): void {
 }
 
 migrateLegacyKeys();
+
+// the local storage entries listed under settings and local storage on the your-data page
+const LOCAL_DATA_KEYS = [STORAGE_KEYS.theme, STORAGE_KEYS.settings, STORAGE_KEYS.user, STORAGE_KEYS.map, STORAGE_KEYS.apiKeys];
+
+// deletes the settings and local storage entries from this device, marks onboarding as not done, then reloads the page
+export function deleteAllLocalData(): void {
+    try {
+        for (const key of LOCAL_DATA_KEYS) window.localStorage.removeItem(key);
+    } catch (error) {
+        console.warn("[storageKeys] Failed to delete local data:", error);
+    }
+
+    document.cookie = [STORAGE_KEYS.language + "=", "path=/", "SameSite=Lax", "Secure", "max-age=0"].join("; ");
+    setOnboardingCompleteCookie(false);
+    window.location.reload();
+}
