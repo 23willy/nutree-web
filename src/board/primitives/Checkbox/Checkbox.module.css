@@ -21,11 +21,11 @@
   width: 18px;
   height: 18px;
   background: var(--color-surface);
-  border-radius: var(--radius-xs);
+  border-radius: calc(var(--radius) - 4px);
   color: var(--color-accent);
   place-content: center;
   place-items: center;
-  transition: var(--transition);
+  transition: 80ms ease-out;
   transition-property: background, color, opacity;
 }
 

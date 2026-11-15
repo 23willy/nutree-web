@@ -3,7 +3,6 @@
   min-width: 160px;
   flex-direction: column;
   padding: var(--space-3);
-  box-shadow: var(--shadow-xl);
 }
 
 .toolbarPopoverLabel {
