@@ -213,6 +213,48 @@
     },
     "profile": {
       "saved": "Deine Änderungen wurden gespeichert."
+    },
+    "yourData": {
+      "title": "Deine Daten",
+      "subtitle": "Alles, was nutree auf diesem Gerät speichert, so wie es gespeichert ist, mit gekürzten API-Keys.",
+      "download": "Als JSON herunterladen",
+      "status": {
+        "stored": "Gespeichert",
+        "notStored": "Nicht gespeichert",
+        "protected": "Geschützter Cookie"
+      },
+      "sections": {
+        "required": {
+          "title": "Erforderlich",
+          "description": "Diese Einträge braucht nutree, um zu funktionieren. Sie können hier nicht gelöscht werden."
+        },
+        "settings": {
+          "title": "Einstellungen",
+          "description": "Werden erst geschrieben, wenn du eine Einstellung aktiv wählst."
+        },
+        "local": {
+          "title": "Lokaler Speicher",
+          "description": "Werden nur gespeichert, wenn du die lokale Speicherung erlaubst. API-Keys sind hier und im Download gekürzt."
+        }
+      },
+      "purposes": {
+        "auth_session": "Hält dich angemeldet",
+        "onboarding_complete": "Vermerkt das abgeschlossene Onboarding",
+        "nutree_consent": "Speichert deine Speicherentscheidung",
+        "nutree_board_role_changed": "Zeigt nach einer Änderung deiner Board-Rolle einmalig einen Hinweis",
+        "nutree_language": "Deine gewählte Sprache",
+        "nutree_theme": "Dein gewählter heller oder dunkler Modus",
+        "nutree_settings": "Deine Einstellungen",
+        "nutree_user": "Dein Profil",
+        "nutree_map": "Standorteinstellungen und gespeicherte Supermärkte",
+        "nutree_api_keys": "Deine API-Keys für KI-Anbieter"
+      },
+      "deleteAll": {
+        "title": "Lokale Daten löschen",
+        "description": "Entfernt alles unter 2 und 3 von diesem Gerät.",
+        "submit": "Löschen",
+        "confirm": "Bestätigen"
+      }
     }
   }
 }
