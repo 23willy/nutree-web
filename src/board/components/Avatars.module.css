@@ -15,9 +15,8 @@
   border-radius: 9999px;
   box-shadow: 0 0 0 2px var(--board-header, var(--surface-1));
   color: #fff;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.025em;
+  font-size: var(--fs-micro-compact);
+  font-weight: 550;
   user-select: none;
 }
 

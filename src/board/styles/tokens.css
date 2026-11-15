@@ -37,23 +37,8 @@
   --size-3xl: 2rem;
   --size-4xl: 3rem;
 
-  /* ── Radii ── */
-  --radius-xs: 0.3rem;
-  --radius-sm: 0.4rem;
-  --radius: 0.7rem;
-  --radius-lg: 0.8rem;
-
-  /* ── Shadows ── */
-  --shadow-xs: 0 1px 4px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
-  --shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 5px 30px rgba(0, 0, 0, 0.05);
-
   /* ── Misc ── */
   --backdrop-surface: saturate(2) blur(16px);
-  --transition: 0.15s ease-in-out;
-  --transition-linear: 0.15s linear;
   --header-height: 60px;
   --z-above: 100;
   --z-overlay: 200;

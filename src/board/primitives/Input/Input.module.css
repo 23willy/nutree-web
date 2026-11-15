@@ -2,10 +2,10 @@
   height: var(--space-13);
   padding: 0 var(--space-5);
   background: var(--color-surface);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-size: var(--size-sm);
   color: var(--color-text-light);
-  transition: var(--transition);
+  transition: 80ms ease-out;
   transition-property: background, color, opacity;
   outline: none;
 }

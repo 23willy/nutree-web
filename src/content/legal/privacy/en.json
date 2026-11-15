@@ -208,6 +208,12 @@
         "This concerns the processing of connection data for security purposes and the loading of map tiles. Following an objection, we will no longer process the data concerned unless we can demonstrate compelling legitimate grounds for the processing which override your interests, rights and freedoms, or the processing serves the establishment, exercise or defence of legal claims.",
         "An informal message to [{email}](mailto:{email}) is sufficient."
       ]
+    },
+    "yourData": {
+      "title": "Your data",
+      "body": [
+        "You can view the information stored on your device at any time and delete it on the [Your data](/your-data) page."
+      ]
     }
   }
 }

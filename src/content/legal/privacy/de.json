@@ -208,6 +208,12 @@
         "Dies betrifft die Verarbeitung von Verbindungsdaten zu Sicherheitszwecken sowie das Laden der Kartenkacheln. Nach einem Widerspruch verarbeiten wir die betroffenen Daten nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe für die Verarbeitung nachweisen, die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.",
         "Hierzu genügt eine formlose Nachricht an [{email}](mailto:{email})."
       ]
+    },
+    "yourData": {
+      "title": "Ihre Daten",
+      "body": [
+        "Welche Informationen auf Ihrem Endgerät gespeichert sind, können Sie jederzeit auf der Seite [Ihre Daten](/your-data) einsehen und dort löschen."
+      ]
     }
   }
 }
