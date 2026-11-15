@@ -1,5 +1,7 @@
 import * as RadixPopover from "@radix-ui/react-popover";
 import { CSSProperties, ReactNode } from "react";
+import { spring as springEasing } from "motion/react";
+import { spring } from "@/lib/springs";
 import styles from "./Popover.module.css";
 
 interface Props
@@ -11,6 +13,10 @@ interface Props
   content: ReactNode;
   aboveOverlay?: boolean;
 }
+
+// open and close timings from the moderate spring, like the app's other popups.
+const POPOVER_ENTER = String(springEasing(spring.moderate.duration, spring.moderate.bounce));
+const POPOVER_EXIT = String(springEasing(spring.moderate.exit.duration, spring.moderate.bounce));
 
 export function Popover({
   content,
@@ -36,6 +42,8 @@ export function Popover({
           style={
             {
               zIndex: aboveOverlay ? "var(--z-overlay)" : undefined,
+              "--popover-enter": POPOVER_ENTER,
+              "--popover-exit": POPOVER_EXIT,
             } as CSSProperties
           }
         >

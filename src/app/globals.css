@@ -453,20 +453,23 @@ p.tiptap-empty:first-child::before {
 h1.tiptap-heading {
   font-size: var(--size-3xl);
   font-weight: bold;
+  line-height: 1.2;
   margin-top: var(--space-12);
   margin-bottom: var(--space-8);
 }
 
 h2.tiptap-heading {
   font-size: var(--size-2xl);
-  font-weight: bold;
+  font-weight: 550;
+  line-height: 1.3;
   margin-top: var(--space-12);
   margin-bottom: var(--space-8);
 }
 
 h3.tiptap-heading {
   font-size: var(--size-xl);
-  font-weight: bold;
+  font-weight: 550;
+  line-height: 1.4;
   margin-top: var(--space-12);
   margin-bottom: var(--space-8);
 }
