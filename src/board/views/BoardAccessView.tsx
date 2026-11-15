@@ -62,7 +62,7 @@ export function BoardAccessView({ boardId, role, title, description }: Props) {
                 <DialogHeader>
                     <DialogTitle>{t("access.title")}</DialogTitle>
                     <DialogDescription>
-                        <span className="font-medium text-foreground/80">{access.details.title}</span>
+                        <span className="font-medium text-foreground">{access.details.title}</span>
                         {" · "}
                         {t("access.description")}
                     </DialogDescription>

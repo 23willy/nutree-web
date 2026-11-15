@@ -213,6 +213,48 @@
     },
     "profile": {
       "saved": "Your changes have been saved."
+    },
+    "yourData": {
+      "title": "Your data",
+      "subtitle": "Everything nutree stores on this device, as it is stored, with API keys shortened.",
+      "download": "Download as JSON",
+      "status": {
+        "stored": "Stored",
+        "notStored": "Not stored",
+        "protected": "Protected cookie"
+      },
+      "sections": {
+        "required": {
+          "title": "Required",
+          "description": "These entries are needed for nutree to work and can't be deleted here."
+        },
+        "settings": {
+          "title": "Settings",
+          "description": "Written only once you actively choose a setting."
+        },
+        "local": {
+          "title": "Local storage",
+          "description": "Stored only when you allow local storage. API keys are shortened here and in the download."
+        }
+      },
+      "purposes": {
+        "auth_session": "Keeps you signed in",
+        "onboarding_complete": "Records that onboarding is complete",
+        "nutree_consent": "Stores your storage decision",
+        "nutree_board_role_changed": "Shows a notice once after your board role changes",
+        "nutree_language": "Your selected language",
+        "nutree_theme": "Your selected light or dark mode",
+        "nutree_settings": "Your settings",
+        "nutree_user": "Your profile",
+        "nutree_map": "Location settings and saved supermarkets",
+        "nutree_api_keys": "Your AI provider API keys"
+      },
+      "deleteAll": {
+        "title": "Delete local data",
+        "description": "Removes everything under 2 and 3 from this device.",
+        "submit": "Delete",
+        "confirm": "Confirm"
+      }
     }
   }
 }

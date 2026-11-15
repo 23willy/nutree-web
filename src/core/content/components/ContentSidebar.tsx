@@ -16,7 +16,7 @@ import {
     useSidebar
 } from "@/components/ui/sidebar";
 import { spring } from "@/lib/springs";
-import { scrollPageTo, useContentPages, type ContentSource, type ContentSubsection } from "@/core/content/content";
+import { scrollPageTo, useContentPages, type ContentPage, type ContentSource, type ContentSubsection } from "@/core/content/content";
 
 // the section the reader is in (the last one whose top passed its own scroll-margin-top, the last one at the page's bottom, measured once per frame) and a scroll to any section that stops on that same margin, records the #hash so links and back work, and holds the highlight on its target while travelling instead of flicking through the sections on the way.
 export function useSectionNav(ids: string[]) {
@@ -133,10 +133,16 @@ function SectionRow({ section, isActive, onSelect }: { section: ContentSubsectio
     );
 }
 
-// every page of the current group as a row, the one being read sorted to the top and opened into its numbered sections and their subsections, rows gliding to their new spots on a page switch; the section or subsection in view carries the active highlight, sticky under the 56px header on the surface-0 column.
+// the sidebar for the content pages of one group, in the active locale.
 export function ContentSidebar({ pages: sources, current }: { pages: ContentSource[]; current: string }) {
-    const { setOpenMobile } = useSidebar();
     const pages = useContentPages(sources);
+
+    return <PageSidebar pages={pages} current={current} />;
+}
+
+// every page of the current group as a row, the one being read sorted to the top and opened into its numbered sections and their subsections, rows gliding to their new spots on a page switch; the section or subsection in view carries the active highlight (the first one until the sections are on the page), sticky under the 56px header on the surface-0 column.
+export function PageSidebar({ pages, current }: { pages: ContentPage[]; current: string }) {
+    const { setOpenMobile } = useSidebar();
     const ordered = useMemo(
         () => [...pages].sort((a, b) => Number(b.slug === current) - Number(a.slug === current)),
         [pages, current]
@@ -145,7 +151,8 @@ export function ContentSidebar({ pages: sources, current }: { pages: ContentSour
         () => ordered[0].sections.flatMap((section) => [section.id, ...section.sections.map((sub) => sub.id)]),
         [ordered]
     );
-    const { active, scrollToSection } = useSectionNav(ids);
+    const { active: inView, scrollToSection } = useSectionNav(ids);
+    const active = inView ?? ids[0];
     const select = useCallback((id: string) => {
         setOpenMobile(false);
         scrollToSection(id);
