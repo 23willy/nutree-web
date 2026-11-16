@@ -5,6 +5,18 @@ export const PROTECTED_ROUTES = ["/dashboard", "/chat", "/map", "/boards", "/boa
 export const ONBOARDING_ROUTES = ["/onboarding"];
 export const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
+export function safeNext(value: string | null | undefined): string | null {
+    if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+        return null;
+    }
+
+    return value;
+}
+
+export function nextPath(fallback: string): string {
+    return safeNext(new URLSearchParams(window.location.search).get("next")) ?? fallback;
+}
+
 export const ONBOARDING_COOKIE = "onboarding_complete";
 const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 

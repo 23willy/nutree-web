@@ -60,7 +60,15 @@
       "placeholder": "Email address",
       "submit": "Invite",
       "limit": "Member limit reached.",
-      "success": "Invitation sent to {email}"
+      "success": "Invitation sent to {email}",
+      "mailFailed": "Invitation to {email} saved, but the email couldn't be sent"
+    },
+    "inviteMail": {
+      "subject": "{inviter} invited you to a board on nutree",
+      "intro": "{inviter} invited you to a board on nutree as {role}.",
+      "button": "Open invitation",
+      "validity": "The invitation is valid for 30 days.",
+      "ignore": "If you didn't expect this invitation, you can ignore this email."
     },
     "members": {
       "label": "Members",
@@ -115,6 +123,17 @@
     "decline": "Decline",
     "accepted": "You joined {title}",
     "declined": "Invitation declined"
+  },
+  "invitePage": {
+    "title": "Board invitation",
+    "subtitle": "Join a board",
+    "description": "{from} invited you to {title} as {role}.",
+    "signedOut": "Log in or create an account to accept the invitation.",
+    "login": "Log in",
+    "register": "Create account",
+    "invalidTitle": "This invitation is no longer valid",
+    "invalidDescription": "It may have expired, been withdrawn or already been used.",
+    "toBoards": "Go to your boards"
   },
   "editor": {
     "placeholder": "Start writing…",

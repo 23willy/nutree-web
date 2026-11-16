@@ -15,6 +15,7 @@ import {useNotification} from "@/hooks/useNotification";
 import {commitOnboarding} from "@/user/onboarding/commitOnboarding";
 import GradientText from "@/components/effects/GradientText";
 import {useAccount} from "@/core/auth/hooks/useAccount";
+import {nextPath} from "@/core/auth/auth.constants";
 import {useSettingsStore} from "@/core/settings/stores/SettingsStore";
 import StorageChoiceView from "@/user/onboarding/views/StorageChoiceView";
 import {Header} from "@/components/nav/header";
@@ -80,7 +81,7 @@ export default function OnboardingView({ accountName }: Props) {
         }
 
         setCompleting(true);
-        setTimeout(() => { window.location.href = "/dashboard"; }, 2200);
+        setTimeout(() => { window.location.href = nextPath("/dashboard"); }, 2200);
     }
 
     return (

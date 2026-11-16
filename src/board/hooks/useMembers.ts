@@ -36,7 +36,7 @@ export async function fetchInvites(boardId: string): Promise<InviteRecord[]> {
     return response.json();
 }
 
-export async function inviteMember(boardId: string, email: string, role: AssignableRole): Promise<InviteRecord> {
+export async function inviteMember(boardId: string, email: string, role: AssignableRole): Promise<{ invite: InviteRecord, mailSent: boolean }> {
     const response = await fetch(`/api/board/${boardId}/invites`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
