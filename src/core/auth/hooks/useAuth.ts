@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { OAuthProvider } from "appwrite";
 import { account } from "@/core/auth/appwrite";
 import { useAuthStore, type AuthUser } from "@/core/auth/stores/AuthStore";
-import { PROTECTED_ROUTES, ONBOARDING_ROUTES } from "@/core/auth/auth.constants";
+import {PROTECTED_ROUTES, ONBOARDING_ROUTES, nextPath} from "@/core/auth/auth.constants";
 import { useBoardStore } from "@/board/stores/BoardStore";
 import { useRoutePathname } from "@/core/settings/hooks/useTranslation";
 
@@ -53,7 +53,7 @@ export function useAuth() {
         }
         const user: AuthUser = await response.json();
         setCurrent(user);
-        router.push("/onboarding");
+        router.push(nextPath("/onboarding"));
     };
 
     const loginWithPassword = async (email: string, password: string): Promise<void> => {
@@ -68,14 +68,17 @@ export function useAuth() {
         }
         const user: AuthUser = await response.json();
         setCurrent(user);
-        router.push("/dashboard");
+        router.push(nextPath("/dashboard"));
     };
 
     const loginWithGoogle = async (): Promise<void> => {
+        const success = new URL("/api/auth/oauth/callback", window.location.origin);
+        success.searchParams.set("next", nextPath("/dashboard"));
+
         account.createOAuth2Token({
             provider: OAuthProvider.Google,
-            success: `${window.location.origin}/api/auth/oauth/callback`,
-            failure: `${window.location.origin}/login`,
+            success: success.toString(),
+            failure: window.location.origin + "/login",
         });
     };
 

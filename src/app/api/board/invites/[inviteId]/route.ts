@@ -2,7 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {parseId, requireSessionUser} from "@/board/authorize.server";
 import {SessionUser} from "@/core/auth/session.server";
 import {InviteRecord, MAX_MEMBERS} from "@/board/types";
-import {deleteInvite, getInvite} from "@/board/invites.server";
+import {deleteInvite, findOwnInvite} from "@/board/invites.server";
 import {addMember, getMembership, listMembers, removeMember} from "@/board/membership.server";
 import { setAccess } from "@/board/collaboration.server";
 import {BoardError, boardErrorResponse} from "@/board/errors";
@@ -11,15 +11,20 @@ import {boardRateLimit} from "@/board/rateLimit.server";
 const RESPOND_LIMIT = 30;
 const RESPOND_WINDOW_MS = 60 * 60 * 1000;
 
-// invite sent to this user's email, 404 otherwise
-async function requireOwnInvite(inviteId: string, user: SessionUser): Promise<InviteRecord> {
-    const invite = await getInvite(parseId(inviteId, "board.inviteNotFound"));
+// invite matching the token, or this user's email without one, 404 otherwise
+async function requireOwnInvite(inviteId: string, token: string | undefined, user: SessionUser): Promise<InviteRecord> {
+    const invite = await findOwnInvite(parseId(inviteId, "board.inviteNotFound"), token, user.email);
 
-    if (!invite || invite.email !== user.email.toLowerCase()) {
+    if (!invite) {
         throw new BoardError(404, "board.inviteNotFound");
     }
 
     return invite;
+}
+
+async function tokenFrom(request: NextRequest): Promise<string | undefined> {
+    const body = await request.json().catch(() => null);
+    return typeof body?.token === "string" ? body.token : undefined;
 }
 
 // member row + document access, rolled back on failure
@@ -41,7 +46,7 @@ async function joinBoard(invite: InviteRecord, userId: string): Promise<void> {
 }
 
 // accept
-export async function POST(_request: NextRequest, context: RouteContext<"/api/board/invites/[inviteId]">) {
+export async function POST(request: NextRequest, context: RouteContext<"/api/board/invites/[inviteId]">) {
     try {
         const user = await requireSessionUser();
 
@@ -51,7 +56,7 @@ export async function POST(_request: NextRequest, context: RouteContext<"/api/bo
             return limited;
         }
 
-        const invite = await requireOwnInvite((await context.params).inviteId, user);
+        const invite = await requireOwnInvite((await context.params).inviteId, await tokenFrom(request), user);
 
         if (!await getMembership(invite.boardId, user.$id)) {
             await joinBoard(invite, user.$id);
@@ -59,7 +64,7 @@ export async function POST(_request: NextRequest, context: RouteContext<"/api/bo
 
         await deleteInvite(invite.$id);
 
-        return new NextResponse(null, { status: 204 });
+        return NextResponse.json({ boardId: invite.boardId });
 
     } catch (error) {
         return boardErrorResponse(error);
@@ -67,7 +72,7 @@ export async function POST(_request: NextRequest, context: RouteContext<"/api/bo
 }
 
 // decline
-export async function DELETE(_request: NextRequest, context: RouteContext<"/api/board/invites/[inviteId]">) {
+export async function DELETE(request: NextRequest, context: RouteContext<"/api/board/invites/[inviteId]">) {
     try {
         const user = await requireSessionUser();
 
@@ -77,7 +82,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext<"/api/
             return limited;
         }
 
-        const invite = await requireOwnInvite((await context.params).inviteId, user);
+        const invite = await requireOwnInvite((await context.params).inviteId, await tokenFrom(request), user);
 
         await deleteInvite(invite.$id);
 

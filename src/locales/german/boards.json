@@ -60,7 +60,15 @@
       "placeholder": "E-Mail-Adresse",
       "submit": "Einladen",
       "limit": "Mitgliederlimit erreicht.",
-      "success": "Einladung an {email} gesendet"
+      "success": "Einladung an {email} gesendet",
+      "mailFailed": "Einladung an {email} gespeichert, aber die E-Mail konnte nicht gesendet werden"
+    },
+    "inviteMail": {
+      "subject": "{inviter} hat dich zu einem Board auf nutree eingeladen",
+      "intro": "{inviter} hat dich als {role} zu einem Board auf nutree eingeladen.",
+      "button": "Einladung öffnen",
+      "validity": "Die Einladung ist 30 Tage gültig.",
+      "ignore": "Falls du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren."
     },
     "members": {
       "label": "Mitglieder",
@@ -115,6 +123,17 @@
     "decline": "Ablehnen",
     "accepted": "Du bist {title} beigetreten",
     "declined": "Einladung abgelehnt"
+  },
+  "invitePage": {
+    "title": "Board-Einladung",
+    "subtitle": "Board beitreten",
+    "description": "{from} hat dich als {role} zu {title} eingeladen.",
+    "signedOut": "Melde dich an oder erstelle ein Konto, um die Einladung anzunehmen.",
+    "login": "Anmelden",
+    "register": "Konto erstellen",
+    "invalidTitle": "Diese Einladung ist nicht mehr gültig",
+    "invalidDescription": "Sie ist vielleicht abgelaufen, wurde zurückgezogen oder bereits verwendet.",
+    "toBoards": "Zu deinen Boards"
   },
   "editor": {
     "placeholder": "Schreib los…",

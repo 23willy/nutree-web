@@ -6,6 +6,9 @@ import { AssignableRole, InviteRecord, MAX_MEMBERS, ReceivedInvite } from "@/boa
 import { BOARDS_TABLE, DATABASE_ID, INVITES_TABLE } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 import { accountName, getAccount } from "@/board/membership.server";
+import {escapeHtml, Mail} from "@/core/mail/mail.server";
+import {interpolate, Locale, messagesFor} from "@/locales/registry";
+import {createHash, randomBytes} from "node:crypto";
 
 const INVITE_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
@@ -19,6 +22,10 @@ function toInviteRecord(row: Models.DefaultRow): InviteRecord {
         role: row.role,
         invitedBy: row.invitedBy
     }
+}
+
+function hashToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex");
 }
 
 // invites created before this are expired
@@ -44,7 +51,7 @@ export function listInvitesForEmail(email: string): Promise<InviteRecord[]> {
     return listInvites([Query.equal("email", email)], MAX_RECEIVED);
 }
 
-export async function getInvite(inviteId: string): Promise<InviteRecord | null> {
+async function getInviteRow(inviteId: string): Promise<Models.DefaultRow | null> {
     try {
         const row = await createServerTablesDB().getRow({
             databaseId: DATABASE_ID,
@@ -52,7 +59,7 @@ export async function getInvite(inviteId: string): Promise<InviteRecord | null> 
             rowId: inviteId
         });
 
-        return Date.now() - Date.parse(row.$createdAt) < INVITE_TTL_MS ? toInviteRecord(row) : null;
+        return Date.now() - Date.parse(row.$createdAt) < INVITE_TTL_MS ? row : null;
 
     } catch (error) {
         if (error instanceof AppwriteException && error.code === 404) {
@@ -60,6 +67,26 @@ export async function getInvite(inviteId: string): Promise<InviteRecord | null> 
         }
         throw error;
     }
+}
+
+export async function getInvite(inviteId: string): Promise<InviteRecord | null> {
+    const row = await getInviteRow(inviteId);
+    return row ? toInviteRecord(row) : null;
+}
+
+// returns invite when the token matches it - without: token when it was sent to this email - else:  null
+export async function findOwnInvite(inviteId: string, token: string | undefined, email: string | undefined): Promise<InviteRecord | null> {
+    const row = await getInviteRow(inviteId);
+
+    if (!row) {
+        return null;
+    }
+
+    if (token) {
+        return row.tokenHash === hashToken(token) ? toInviteRecord(row) : null;
+    }
+
+    return email && row.email === email.toLowerCase() ? toInviteRecord(row) : null;
 }
 
 // drops the board's expired invites, frees the email for a new invite
@@ -73,22 +100,50 @@ export async function deleteExpiredInvites(boardId: string): Promise<void> {
     await Promise.all(expired.rows.map(row => deleteInvite(row.$id)));
 }
 
-export async function createInvite(boardId: string, email: string, role: AssignableRole, invitedBy: string): Promise<InviteRecord> {
+export async function createInvite(boardId: string, email: string, role: AssignableRole, invitedBy: string): Promise<{ invite: InviteRecord, token: string }> {
+    const token = randomBytes(32).toString("base64url");
+
     try {
         const row = await createServerTablesDB().createRow({
             databaseId: DATABASE_ID,
             tableId: INVITES_TABLE,
             rowId: ID.unique(),
-            data: { boardId, email, role, invitedBy }
+            data: { boardId, email, role, invitedBy, tokenHash: hashToken(token) }
         });
 
-        return toInviteRecord(row);
+        return { invite: toInviteRecord(row), token };
 
     } catch (error) {
         if (error instanceof AppwriteException && error.code === 409) {
             throw new BoardError(409, "board.inviteExists");
         }
         throw error;
+    }
+}
+
+type InviteMailInput = {
+    to: string;
+    link: string;
+    inviter: string;
+    role: AssignableRole;
+    locale: Locale;
+}
+
+export function inviteMail({ to, link, inviter, role, locale }: InviteMailInput): Mail {
+    const access = messagesFor(locale, "boards").access;
+    const texts = access.inviteMail;
+    const intro = interpolate(texts.intro, { inviter, role: access.roles[role] });
+
+    return {
+        to,
+        subject: interpolate(texts.subject, { inviter }),
+        text: [intro, texts.button + ": " + link, texts.validity, texts.ignore].join("\n\n"),
+        html: [
+            "<p>" + escapeHtml(intro) + "</p>",
+            "<p><a href=\"" + link + "\">" + texts.button + "</a></p>",
+            "<p>" + texts.validity + "</p>",
+            "<p>" + texts.ignore + "</p>"
+        ].join("\n")
     }
 }
 
