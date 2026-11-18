@@ -15,15 +15,6 @@ type CreateMessageResponse = {
     data: MessageResult[];
 }
 
-// replaces html special characters with html entities
-export function escapeHtml(text: string): string {
-    return text
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll("\"", "&quot;");
-}
-
 function messageBody(mail: Mail) {
     return {
         from: {

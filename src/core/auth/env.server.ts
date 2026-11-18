@@ -14,7 +14,8 @@ const serverEnvSchema = z.object({
     COLLABORATION_INTERNAL_SECRET: isHocuspocus ? z.string().min(1) : z.string().optional(),
     LIVEBLOCKS_SECRET_KEY: isHocuspocus ? z.string().optional() : z.string().min(1).startsWith("sk_"),
     AHASEND_API_KEY: z.string().startsWith("aha-sk-").optional(),
-    AHASEND_ACCOUNT_ID: z.uuid().optional()
+    AHASEND_ACCOUNT_ID: z.uuid().optional(),
+    APP_URL: z.url()
 })
 
 const parsed = serverEnvSchema.safeParse({
@@ -29,7 +30,8 @@ const parsed = serverEnvSchema.safeParse({
     COLLABORATION_INTERNAL_SECRET: process.env.COLLABORATION_INTERNAL_SECRET,
     LIVEBLOCKS_SECRET_KEY: process.env.LIVEBLOCKS_SECRET_KEY,
     AHASEND_API_KEY: process.env.AHASEND_API_KEY,
-    AHASEND_ACCOUNT_ID: process.env.AHASEND_ACCOUNT_ID
+    AHASEND_ACCOUNT_ID: process.env.AHASEND_ACCOUNT_ID,
+    APP_URL: process.env.APP_URL
 })
 
 if (!parsed.success) {

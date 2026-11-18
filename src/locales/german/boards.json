@@ -62,14 +62,7 @@
       "limit": "Mitgliederlimit erreicht.",
       "success": "Einladung an {email} gesendet",
       "mailFailed": "Einladung an {email} gespeichert, aber die E-Mail konnte nicht gesendet werden"
-    },
-    "inviteMail": {
-      "subject": "{inviter} hat dich zu einem Board auf nutree eingeladen",
-      "intro": "{inviter} hat dich als {role} zu einem Board auf nutree eingeladen.",
-      "button": "Einladung öffnen",
-      "validity": "Die Einladung ist 30 Tage gültig.",
-      "ignore": "Falls du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren."
-    },
+    },
     "members": {
       "label": "Mitglieder",
       "count": "{count} / {max}",
