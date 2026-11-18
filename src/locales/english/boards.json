@@ -62,14 +62,7 @@
       "limit": "Member limit reached.",
       "success": "Invitation sent to {email}",
       "mailFailed": "Invitation to {email} saved, but the email couldn't be sent"
-    },
-    "inviteMail": {
-      "subject": "{inviter} invited you to a board on nutree",
-      "intro": "{inviter} invited you to a board on nutree as {role}.",
-      "button": "Open invitation",
-      "validity": "The invitation is valid for 30 days.",
-      "ignore": "If you didn't expect this invitation, you can ignore this email."
-    },
+    },
     "members": {
       "label": "Members",
       "count": "{count} / {max}",

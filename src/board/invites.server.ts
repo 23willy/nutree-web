@@ -6,8 +6,9 @@ import { AssignableRole, InviteRecord, MAX_MEMBERS, ReceivedInvite } from "@/boa
 import { BOARDS_TABLE, DATABASE_ID, INVITES_TABLE } from "@/board/tablesdb.server";
 import { BoardError } from "@/board/errors";
 import { accountName, getAccount } from "@/board/membership.server";
-import {escapeHtml, Mail} from "@/core/mail/mail.server";
-import {interpolate, Locale, messagesFor} from "@/locales/registry";
+import {Mail} from "@/core/mail/mail.server";
+import {renderInviteMail} from "@/core/mail/invite/InviteMail";
+import {Locale, messagesFor} from "@/locales/registry";
 import {createHash, randomBytes} from "node:crypto";
 
 const INVITE_TTL_MS = 1000 * 60 * 60 * 24 * 30;
@@ -126,25 +127,15 @@ type InviteMailInput = {
     link: string;
     inviter: string;
     role: AssignableRole;
+    boardTitle: string;
     locale: Locale;
 }
 
-export function inviteMail({ to, link, inviter, role, locale }: InviteMailInput): Mail {
-    const access = messagesFor(locale, "boards").access;
-    const texts = access.inviteMail;
-    const intro = interpolate(texts.intro, { inviter, role: access.roles[role] });
+export async function inviteMail({ to, link, inviter, role, boardTitle, locale }: InviteMailInput): Promise<Mail> {
+    const roleName = messagesFor(locale, "boards").access.roles[role];
+    const { subject, html, text } = await renderInviteMail({ locale, inviter, role: roleName, boardTitle, link });
 
-    return {
-        to,
-        subject: interpolate(texts.subject, { inviter }),
-        text: [intro, texts.button + ": " + link, texts.validity, texts.ignore].join("\n\n"),
-        html: [
-            "<p>" + escapeHtml(intro) + "</p>",
-            "<p><a href=\"" + link + "\">" + texts.button + "</a></p>",
-            "<p>" + texts.validity + "</p>",
-            "<p>" + texts.ignore + "</p>"
-        ].join("\n")
-    }
+    return { to, subject, text, html };
 }
 
 export async function deleteInvite(inviteId: string): Promise<void> {

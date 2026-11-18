@@ -10,8 +10,9 @@ const sendMail = vi.fn();
 vi.mock("@/board/authorize.server", () => ({
     parseId: (id: string) => id,
     requireSessionUser: async () => ({ $id: "u1", email: "owner@example.com" }),
-    requireBoardRole: async () => ({ role: "owner" }),
+    requireBoardAccess: async () => ({ board: { title: "Pasta week" }, role: "owner" }),
 }));
+vi.mock("@/core/auth/env.server", () => ({ serverEnv: { APP_URL: "http://localhost" } }));
 vi.mock("@/core/auth/appwrite.server", () => ({ createServerUsers: () => ({ list: usersList }) }));
 vi.mock("@/board/membership.server", () => ({ getMembership, listMembers: async () => [{}], accountName: () => "Owner" }));
 vi.mock("@/board/invites.server", () => ({ createInvite, listBoardInvites, deleteExpiredInvites: async () => {}, inviteMail: (input: object) => input }));
@@ -59,7 +60,7 @@ describe("POST /api/board/[id]/invites", () => {
     it("mails a link to the invite page that carries the token", async () => {
         await invite("a@example.com");
 
-        expect(sendMail.mock.lastCall?.[0]).toMatchObject({ to: "a@example.com", link: "http://localhost/invite/i1?token=t1", role: "viewer" });
+        expect(sendMail.mock.lastCall?.[0]).toMatchObject({ to: "a@example.com", link: "http://localhost/invite/i1?token=t1", role: "viewer", boardTitle: "Pasta week" });
     });
 
     it("keeps the invite when the mail can't be sent", async () => {

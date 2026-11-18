@@ -19,6 +19,7 @@ jobs:
       APPWRITE_BOARD_INVITES_TABLE_ID: ci
       APPWRITE_BOARD_DOCUMENTS_TABLE_ID: ci
       LIVEBLOCKS_SECRET_KEY: sk_ci
+      APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
