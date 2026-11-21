@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/core/auth/hooks/useAccount";
 import { changeNameSchema, changePasswordSchema } from "@/core/auth/auth.schemas";
 import { useNotification } from "@/hooks/useNotification";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { interpolate, useTranslation } from "@/core/settings/hooks/useTranslation";
 import { SettingsControlRow } from "@/core/settings/components/SettingsRow";
 import { settingsSearchTerm } from "@/core/settings/utils/settingsSearch";
 import type { AuthUser } from "@/core/auth/stores/AuthStore";
@@ -75,7 +75,7 @@ export function SettingsAccountGroup({ user }: { user: AuthUser }) {
                 keywords={settingsSearchTerm("account.name", "display")}
                 icon={<UserPen className="size-4" />}
                 label={t?.name?.title ?? ""}
-                description={(t?.name?.description ?? "").replace("%email%", user.email)}
+                description={interpolate(t?.name?.description ?? "", { email: user.email })}
             >
                 <div className="flex flex-col gap-1.5">
                     <div className="flex gap-2">

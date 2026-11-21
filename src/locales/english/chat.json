@@ -10,7 +10,13 @@
   "chat": {
     "botName": "Nutri",
     "thinking": "Nutri is thinking...",
-    "exporting": "Trying to export your recipe..."
+    "thinkingLines": [
+      "An apple a day…",
+      "Spilling the beans…",
+      "Food for thought…",
+      "Taking it with a grain of salt…",
+      "Going bananas…"
+    ]
   },
   "models": {
     "noKeys": "No API keys configured. Add one in Settings.",
@@ -19,13 +25,61 @@
   },
   "actions": {
     "send": "Send",
-    "export": "Export",
-    "clearChat": "Clear chat"
+    "copy": "Copy",
+    "copied": "Copied",
+    "edit": "Edit",
+    "retry": "Retry",
+    "openSettings": "Open settings"
+  },
+  "errors": {
+    "badKey": "Your API key was rejected. Check it in Settings.",
+    "limit": "Rate limit reached. Wait a moment or switch models.",
+    "other": "Something went wrong. Please try again."
+  },
+  "recipe": {
+    "servings": "{count} servings",
+    "save": "Save recipe",
+    "unsave": "Remove from saved recipes",
+    "rename": "Recipe name",
+    "fewerServings": "Fewer servings",
+    "moreServings": "More servings",
+    "addToBoard": "Add to board"
+  },
+  "units": {
+    "g": { "one": "g", "other": "g" },
+    "kg": { "one": "kg", "other": "kg" },
+    "ml": { "one": "ml", "other": "ml" },
+    "l": { "one": "l", "other": "l" },
+    "tsp": { "one": "tsp", "other": "tsp" },
+    "tbsp": { "one": "tbsp", "other": "tbsp" },
+    "piece": { "one": "", "other": "" },
+    "clove": { "one": "clove", "other": "cloves" },
+    "slice": { "one": "slice", "other": "slices" },
+    "pinch": { "one": "pinch", "other": "pinches" },
+    "can": { "one": "can", "other": "cans" },
+    "bunch": { "one": "bunch", "other": "bunches" }
+  },
+  "sidebar": {
+    "newChat": "New chat",
+    "chats": "Chats",
+    "recipes": "Recipes",
+    "noChats": "No chats yet",
+    "noRecipes": "Save a recipe from a reply",
+    "delete": "Delete",
+    "rename": "Rename",
+    "undo": "Undo",
+    "chatDeleted": "Chat deleted",
+    "recipeDeleted": "Recipe deleted"
+  },
+  "suggestions": {
+    "title": "What you can cook",
+    "missing": "Missing: {items}",
+    "ask": "Give me the recipe for {name}."
   },
   "commands": {
-    "macros":   { "label": "Macros",       "paramHint": "[meal or ingredients]" },
-    "mealplan": { "label": "Meal Plan",    "paramHint": "[days] [preference]" },
-    "recipe":   { "label": "Recipe",       "paramHint": "[dish or ingredients]" },
-    "leftovers":{ "label": "Leftovers",    "paramHint": "[ingredients you have]" }
+    "macros":   { "label": "Macros",    "paramHint": "[meal or ingredients]",   "prompt": "Calculate the calories and macros for {input}." },
+    "mealplan": { "label": "Meal Plan", "paramHint": "[days] [preference]",     "prompt": "Make me a meal plan: {input}" },
+    "recipe":   { "label": "Recipe",    "paramHint": "[dish or ingredients]",   "prompt": "Give me a recipe for {input}." },
+    "leftovers":{ "label": "Leftovers", "paramHint": "[ingredients you have]",  "prompt": "What can I cook with these ingredients: {input}?" }
   }
 }

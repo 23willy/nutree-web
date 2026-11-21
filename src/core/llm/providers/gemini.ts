@@ -1,24 +1,22 @@
-"use client";
-
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
 import { LLMModel } from "@/core/llm/types/providers";
-import { LLMChatMessage, LLMChatRequest, LLMProviderClient, LLMResponse } from "@/core/llm/types/llm";
+import {LLMChatMessage, LLMChatRequest, LLMProviderClient, LLMResponse} from "@/core/llm/types/llm";
+import {replySchema} from "@/core/chat/chat.schema";
 
 const geminiTextSchema = z.string({
     message: "Gemini response .text was not a string — SDK or API shape may have changed",
 });
 
 export const GEMINI_MODELS: LLMModel[] = [
-    {id: "gemini-2.5-flash", label: "Gemini 2.5 Flash"},
-    {id: "gemini-2.5-pro", label: "Gemini 2.5 Pro"},
-    {id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite"},
-    {id: "gemini-3-flash-preview", label: "Gemini 3 Flash", recommended: true},
-    {id: "gemini-3.1-flash-lite-preview", label: "Gemini 3.1 Flash Lite", recommended: true},
-    {id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro"},
+    {id: "gemini-3.8-flash", label: "Gemini 3.8 Flash"},
+    {id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", recommended: true},
+    {id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", recommended: true},
+    {id: "gemini-4-argon", label: "Gemini 4 Argon"},
+    {id: "gemini-4-neon", label: "Gemini 4 Neon"},
+    {id: "gemini-4-carbon", label: "Gemini 4 Carbon"},
 ]
-// TODO: retrieve models from Gemini API or json cfg
 
 export type GeminiModel = (typeof GEMINI_MODELS)[keyof typeof GEMINI_MODELS];
 
@@ -52,6 +50,37 @@ async function sendGeminiRequest(
     }
 
     return geminiTextSchema.parse(response.text);
+}
+
+type StreamReplyRequest = {
+    apiKey: string;
+    model: LLMModel;
+    messages: LLMChatMessage[];
+    systemPrompt: string;
+    signal: AbortSignal;
+    onText: (text : string) => void;
+}
+
+// streams reply + hands json pieces to onText
+export async function streamReply({ apiKey, model, messages, systemPrompt, signal, onText }: StreamReplyRequest): Promise<void> {
+    const client = new GoogleGenAI({ apiKey });
+    const stream = await client.models.generateContentStream({
+        model: model.id,
+        contents: toGeminiContents(messages),
+        config: {
+            systemInstruction: systemPrompt,
+            responseMimeType: "application/json",
+            responseJsonSchema: z.toJSONSchema(replySchema),
+            abortSignal: signal
+        }
+    });
+
+    for await (const chunk of stream) {
+        if (chunk.text) {
+            onText(chunk.text);
+        }
+    }
+
 }
 
 export class GeminiProvider implements LLMProviderClient {

@@ -8,7 +8,7 @@ import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 interface APIKeyStoreState {
     apiKeys: Partial<Record<LLMProvider, string>>;
-    setAPIKey: (provider: LLMProvider, key: string) => boolean;
+    setAPIKey: (provider: LLMProvider, key: string) => void;
     removeAPIKey: (provider: LLMProvider) => void;
     clearAllAPIKeys: () => void;
     getAPIKey: (provider: LLMProvider) => string | undefined;
@@ -38,22 +38,20 @@ function isLocalStorageAllowed() {
     }
 }
 
+const memoryStorage = new Map<string, string>;
+
 export const useAPIKeyStore = create<APIKeyStoreState>()(
     persist(
         (set, get) => ({
             apiKeys: {},
 
             setAPIKey: (provider, key) => {
-                if (!isLocalStorageAllowed()) {
-                    return false;
-                }
                 set((state) => ({
                     apiKeys: {
                         ...state.apiKeys,
                         [provider]: key
                     }
                 }));
-                return true;
             },
 
             getAPIKey: (provider) => get().apiKeys[provider],
@@ -72,19 +70,21 @@ export const useAPIKeyStore = create<APIKeyStoreState>()(
             storage: createJSONStorage(() => ({
                 getItem: (key) => {
                     if (!isLocalStorageAllowed()) {
-                        return null;
+                        return memoryStorage.get(key) ?? null;
                     }
 
                     return localStorage.getItem(key);
                 },
                 setItem: (key, value) => {
                     if (!isLocalStorageAllowed()) {
+                        memoryStorage.set(key, value);
                         return;
                     }
 
                     localStorage.setItem(key, value);
                 },
                 removeItem: (key) => {
+                    memoryStorage.delete(key);
                     localStorage.removeItem(key);
                 },
             })),

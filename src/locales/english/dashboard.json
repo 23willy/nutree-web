@@ -3,7 +3,6 @@
   "tiles": {
     "chat":    { "label": "Nutrition Chat", "description": "Ask Nutri anything about food, macros, and your nutrition" },
     "map":     { "label": "Store Map",      "description": "Find supermarkets and independent stores near you" },
-    "boards":  { "label": "Boards",         "description": "Collaborate and write with your team in real time" },
-    "recipes": { "label": "Recipes",        "description": "Save and manage your own recipes" }
+    "boards":  { "label": "Boards",         "description": "Collaborate and write with your team in real time" }
   }
 }

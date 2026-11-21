@@ -44,7 +44,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           actionButton: [
             "ml-auto h-7 shrink-0 cursor-pointer rounded-lg px-3 whitespace-nowrap outline-none",
             "text-[length:var(--fs-body-compact,12px)] leading-[var(--lh-body-compact,18px)] font-medium text-foreground",
-            "shadow-[0_0_0_1px_var(--border)] transition-colors duration-80 hover:bg-hover active:bg-active",
+            "bg-[var(--tint)] transition-colors duration-80 hover:bg-[var(--tint-hover)] active:bg-[var(--tint)]",
             "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
           ].join(" "),
           cancelButton: "h-7 shrink-0 cursor-pointer rounded-lg px-3 text-[length:var(--fs-body-compact,12px)] text-muted-foreground transition-colors duration-80 hover:bg-hover hover:text-foreground",
