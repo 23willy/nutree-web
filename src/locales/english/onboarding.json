@@ -247,7 +247,9 @@
         "nutree_settings": "Your settings",
         "nutree_user": "Your profile",
         "nutree_map": "Location settings and saved supermarkets",
-        "nutree_api_keys": "Your AI provider API keys"
+        "nutree_api_keys": "Your AI provider API keys",
+        "nutree_chat": "Your chat history",
+        "nutree_recipes": "Your saved recipes"
       },
       "deleteAll": {
         "title": "Delete local data",

@@ -1,53 +1,46 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
-export interface RecipeIngredient {
-    ingredientId: string;
-    quantity: number;
-    unit: string;
-}
+import { createConditionalStorage } from "@/lib/createMemoryStorage";
 
-export interface Recipe {
+import { STORAGE_KEYS } from "@/lib/storageKeys";
+
+import { ChatRecipe } from "@/core/chat/chat.schema";
+import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
+
+export interface Recipe extends ChatRecipe {
     id: string;
-    title: string;
-    description: string | null;
-    imageUrl: string | null;
-    ingredients: RecipeIngredient[];
-    popularityRank: number;
-    prepTimeMinutes: number | null;
-    cookTimeMinutes: number | null;
-    servings: number | null;
-    tags: string[];
 }
 
 interface RecipeStoreState {
     recipes: Recipe[];
-    selectedRecipe: Recipe | null;
 
-    setRecipes: (recipes: Recipe[]) => void;
-    addRecipe: (recipe: Recipe) => void;
-    updateRecipe: (id: string, patch: Partial<Omit<Recipe, "id">>) => void;
+    saveRecipe: (id: string, recipe: ChatRecipe) => void;
     removeRecipe: (id: string) => void;
-    setSelectedRecipe: (recipe: Recipe | null) => void;
-    reset: () => void;
+    restoreRecipe: (recipe: Recipe, index: number) => void;
+    renameRecipe: (id: string, name: string) => void;
 }
 
-export const useRecipeStore = create<RecipeStoreState>()((set) => ({
-    recipes: [],
-    selectedRecipe: null,
+const isAllowedToStoreLocally = () => useSettingsStore.getState().allowLocalStorage;
+const recipeStorage = createJSONStorage(() => createConditionalStorage(isAllowedToStoreLocally));
 
-    setRecipes: (recipes) => set({ recipes }),
-    addRecipe: (recipe) =>
-        set((state) => ({ recipes: [...state.recipes, recipe] })),
-    updateRecipe: (id, patch) =>
-        set((state) => ({
-            recipes: state.recipes.map((r) =>
-                r.id === id ? { ...r, ...patch } : r
-            ),
-        })),
-    removeRecipe: (id) =>
-        set((state) => ({
-            recipes: state.recipes.filter((r) => r.id !== id),
-        })),
-    setSelectedRecipe: (recipe) => set({ selectedRecipe: recipe }),
-    reset: () => set({ recipes: [], selectedRecipe: null }),
+export const useRecipeStore = create<RecipeStoreState>()(persist((set, get) => ({
+    recipes: [],
+
+    saveRecipe: (id, recipe) => {
+        set({ recipes: [{ ...recipe, id }, ...get().recipes] });
+    },
+    removeRecipe: (id) => {
+        set({ recipes: get().recipes.filter((recipe) => recipe.id !== id) });
+    },
+    restoreRecipe: (recipe, index) => {
+        set({ recipes: get().recipes.toSpliced(index, 0, recipe) });
+    },
+    renameRecipe: (id, name) => {
+        set({ recipes: get().recipes.map((recipe) => (recipe.id === id ? { ...recipe, name } : recipe)) });
+    }
+}), {
+    name: STORAGE_KEYS.recipes,
+    storage: recipeStorage,
+    skipHydration: true
 }));
