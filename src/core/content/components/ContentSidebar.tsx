@@ -81,7 +81,7 @@ export function useSectionNav(ids: string[]) {
 const rowsOf = (container: HTMLElement) => container.querySelectorAll<HTMLElement>(":scope > [data-glide]");
 
 // glides the menu's rows from where they sat to where a reorder put them whenever key changes (flip on offsetTop, which transforms don't move), on the moderate spring the section lists fold with; a resize observer keeps the resting spots current through those folds, reduced motion snaps.
-function useReorderGlide(containerRef: RefObject<HTMLElement | null>, key: string) {
+export function useReorderGlide(containerRef: RefObject<HTMLElement | null>, key: string) {
     const tops = useRef(new Map<string, number>());
     const reduceMotion = useReducedMotion();
 

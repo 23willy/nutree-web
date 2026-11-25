@@ -6,7 +6,7 @@ import { AnimatePresence } from "motion/react";
 import { useLocale, useTranslation } from "@/core/settings/hooks/useTranslation";
 import { selectActiveChat, selectActiveStream, useChatStore } from "@/core/chat/stores/ChatStore";
 import { useRecipeStore } from "@/core/recipes/stores/RecipeStore";
-import { useLayoutEffect, useRef, useState, type RefObject, type UIEvent } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject, type UIEvent } from "react";
 import { pickModel, sendMessage } from "@/core/chat/actions/sendMessage";
 import { ChatTurn } from "@/core/chat/components/ChatTurn";
 import { Banner, BannerAction, BannerActions, BannerTitle } from "@/components/ui/banner";
@@ -52,6 +52,28 @@ function EmptyChat() {
     );
 }
 
+export function ChatShell({ children }: { children: ReactNode }) {
+    useLayoutEffect(() => {
+        void useChatStore.persist.rehydrate();
+        void useRecipeStore.persist.rehydrate();
+    }, []);
+
+    return (
+        <div className="relative flex h-dvh flex-col">
+            <div className="absolute inset-x-0 top-0 z-40">
+                <Header glass></Header>
+            </div>
+            <SidebarProvider persist={false} className="min-h-0 flex-1">
+                <ChatSidebar></ChatSidebar>
+                <SidebarInset>
+                    <ChatSidebarTrigger />
+                    {children}
+                </SidebarInset>
+            </SidebarProvider>
+        </div>
+    );
+}
+
 export function ChatView() {
     const { t } = useTranslation("chat");
     const locale = useLocale();
@@ -73,11 +95,6 @@ export function ChatView() {
 
     const composerRef = useRef<HTMLDivElement>(null);
     const composerHeight = useHeight(composerRef);
-
-    useLayoutEffect(() => {
-        void useChatStore.persist.rehydrate();
-        void useRecipeStore.persist.rehydrate();
-    }, []);
 
     const streaming = controller !== undefined;
     const showEmpty = mounted && messages.length === 0;
@@ -119,65 +136,56 @@ export function ChatView() {
     }
 
     return (
-        <div className="relative flex h-dvh flex-col">
-            <div className="absolute inset-x-0 top-0 z-40">
-                <Header glass={showMessages}></Header>
+        <>
+            {showEmpty && (
+                <div className="flex min-h-0 flex-1 flex-col" style={{ paddingBottom: composerHeight }}>
+                    <EmptyChat />
+                </div>
+            )}
+            {showMessages && (
+                <MessageScroller key={chat?.id} onScrollCapture={trackScroll} className="min-h-0 flex-1" viewportClassName="focus-visible:ring-0 [scrollbar-gutter:stable_both-edges]" label={t("chat.botName")}>
+                    <MessageScrollerContent className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-24 pb-6">
+                        <AnimatePresence initial={false}>
+                            {messages.map((message) => (
+                                <MessageScrollerItem key={message.id} anchor={message.role === "user"}>
+                                    <ChatTurn
+                                        message={message}
+                                        pending={streaming && message.id === lastId}
+                                        onAsk={send}
+                                        onEdit={setDraft}
+                                        onRetry={retry}
+                                    ></ChatTurn>
+                                </MessageScrollerItem>
+                            ))}
+                        </AnimatePresence>
+                        <div aria-hidden style={{ height: composerHeight }} />
+                    </MessageScrollerContent>
+                </MessageScroller>
+            )}
+            <div ref={composerRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-200 flex-col gap-2 px-4 pb-4 *:pointer-events-auto">
+                {missingKey && (
+                    <Banner status="warning">
+                        <BannerTitle>{t("models.noKeys")}</BannerTitle>
+                        <BannerActions>
+                            <BannerAction variant="primary" onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
+                        </BannerActions>
+                    </Banner>
+                )}
+                <CommandMenu draft={draft} onPick={(name) => setDraft("/" + name + " ")}>
+                    <InputMessage
+                        value={draft}
+                        onValueChange={setDraft}
+                        onSend={send}
+                        placeholder={t("input.placeholder")}
+                        sendLabel={t("actions.send")}
+                        status={streaming ? "streaming" : "idle"}
+                        onStop={() => controller?.abort()}
+                        history={history}
+                        leftSlot={<ModelSelect value={pickModel(modelId).id} onChange={setModelId} />}
+                        className={cn("transition-[box-shadow,color,background-color,backdrop-filter] duration-240", composerGlass && "bg-surface-2/70 backdrop-blur-xl")}
+                    ></InputMessage>
+                </CommandMenu>
             </div>
-            <SidebarProvider persist={false} className="min-h-0 flex-1">
-                <ChatSidebar></ChatSidebar>
-                <SidebarInset>
-                    <ChatSidebarTrigger />
-                    {showEmpty && (
-                        <div className="flex min-h-0 flex-1 flex-col" style={{ paddingBottom: composerHeight }}>
-                            <EmptyChat />
-                        </div>
-                    )}
-                    {showMessages && (
-                        <MessageScroller key={chat?.id} onScrollCapture={trackScroll} className="min-h-0 flex-1" viewportClassName="focus-visible:ring-0 [scrollbar-gutter:stable_both-edges]" label={t("chat.botName")}>
-                            <MessageScrollerContent className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-24 pb-6">
-                                <AnimatePresence initial={false}>
-                                    {messages.map((message) => (
-                                        <MessageScrollerItem key={message.id} anchor={message.role === "user"}>
-                                            <ChatTurn
-                                                message={message}
-                                                pending={streaming && message.id === lastId}
-                                                onAsk={send}
-                                                onEdit={setDraft}
-                                                onRetry={retry}
-                                            ></ChatTurn>
-                                        </MessageScrollerItem>
-                                    ))}
-                                </AnimatePresence>
-                                <div aria-hidden style={{ height: composerHeight }} />
-                            </MessageScrollerContent>
-                        </MessageScroller>
-                    )}
-                    <div ref={composerRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-200 flex-col gap-2 px-4 pb-4 *:pointer-events-auto">
-                        {missingKey && (
-                            <Banner status="warning">
-                                <BannerTitle>{t("models.noKeys")}</BannerTitle>
-                                <BannerActions>
-                                    <BannerAction variant="primary" onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
-                                </BannerActions>
-                            </Banner>
-                        )}
-                        <CommandMenu draft={draft} onPick={(name) => setDraft("/" + name + " ")}>
-                            <InputMessage
-                                value={draft}
-                                onValueChange={setDraft}
-                                onSend={send}
-                                placeholder={t("input.placeholder")}
-                                sendLabel={t("actions.send")}
-                                status={streaming ? "streaming" : "idle"}
-                                onStop={() => controller?.abort()}
-                                history={history}
-                                leftSlot={<ModelSelect value={pickModel(modelId).id} onChange={setModelId} />}
-                                className={cn("transition-[box-shadow,color,background-color,backdrop-filter] duration-240", composerGlass && "bg-surface-2/70 backdrop-blur-xl")}
-                            ></InputMessage>
-                        </CommandMenu>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
-        </div>
+        </>
     )
 }

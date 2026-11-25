@@ -6,6 +6,7 @@ export const UNITS = ["g", "kg", "ml", "l", "tsp", "tbsp", "piece", "clove", "sl
 export type ReplyPart = (typeof REPLY_PARTS)[number];
 export type ChatIngredient = z.infer<typeof ingredientSchema>;
 export type ChatRecipe = z.infer<typeof recipeSchema>;
+export type ChatNutrition = z.infer<typeof nutritionSchema>;
 export type ChatSuggestion = z.infer<typeof suggestionSchema>;
 
 export const ingredientSchema = z.object({
@@ -15,10 +16,20 @@ export const ingredientSchema = z.object({
     extra: z.string().optional()
 });
 
+export const nutritionSchema = z.object({
+    kcal: z.number(),
+    protein: z.number().describe("Grams."),
+    carbs: z.number().describe("Grams."),
+    fat: z.number().describe("Grams.")
+});
+
 export const recipeSchema = z.object({
     name: z.string(),
     servings: z.number().int().min(1),
-    ingredients: z.array(ingredientSchema)
+    ingredients: z.array(ingredientSchema),
+    steps: z.array(z.string()).optional(),
+    minutes: z.number().int().min(1).optional().describe("Total time in minutes."),
+    nutrition: nutritionSchema.optional().describe("Estimated per serving.")
 });
 
 export const suggestionSchema = z.object({
