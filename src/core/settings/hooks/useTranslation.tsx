@@ -6,6 +6,7 @@ import {
     messagesFor,
     Namespace,
     type Locale,
+    interpolate,
     localeFromTag
 } from "@/locales/registry";
 import { useCallback, useMemo } from "react";
@@ -18,16 +19,6 @@ export function valueAt(messages: Record<string, unknown>, key: string): string 
             value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined,
         messages
     ) as string | undefined;
-}
-
-// substitutes {name} placeholders; an unmatched one is left visible so a missing variable shows up
-// in the ui instead of silently blanking the sentence around it.
-export function interpolate(template: string, vars?: Record<string, string | number>): string {
-    if (!vars) return template;
-
-    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-        name in vars ? String(vars[name]) : match
-    );
 }
 
 // locale of the current route

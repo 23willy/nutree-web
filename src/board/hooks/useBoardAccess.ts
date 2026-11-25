@@ -85,8 +85,13 @@ export function useBoardAccess(boardId: string, selfId: string, initialDetails: 
         }
 
         return run("invite", async () => {
-            const invite = await inviteMember(boardId, parsed.data.email, parsed.data.role);
-            toast.success(t("access.invite.success", { email: invite.email }));
+            const { invite, mailSent } = await inviteMember(boardId, parsed.data.email, parsed.data.role);
+
+            if (mailSent) {
+                toast.success(t("access.invite.success", { email: invite.email }));
+            } else {
+                toast.warning(t("access.invite.mailFailed", { email: invite.email }));
+            }
         });
     }, [boardId, run, t]);
 

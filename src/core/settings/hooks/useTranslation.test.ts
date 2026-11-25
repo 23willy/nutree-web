@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { valueAt, interpolate } from "./useTranslation";
+import { interpolate } from "@/locales/registry";
+import { valueAt } from "./useTranslation";
 
 // ─── valueAt ────────────────────────────────────────────────────────────────
 

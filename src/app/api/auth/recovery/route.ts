@@ -6,6 +6,7 @@ import { appwriteErrorKey, createPublicAccount } from "@/core/auth/appwrite.serv
 import { confirmRecoverySchema, forgotPasswordSchema } from "@/core/auth/auth.schemas";
 import { rateLimit } from "@/core/auth/utils/rateLimit";
 import { getClientIp } from "@/core/auth/utils/getClientIp";
+import { serverEnv } from "@/core/auth/env.server";
 
 // rate limiting - constants
 const RECOVERY_LIMIT = 3;
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
     try {
         await createPublicAccount().createRecovery({
             email,
-            url: new URL("/reset-password", request.nextUrl.origin).toString()
+            url: new URL("/reset-password", serverEnv.APP_URL).toString()
         });
 
         return NextResponse.json({ok: true});

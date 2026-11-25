@@ -1,4 +1,6 @@
+import type { NextRequest } from "next/server";
 import { deepMerge } from "@/core/settings/utils/deepMerge"
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 import englishBoards from "./english/boards.json";
 import englishChat from "./english/chat.json";
@@ -55,6 +57,37 @@ export function isLanguagePreference(value: unknown): value is LanguagePreferenc
 //
 export function localeFromTag(tag: string | undefined): Locale | undefined {
     return LOCALES.find((locale) => LOCALE_META[locale].tag === tag);
+}
+
+// returns the locale a request prefers: the language picked in settings first, then the browser languages, else english.
+export function preferredLanguage(request: NextRequest): Locale {
+    const picked = localeFromTag(request.cookies.get(STORAGE_KEYS.language)?.value);
+
+    if (picked) {
+        return picked;
+    }
+
+    const browserTags = request.headers.get("accept-language")?.split(",") ?? [];
+
+    for (const entry of browserTags) {
+        const locale = localeFromTag(entry.trim().slice(0, 2).toLowerCase());
+
+        if (locale) {
+            return locale;
+        }
+    }
+
+    return BASE_LOCALE;
+}
+
+// substitutes {name} placeholders; an unmatched one is left visible so a missing variable shows up
+// in the ui instead of silently blanking the sentence around it.
+export function interpolate(template: string, vars?: Record<string, string | number>): string {
+    if (!vars) return template;
+
+    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+        name in vars ? String(vars[name]) : match
+    );
 }
 
 // one namespaces locales + fallback to en

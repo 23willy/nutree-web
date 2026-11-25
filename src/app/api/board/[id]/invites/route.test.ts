@@ -5,15 +5,18 @@ const usersList = vi.fn();
 const getMembership = vi.fn();
 const listBoardInvites = vi.fn();
 const createInvite = vi.fn();
+const sendMail = vi.fn();
 
 vi.mock("@/board/authorize.server", () => ({
     parseId: (id: string) => id,
     requireSessionUser: async () => ({ $id: "u1", email: "owner@example.com" }),
-    requireBoardRole: async () => ({ role: "owner" }),
+    requireBoardAccess: async () => ({ board: { title: "Pasta week" }, role: "owner" }),
 }));
+vi.mock("@/core/auth/env.server", () => ({ serverEnv: { APP_URL: "http://localhost" } }));
 vi.mock("@/core/auth/appwrite.server", () => ({ createServerUsers: () => ({ list: usersList }) }));
-vi.mock("@/board/membership.server", () => ({ getMembership, listMembers: async () => [{}] }));
-vi.mock("@/board/invites.server", () => ({ createInvite, listBoardInvites, deleteExpiredInvites: async () => {} }));
+vi.mock("@/board/membership.server", () => ({ getMembership, listMembers: async () => [{}], accountName: () => "Owner" }));
+vi.mock("@/board/invites.server", () => ({ createInvite, listBoardInvites, deleteExpiredInvites: async () => {}, inviteMail: (input: object) => input }));
+vi.mock("@/core/mail/mail.server", () => ({ sendMail }));
 vi.mock("@/board/rateLimit.server", () => ({ boardRateLimit: () => null }));
 
 const { POST } = await import("./route");
@@ -27,7 +30,8 @@ beforeEach(() => {
     usersList.mockReset().mockResolvedValue({ users: [] });
     getMembership.mockReset().mockResolvedValue(null);
     listBoardInvites.mockReset().mockResolvedValue([]);
-    createInvite.mockReset().mockImplementation(async (boardId, email, role) => ({ $id: "i1", boardId, email, role, invitedBy: "u1" }));
+    createInvite.mockReset().mockImplementation(async (boardId, email, role) => ({ invite: { $id: "i1", boardId, email, role, invitedBy: "u1" }, token: "t1" }));
+    sendMail.mockReset().mockResolvedValue(true);
 });
 
 describe("POST /api/board/[id]/invites", () => {
@@ -51,5 +55,20 @@ describe("POST /api/board/[id]/invites", () => {
         listBoardInvites.mockResolvedValue(Array(99).fill({}));
 
         expect(await (await invite("a@example.com")).json()).toEqual({ error: "board.memberLimit" });
+    });
+
+    it("mails a link to the invite page that carries the token", async () => {
+        await invite("a@example.com");
+
+        expect(sendMail.mock.lastCall?.[0]).toMatchObject({ to: "a@example.com", link: "http://localhost/invite/i1?token=t1", role: "viewer", boardTitle: "Pasta week" });
+    });
+
+    it("keeps the invite when the mail can't be sent", async () => {
+        sendMail.mockResolvedValue(false);
+
+        const response = await invite("a@example.com");
+
+        expect(response.status).toBe(201);
+        expect(await response.json()).toMatchObject({ invite: { $id: "i1" }, mailSent: false });
     });
 });
