@@ -2,15 +2,20 @@
   "emptyState": {
     "heading": "Wie kann ich dir heute behilflich sein?",
     "subtitle": "Nutze einen Befehl oder stelle eine Frage",
-    "disclaimer": "Nutri ist eine KI und kann Fehler machen. Für medizinische Ratschläge wenden Sie sich bitte an einen Experten."
+    "disclaimer": "Der Assistent ist eine KI und kann Fehler machen. Für medizinische Ratschläge wende dich bitte an einen Experten."
   },
   "input": {
     "placeholder": "Frag nach Ernährung, Mahlzeiten, Rezepten…"
   },
   "chat": {
-    "botName": "Nutri",
-    "thinking": "Nutri denkt nach...",
-    "exporting": "Versuche dein Rezept zu exportieren..."
+    "botName": "Assistent",
+    "thinking": "Der Assistent denkt nach...",
+    "thinkingLines": [
+      "Plündere deinen Kühlschrank…",
+      "Durchwühle das Gewürzregal…",
+      "Heize den Ofen vor…",
+      "Zähle Erbsen…"
+    ]
   },
   "models": {
     "noKeys": "Keine API-Keys konfiguriert. Füge einen in den Einstellungen hinzu.",
@@ -19,13 +24,104 @@
   },
   "actions": {
     "send": "Senden",
-    "export": "Exportieren",
-    "clearChat": "Chat leeren"
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "edit": "Bearbeiten",
+    "retry": "Erneut versuchen",
+    "openSettings": "Einstellungen öffnen"
+  },
+  "errors": {
+    "badKey": "Dein API-Key wurde abgelehnt. Prüfe ihn in den Einstellungen.",
+    "limit": "Limit erreicht. Warte kurz oder wechsle das Modell.",
+    "other": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+  },
+  "recipe": {
+    "servings": "{count} Portionen",
+    "save": "Rezept speichern",
+    "unsave": "Aus gespeicherten Rezepten entfernen",
+    "rename": "Rezeptname",
+    "fewerServings": "Weniger Portionen",
+    "moreServings": "Mehr Portionen",
+    "ingredients": "Zutaten",
+    "steps": "Zubereitung",
+    "nutrition": "Nährwerte",
+    "estimated": "Geschätzt pro Portion",
+    "minutes": "{count} Min.",
+    "kcal": "{count} kcal",
+    "grams": "{count} g",
+    "energy": "Energie",
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett",
+    "open": "Rezept öffnen",
+    "edit": "Rezept bearbeiten",
+    "cancel": "Abbrechen",
+    "saveChanges": "Speichern",
+    "newToast": "Neues Rezept",
+    "editToast": "Rezept bearbeiten",
+    "saveHint": "Gib einen Namen und mindestens eine Zutat an",
+    "unsavedChanges": "Ungespeicherte Änderungen",
+    "minutesLabel": "Zeit in Minuten",
+    "ingredientName": "Zutat",
+    "amount": "Menge",
+    "unit": "Einheit",
+    "note": "Notiz",
+    "piece": "Stück",
+    "pieces": "Stück",
+    "addIngredient": "Zutat hinzufügen",
+    "addStep": "Schritt hinzufügen",
+    "removeStep": "Schritt entfernen",
+    "stepPlaceholder": "Beschreibe diesen Schritt",
+    "stepLabel": "Schritt {count}",
+    "minutesUnit": "Min.",
+    "kcalUnit": "kcal",
+    "gramsUnit": "g",
+    "remove": "Entfernen",
+    "emptyHeading": "Kein Rezept geöffnet",
+    "emptySubtitle": "Wähle ein gespeichertes Rezept in der Seitenleiste oder leg ein neues an",
+    "addToBoard": "Zum Board hinzufügen",
+    "searchBoards": "Boards durchsuchen",
+    "noBoards": "Noch keine Boards",
+    "noBoardsFound": "Keine passenden Boards",
+    "addedToBoard": "Zu {board} hinzugefügt",
+    "openBoard": "Board öffnen",
+    "addFailed": "Rezept konnte nicht zum Board hinzugefügt werden"
+  },
+  "units": {
+    "g": { "one": "g", "other": "g" },
+    "kg": { "one": "kg", "other": "kg" },
+    "ml": { "one": "ml", "other": "ml" },
+    "l": { "one": "l", "other": "l" },
+    "tsp": { "one": "TL", "other": "TL" },
+    "tbsp": { "one": "EL", "other": "EL" },
+    "piece": { "one": "", "other": "" },
+    "clove": { "one": "Zehe", "other": "Zehen" },
+    "slice": { "one": "Scheibe", "other": "Scheiben" },
+    "pinch": { "one": "Prise", "other": "Prisen" },
+    "can": { "one": "Dose", "other": "Dosen" },
+    "bunch": { "one": "Bund", "other": "Bund" }
+  },
+  "sidebar": {
+    "newChat": "Neuer Chat",
+    "newRecipe": "Neues Rezept",
+    "chats": "Chats",
+    "recipes": "Rezepte",
+    "noChats": "Noch keine Chats",
+    "noRecipes": "Speichere ein Rezept aus einer Antwort",
+    "delete": "Löschen",
+    "undo": "Rückgängig",
+    "chatDeleted": "Chat gelöscht",
+    "recipeDeleted": "Rezept gelöscht"
+  },
+  "suggestions": {
+    "title": "Was du kochen kannst",
+    "missing": "Fehlt: {items}",
+    "ask": "Gib mir das Rezept für {name}."
   },
   "commands": {
-    "macros":   { "label": "Makros",           "paramHint": "[Gericht oder Zutaten]" },
-    "mealplan": { "label": "Mahlzeitenplan",   "paramHint": "[Tage] [Präferenz]" },
-    "recipe":   { "label": "Rezept",           "paramHint": "[Gericht oder Zutaten]" },
-    "leftovers":{ "label": "Reste",            "paramHint": "[Zutaten, die du hast]" }
+    "macros":   { "label": "Makros",         "paramHint": "[Gericht oder Zutaten]",  "prompt": "Berechne Kalorien und Makros für {input}." },
+    "mealplan": { "label": "Mahlzeitenplan", "paramHint": "[Tage] [Präferenz]",      "prompt": "Erstelle mir einen Mahlzeitenplan: {input}" },
+    "recipe":   { "label": "Rezept",         "paramHint": "[Gericht oder Zutaten]",  "prompt": "Gib mir ein Rezept für {input}." },
+    "leftovers":{ "label": "Reste",          "paramHint": "[Zutaten, die du hast]",  "prompt": "Was kann ich mit diesen Zutaten kochen: {input}?" }
   }
 }

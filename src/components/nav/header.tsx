@@ -193,11 +193,12 @@ function LanguageSelect() {
 
 interface HeaderProps {
     focus?: boolean
+    glass?: boolean
 }
 
 // the app header; focus mode (onboarding) keeps only the wordmark, a language picker and the account menu, because the nav links would bounce back anyway.
-export function Header({ focus = false }: HeaderProps) {
-    const scrolled = useScroll(10);
+export function Header({ focus = false, glass = false }: HeaderProps) {
+    const glassy = useScroll(10) || glass;
     const { current, loading, logout } = useAuth();
 
     const wordmark = (
@@ -211,7 +212,7 @@ export function Header({ focus = false }: HeaderProps) {
         <header
             className={cn(
                 "sticky top-0 z-40 w-full border-b border-transparent transition-all duration-300 ease-out",
-                scrolled
+                glassy
                     ? "border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50"
                     : "bg-transparent"
             )}

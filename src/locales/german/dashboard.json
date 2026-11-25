@@ -1,9 +1,8 @@
 {
   "subtitle": "Was kommt heute auf den Teller?",
   "tiles": {
-    "chat":    { "label": "Chat",    "description": "Frag Nutri alles über Lebensmittel, Makros und deine Ernährung" },
+    "chat":    { "label": "Chat",    "description": "Frag den Assistenten alles über Lebensmittel, Makros und deine Ernährung" },
     "map":     { "label": "Karte",   "description": "Finde Supermärkte und unabhängige Händler in deiner Nähe" },
-    "boards":  { "label": "Boards",  "description": "Organisiert eure Einkäufe gemeinsam in Echtzeit" },
-    "recipes": { "label": "Rezepte", "description": "Speichere und verwalte deine eigenen Rezepte" }
+    "boards":  { "label": "Boards",  "description": "Organisiert eure Einkäufe gemeinsam in Echtzeit" }
   }
 }

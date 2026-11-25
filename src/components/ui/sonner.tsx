@@ -15,11 +15,14 @@ function ToastIcon({ d, className }: { d: string; className: string }) {
   )
 }
 
+// also used by toasts that render their own cancel button (sonner skips a plain cancel on a non-dismissible toast)
+export const toastCancelButtonClass = "h-7 shrink-0 cursor-pointer rounded-lg px-3 text-[length:var(--fs-body-compact,12px)] text-muted-foreground transition-colors duration-80 hover:bg-hover hover:text-foreground"
+
 const enter = String(springEasing(spring.moderate.duration, spring.moderate.bounce))
 const exit = String(springEasing(spring.moderate.exit.duration, spring.moderate.bounce))
 
 // the app's toasts: sonner's own look switched off for one raised paper card per toast, the kind told only by a tinted icon of our own (brand green, brand red, brand amber), action buttons in the ff tertiary style, and sonner's slide timed on the moderate spring through --toast-enter / --toast-exit (globals.css).
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ style, ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
 
   return (
@@ -44,16 +47,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
           actionButton: [
             "ml-auto h-7 shrink-0 cursor-pointer rounded-lg px-3 whitespace-nowrap outline-none",
             "text-[length:var(--fs-body-compact,12px)] leading-[var(--lh-body-compact,18px)] font-medium text-foreground",
-            "shadow-[0_0_0_1px_var(--border)] transition-colors duration-80 hover:bg-hover active:bg-active",
+            "bg-[var(--tint)] transition-colors duration-80 hover:bg-[var(--tint-hover)] active:bg-[var(--tint)]",
             "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
           ].join(" "),
-          cancelButton: "h-7 shrink-0 cursor-pointer rounded-lg px-3 text-[length:var(--fs-body-compact,12px)] text-muted-foreground transition-colors duration-80 hover:bg-hover hover:text-foreground",
+          cancelButton: toastCancelButtonClass,
         },
       }}
       style={
         {
           "--toast-enter": enter,
           "--toast-exit": exit,
+          ...style,
         } as React.CSSProperties
       }
       {...props}

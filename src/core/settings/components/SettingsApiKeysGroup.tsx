@@ -193,9 +193,7 @@ export function SettingsApiKeysGroup() {
     const apiKeysItems = Object.entries(apiKeys) as [LLMProvider, string][];
 
     const {
-        requireLocalStorageNotification,
         settingSavedNotification,
-        errorNotification,
         apiKeyValidationNotification,
     } = useNotification();
 
@@ -211,20 +209,14 @@ export function SettingsApiKeysGroup() {
     };
 
     const handleAddKey = () => {
-        if (!requireLocalStorageNotification()) return;
         const provider = detectProvider(newAPIKey);
         if (provider === null) return;
 
         const isReplace = !!apiKeys[provider];
         clearValidationState(provider);
-        const saved = setAPIKey(provider, newAPIKey);
-        if (saved) {
-            settingSavedNotification(isReplace ? "Replaced the existing key." : "Saved successfully.");
-            // Validate the freshly saved key right away — badge appears on the list item
-            void handleValidate(newAPIKey, provider);
-        } else {
-            errorNotification("Failed to save API key — storage permission was denied.");
-        }
+        setAPIKey(provider, newAPIKey);
+        settingSavedNotification(isReplace ? "Replaced the existing key." : "Saved successfully.");
+        void handleValidate(newAPIKey, provider);
         setNewAPIKey("");
     };
 
