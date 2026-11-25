@@ -247,7 +247,9 @@
         "nutree_settings": "Deine Einstellungen",
         "nutree_user": "Dein Profil",
         "nutree_map": "Standorteinstellungen und gespeicherte Supermärkte",
-        "nutree_api_keys": "Deine API-Keys für KI-Anbieter"
+        "nutree_api_keys": "Deine API-Keys für KI-Anbieter",
+        "nutree_chat": "Dein Chatverlauf",
+        "nutree_recipes": "Deine gespeicherten Rezepte"
       },
       "deleteAll": {
         "title": "Lokale Daten löschen",

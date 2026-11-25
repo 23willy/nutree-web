@@ -26,7 +26,7 @@
       },
       "what-can-ai-do": {
         "question": "Was kann die KI für mich tun?",
-        "answer": "Nutri kann Rezepte basierend auf deinen vorhandenen Zutaten erstellen, Ernährungsfragen beantworten, dir bei der Wochenplanung helfen und Einkaufslisten erstellen. Alles in einer natürlichen Chat-Oberfläche."
+        "answer": "Der Assistent kann Rezepte basierend auf deinen vorhandenen Zutaten erstellen, Ernährungsfragen beantworten, dir bei der Wochenplanung helfen und Einkaufslisten erstellen. Alles in einer natürlichen Chat-Oberfläche."
       },
       "how-to-get-an-api-key": {
         "question": "Wie bekomme ich einen API-Key?",

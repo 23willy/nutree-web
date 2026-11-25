@@ -1,7 +1,7 @@
 export const AUTH_COOKIE = "auth_session";
 export const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-export const PROTECTED_ROUTES = ["/dashboard", "/chat", "/map", "/boards", "/board", "/recipes", "/profile"];
+export const PROTECTED_ROUTES = ["/dashboard", "/chat", "/recipes", "/map", "/boards", "/board", "/profile"];
 export const ONBOARDING_ROUTES = ["/onboarding"];
 export const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
