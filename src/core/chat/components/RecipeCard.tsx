@@ -20,9 +20,9 @@ function blurOnEnter(event: KeyboardEvent<HTMLInputElement>) {
     }
 }
 
-type UnitLabels = Record<string, { one: string; other: string }>;
+export type UnitLabels = Record<string, { one: string; other: string }>;
 
-function unitLabel(unit: string, amount: number | null, units: UnitLabels): string {
+export function unitLabel(unit: string, amount: number | null, units: UnitLabels): string {
     const labels = units[unit];
 
     if (!labels) {
@@ -32,6 +32,19 @@ function unitLabel(unit: string, amount: number | null, units: UnitLabels): stri
         return labels.one;
     }
     return labels.other;
+}
+
+// the recipe page always names the unit, also where the piece unit has no label of its own ("4 pieces", not "4")
+export function pageUnitLabel(unit: string, amount: number | null, units: UnitLabels, pieces: { one: string; other: string }): string {
+    const label = unitLabel(unit, amount, units);
+
+    if (label !== "") {
+        return label;
+    }
+    if (amount === 1) {
+        return pieces.one;
+    }
+    return pieces.other;
 }
 
 export function formatAmount({ amount, unit }: ChatIngredient, units: UnitLabels): string {
@@ -63,10 +76,11 @@ type IngredientRowProps = {
     index: number;
     registerItem: RegisterItem;
     lineHidden: boolean;
+    amountFirst: boolean;
 };
 
-function IngredientRow({ ingredient, index, registerItem, lineHidden }: IngredientRowProps) {
-    const { translations } = useTranslation("chat");
+function IngredientRow({ ingredient, index, registerItem, lineHidden, amountFirst }: IngredientRowProps) {
+    const { t, translations } = useTranslation("chat");
     const ref = useRef<HTMLLIElement>(null);
     useRegisterFluidHoverItem(registerItem, index, ref);
 
@@ -76,22 +90,49 @@ function IngredientRow({ ingredient, index, registerItem, lineHidden }: Ingredie
             className={cn(
                 typeClass("body"),
                 "relative flex min-h-8 items-center justify-between gap-3 border-b border-active px-2 py-1 transition-colors duration-80 last:border-b-0",
+                amountFirst && "col-span-2 grid grid-cols-subgrid justify-normal gap-x-6",
                 lineHidden && "border-transparent"
             )}
         >
+            {amountFirst && (
+                <span className="flex gap-1 text-muted-foreground">
+                    {ingredient.amount !== null && <span className="tabular-nums">{ingredient.amount}</span>}
+                    <span>{pageUnitLabel(ingredient.unit, ingredient.amount, translations.units, { one: t("recipe.piece"), other: t("recipe.pieces") })}</span>
+                </span>
+            )}
             <span>
                 {ingredient.name}
-                {ingredient.extra && <span className="text-muted-foreground">, {ingredient.extra}</span>}
+                {ingredient.extra && <span className="text-muted-foreground">,<span className="ml-2">{ingredient.extra}</span></span>}
             </span>
-            <span className="text-muted-foreground tabular-nums">{formatAmount(ingredient, translations.units)}</span>
+            {!amountFirst && <span className="text-muted-foreground tabular-nums">{formatAmount(ingredient, translations.units)}</span>}
         </li>
+    );
+}
+
+// amountFirst (recipe page) puts the amount in a fixed column before the name, so the page and its editor line up
+export function IngredientList({ ingredients, amountFirst = false, className }: { ingredients: ChatIngredient[]; amountFirst?: boolean; className?: string }) {
+    const listRef = useRef<HTMLUListElement>(null);
+    const hover = useFluidHover(listRef, { gapClick: false });
+
+    return (
+        <ul ref={listRef} {...hover.handlers} className={cn("relative -mx-2 flex flex-col", amountFirst && "grid grid-cols-[6rem_minmax(0,1fr)]", className)}>
+            <FluidHoverHighlight hover={hover} className="rounded-sm"></FluidHoverHighlight>
+            {ingredients.map((ingredient, index) => (
+                <IngredientRow
+                    key={index}
+                    ingredient={ingredient}
+                    index={index}
+                    registerItem={hover.registerItem}
+                    lineHidden={hover.activeIndex === index || hover.activeIndex === index + 1}
+                    amountFirst={amountFirst}
+                ></IngredientRow>
+            ))}
+        </ul>
     );
 }
 
 export function RecipeCard({ recipe, messageId }: { recipe: ChatRecipe; messageId: string }) {
     const { t } = useTranslation("chat");
-    const listRef = useRef<HTMLUListElement>(null);
-    const hover = useFluidHover(listRef, { gapClick: false });
 
     const savedRecipe = useRecipeStore((state) => state.recipes.find((item) => item.id === messageId));
     const saveRecipe = useRecipeStore((state) => state.saveRecipe);
@@ -139,18 +180,7 @@ export function RecipeCard({ recipe, messageId }: { recipe: ChatRecipe; messageI
                     <SaveButton saved={savedRecipe !== undefined} onToggle={toggleSaved} />
                 </div>
             </div>
-            <ul ref={listRef} {...hover.handlers} className="relative -mx-2 mt-2 flex flex-col">
-                <FluidHoverHighlight hover={hover} className="rounded-sm" />
-                {recipe.ingredients.map((ingredient, index) => (
-                    <IngredientRow
-                        key={index}
-                        ingredient={ingredient}
-                        index={index}
-                        registerItem={hover.registerItem}
-                        lineHidden={hover.activeIndex === index || hover.activeIndex === index + 1}
-                    />
-                ))}
-            </ul>
+            <IngredientList ingredients={recipe.ingredients} className="mt-2"></IngredientList>
         </div>
     );
 }

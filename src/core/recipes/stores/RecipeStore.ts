@@ -8,14 +8,20 @@ import { STORAGE_KEYS } from "@/lib/storageKeys";
 import { ChatRecipe } from "@/core/chat/chat.schema";
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
 
+// the ?id= value that opens an empty editor for a new recipe
+export const NEW_RECIPE_ID = "new";
+
 export interface Recipe extends ChatRecipe {
     id: string;
+    savedAt?: number;
 }
 
 interface RecipeStoreState {
     recipes: Recipe[];
 
     saveRecipe: (id: string, recipe: ChatRecipe) => void;
+    createRecipe: (recipe: ChatRecipe) => string;
+    updateRecipe: (id: string, recipe: ChatRecipe) => void;
     removeRecipe: (id: string) => void;
     restoreRecipe: (recipe: Recipe, index: number) => void;
     renameRecipe: (id: string, name: string) => void;
@@ -28,7 +34,15 @@ export const useRecipeStore = create<RecipeStoreState>()(persist((set, get) => (
     recipes: [],
 
     saveRecipe: (id, recipe) => {
-        set({ recipes: [{ ...recipe, id }, ...get().recipes] });
+        set({ recipes: [{ ...recipe, id, savedAt: Date.now() }, ...get().recipes] });
+    },
+    createRecipe: (recipe) => {
+        const id = crypto.randomUUID();
+        set({ recipes: [{ ...recipe, id, savedAt: Date.now() }, ...get().recipes] });
+        return id;
+    },
+    updateRecipe: (id, recipe) => {
+        set({ recipes: get().recipes.map((saved) => (saved.id === id ? { ...saved, ...recipe } : saved)) });
     },
     removeRecipe: (id) => {
         set({ recipes: get().recipes.filter((recipe) => recipe.id !== id) });

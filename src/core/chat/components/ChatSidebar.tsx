@@ -1,5 +1,6 @@
-import { useState, type KeyboardEvent, type MouseEvent } from "react";
-import { CookingPot, FolderInput, Minus, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
+import { Suspense, useRef, useState, type MouseEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CookingPot, Maximize2, Minus, Plus, Trash2, type LucideIcon } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
@@ -23,12 +24,13 @@ import { Tooltip, TooltipGroup } from "@/components/ui/tooltip";
 import { useTouchPrimary } from "@/hooks/use-touch-primary";
 import { useMounted } from "@/hooks/useMounted";
 import { typeClass } from "@/lib/type-scale";
-import { fieldTouchClass } from "@/lib/size-context";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useRoutePathname, useTranslation } from "@/core/settings/hooks/useTranslation";
 import { Chat, useChatStore } from "@/core/chat/stores/ChatStore";
-import { Recipe, useRecipeStore } from "@/core/recipes/stores/RecipeStore";
+import { NEW_RECIPE_ID, Recipe, useRecipeStore } from "@/core/recipes/stores/RecipeStore";
+import { useReorderGlide } from "@/core/content/components/ContentSidebar";
 import { ChatIngredient } from "@/core/chat/chat.schema";
 import { formatAmount } from "@/core/chat/components/RecipeCard";
+import { AddToBoardMenu } from "@/core/recipes/components/AddToBoardMenu";
 
 function chatTitle(chat: Chat): string {
     return chat.messages.at(0)?.text ?? "";
@@ -53,50 +55,13 @@ type IconButtonProps = {
     onClick?: () => void;
 };
 
-function IconButton({ label, icon: Icon, disabled, onClick }: IconButtonProps) {
+export function IconButton({ label, icon: Icon, disabled, onClick }: IconButtonProps) {
     return (
         <Tooltip content={label}>
-            <Button variant="ghost" size="icon-compact" aria-label={label} disabled={disabled} onClick={onClick}>
+            <Button type="button" variant="ghost" size="icon-compact" aria-label={label} disabled={disabled} onClick={onClick}>
                 <Icon />
             </Button>
         </Tooltip>
-    );
-}
-
-function RenameField({ recipe, onDone }: { recipe: Recipe; onDone: () => void }) {
-    const { t } = useTranslation("chat");
-    const renameRecipe = useRecipeStore((state) => state.renameRecipe);
-    const [name, setName] = useState(recipe.name);
-
-    function save() {
-        const trimmed = name.trim();
-
-        if (trimmed !== "") {
-            renameRecipe(recipe.id, trimmed);
-        }
-        onDone();
-    }
-
-    function handleKey(event: KeyboardEvent<HTMLInputElement>) {
-        if (event.key === "Enter") {
-            save();
-        }
-        if (event.key === "Escape") {
-            onDone();
-        }
-    }
-
-    return (
-        <input
-            autoFocus
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            onFocus={(event) => event.currentTarget.select()}
-            onBlur={save}
-            onKeyDown={handleKey}
-            aria-label={t("recipe.rename")}
-            className={cn(typeClass("body"), fieldTouchClass, "h-8 w-full rounded-lg bg-hover px-2 outline-none")}
-        />
     );
 }
 
@@ -117,7 +82,7 @@ function IngredientRow({ ingredient }: { ingredient: ChatIngredient }) {
     );
 }
 
-function scaledAmount(amount: number | null, factor: number): number | null {
+export function scaledAmount(amount: number | null, factor: number): number | null {
     if (amount === null) {
         return null;
     }
@@ -144,7 +109,7 @@ function StepButton({ label, icon: Icon, disabled, onClick }: IconButtonProps) {
     );
 }
 
-function ServingsStepper({ servings, onChange }: { servings: number; onChange: (servings: number) => void }) {
+export function ServingsStepper({ servings, onChange }: { servings: number; onChange: (servings: number) => void }) {
     const { t } = useTranslation("chat");
 
     return (
@@ -159,7 +124,7 @@ function ServingsStepper({ servings, onChange }: { servings: number; onChange: (
     );
 }
 
-function RecipeDetails({ recipe, onRename }: { recipe: Recipe; onRename: () => void }) {
+function RecipeDetails({ recipe, onOpen }: { recipe: Recipe; onOpen: () => void }) {
     const { t } = useTranslation("chat");
     const [servings, setServings] = useState(recipe.servings);
     const factor = servings / recipe.servings;
@@ -178,8 +143,8 @@ function RecipeDetails({ recipe, onRename }: { recipe: Recipe; onRename: () => v
                     <div className="flex h-8 items-center justify-between pr-1 pl-1">
                         <ServingsStepper servings={servings} onChange={setServings} />
                         <div className="flex items-center">
-                            <IconButton label={t("sidebar.rename")} icon={Pencil} onClick={onRename} />
-                            <IconButton label={t("recipe.addToBoard")} icon={FolderInput} />
+                            <AddToBoardMenu recipe={recipe} servings={servings}></AddToBoardMenu>
+                            <IconButton label={t("recipe.open")} icon={Maximize2} onClick={onOpen}></IconButton>
                         </div>
                     </div>
                 </TooltipGroup>
@@ -197,6 +162,91 @@ export function ChatSidebarTrigger() {
     return <SidebarTrigger className="absolute top-15 left-2 z-30 bg-background/70 backdrop-blur-xl" />;
 }
 
+export function useRemoveRecipe() {
+    const { t } = useTranslation("chat");
+    const router = useRouter();
+    const recipes = useRecipeStore((state) => state.recipes);
+    const removeRecipe = useRecipeStore((state) => state.removeRecipe);
+    const restoreRecipe = useRecipeStore((state) => state.restoreRecipe);
+
+    return function remove(recipe: Recipe, wasOpen: boolean) {
+        const index = recipes.indexOf(recipe);
+
+        function undo() {
+            restoreRecipe(recipe, index);
+            if (wasOpen) {
+                router.replace("/recipes?id=" + recipe.id);
+            }
+        }
+
+        removeRecipe(recipe.id);
+        if (wasOpen) {
+            router.replace("/recipes");
+        }
+        toast(t("sidebar.recipeDeleted"), { action: { label: t("sidebar.undo"), onClick: undo } });
+    };
+}
+
+function RecipeRows() {
+    const { t } = useTranslation("chat");
+    const { setOpenMobile } = useSidebar();
+    const router = useRouter();
+    const touch = useTouchPrimary();
+    const mounted = useMounted();
+    const activeId = useSearchParams().get("id");
+    const onRecipesPage = useRoutePathname() === "/recipes";
+
+    const recipes = useRecipeStore((state) => state.recipes);
+    const remove = useRemoveRecipe();
+
+    const [openRecipeId, setOpenRecipeId] = useState<string | null>(null);
+
+    function toggleRecipe(id: string) {
+        setOpenRecipeId(openRecipeId === id ? null : id);
+    }
+
+    function openRecipe(id: string) {
+        router.push("/recipes?id=" + id);
+        setOpenMobile(false);
+    }
+
+    return (
+        <>
+            {mounted && recipes.length === 0 && <EmptyLine text={t("sidebar.noRecipes")} />}
+            <SidebarMenu>
+                {!mounted && <LoadingRows count={2} />}
+                {recipes.map((recipe) => {
+                    if (onRecipesPage) {
+                        return (
+                            <SidebarMenuItem key={recipe.id}>
+                                <SidebarMenuButton isActive={recipe.id === activeId} onClick={() => openRecipe(recipe.id)}>
+                                    {recipe.name}
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        );
+                    }
+
+                    const open = recipe.id === openRecipeId;
+
+                    return (
+                        <SidebarMenuItem key={recipe.id}>
+                            <SidebarMenuButton isActive={recipe.id === activeId} aria-expanded={open} onClick={() => toggleRecipe(recipe.id)}>
+                                {recipe.name}
+                            </SidebarMenuButton>
+                            <SidebarMenuAction showOnHover={!touch} aria-label={t("sidebar.delete")} onClick={() => remove(recipe, recipe.id === activeId)}>
+                                <Trash2 />
+                            </SidebarMenuAction>
+                            <SidebarMenuSub open={open} className="ml-0 border-l-0 pl-0" onMouseMove={keepHighlightOnRecipe}>
+                                <RecipeDetails recipe={recipe} onOpen={() => openRecipe(recipe.id)}></RecipeDetails>
+                            </SidebarMenuSub>
+                        </SidebarMenuItem>
+                    );
+                })}
+            </SidebarMenu>
+        </>
+    );
+}
+
 export function ChatSidebar() {
     const { t } = useTranslation("chat");
     const { setOpenMobile } = useSidebar();
@@ -210,25 +260,35 @@ export function ChatSidebar() {
     const deleteChat = useChatStore((state) => state.deleteChat);
     const restoreChat = useChatStore((state) => state.restoreChat);
 
-    const recipes = useRecipeStore((state) => state.recipes);
-    const removeRecipe = useRecipeStore((state) => state.removeRecipe);
-    const restoreRecipe = useRecipeStore((state) => state.restoreRecipe);
+    const router = useRouter();
+    const pathname = useRoutePathname();
+    const onChatPage = pathname === "/chat";
+    const recipesFirst = pathname === "/recipes";
 
-    const [openRecipeId, setOpenRecipeId] = useState<string | null>(null);
-    const [renamingId, setRenamingId] = useState<string | null>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    useReorderGlide(contentRef, pathname);
+
+    function goToChat() {
+        if (!onChatPage) {
+            router.push("/chat");
+        }
+    }
 
     function startChat() {
         newChat();
+        goToChat();
+        setOpenMobile(false);
+    }
+
+    function startRecipe() {
+        router.push("/recipes?id=" + NEW_RECIPE_ID);
         setOpenMobile(false);
     }
 
     function showChat(id: string) {
         openChat(id);
+        goToChat();
         setOpenMobile(false);
-    }
-
-    function toggleRecipe(id: string) {
-        setOpenRecipeId(openRecipeId === id ? null : id);
     }
 
     function removeChat(chat: Chat) {
@@ -246,74 +306,52 @@ export function ChatSidebar() {
         toast(t("sidebar.chatDeleted"), { action: { label: t("sidebar.undo"), onClick: undo } });
     }
 
-    function removeSavedRecipe(recipe: Recipe) {
-        const index = recipes.indexOf(recipe);
+    const chatGroup = (
+        <SidebarGroup key="chats" data-glide="chats" collapsible>
+            <SidebarGroupLabel>{t("sidebar.chats")}</SidebarGroupLabel>
+            {mounted && chats.length === 0 && <EmptyLine text={t("sidebar.noChats")}></EmptyLine>}
+            <SidebarMenu>
+                {!mounted && <LoadingRows count={3}></LoadingRows>}
+                {chats.map((chat) => (
+                    <SidebarMenuItem key={chat.id}>
+                        <SidebarMenuButton isActive={onChatPage && chat.id === activeChatId} onClick={() => showChat(chat.id)}>
+                            {chatTitle(chat)}
+                        </SidebarMenuButton>
+                        {onChatPage && (
+                            <SidebarMenuAction showOnHover={!touch} aria-label={t("sidebar.delete")} onClick={() => removeChat(chat)}>
+                                <Trash2></Trash2>
+                            </SidebarMenuAction>
+                        )}
+                    </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
+        </SidebarGroup>
+    );
 
-        function undo() {
-            restoreRecipe(recipe, index);
-        }
+    const recipeGroup = (
+        <SidebarGroup key="recipes" data-glide="recipes" collapsible>
+            <SidebarGroupLabel>{t("sidebar.recipes")}</SidebarGroupLabel>
+            <Suspense fallback={<SidebarMenu><LoadingRows count={2}></LoadingRows></SidebarMenu>}>
+                <RecipeRows></RecipeRows>
+            </Suspense>
+        </SidebarGroup>
+    );
 
-        removeRecipe(recipe.id);
-        toast(t("sidebar.recipeDeleted"), { action: { label: t("sidebar.undo"), onClick: undo } });
-    }
+    const groups = recipesFirst ? [recipeGroup, chatGroup] : [chatGroup, recipeGroup];
 
     return (
         <Sidebar className="top-14 h-[calc(100svh-3.5rem)] bg-surface-0">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton icon={Plus} onClick={startChat}>{t("sidebar.newChat")}</SidebarMenuButton>
+                        {recipesFirst && <SidebarMenuButton icon={Plus} onClick={startRecipe}>{t("sidebar.newRecipe")}</SidebarMenuButton>}
+                        {!recipesFirst && <SidebarMenuButton icon={Plus} onClick={startChat}>{t("sidebar.newChat")}</SidebarMenuButton>}
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
-                <SidebarGroup collapsible>
-                    <SidebarGroupLabel>{t("sidebar.chats")}</SidebarGroupLabel>
-                    {mounted && chats.length === 0 && <EmptyLine text={t("sidebar.noChats")} />}
-                    <SidebarMenu>
-                        {!mounted && <LoadingRows count={3} />}
-                        {chats.map((chat) => (
-                            <SidebarMenuItem key={chat.id}>
-                                <SidebarMenuButton isActive={chat.id === activeChatId} onClick={() => showChat(chat.id)}>
-                                    {chatTitle(chat)}
-                                </SidebarMenuButton>
-                                <SidebarMenuAction showOnHover={!touch} aria-label={t("sidebar.delete")} onClick={() => removeChat(chat)}>
-                                    <Trash2 />
-                                </SidebarMenuAction>
-                            </SidebarMenuItem>
-                        ))}
-                    </SidebarMenu>
-                </SidebarGroup>
-
-                <SidebarGroup collapsible>
-                    <SidebarGroupLabel>{t("sidebar.recipes")}</SidebarGroupLabel>
-                    {mounted && recipes.length === 0 && <EmptyLine text={t("sidebar.noRecipes")} />}
-                    <SidebarMenu>
-                        {!mounted && <LoadingRows count={2} />}
-                        {recipes.map((recipe) => {
-                            const open = recipe.id === openRecipeId;
-
-                            return (
-                                <SidebarMenuItem key={recipe.id}>
-                                    {recipe.id === renamingId ? (
-                                        <RenameField recipe={recipe} onDone={() => setRenamingId(null)} />
-                                    ) : (
-                                        <SidebarMenuButton aria-expanded={open} onClick={() => toggleRecipe(recipe.id)}>
-                                            {recipe.name}
-                                        </SidebarMenuButton>
-                                    )}
-                                    <SidebarMenuAction showOnHover={!touch} aria-label={t("sidebar.delete")} onClick={() => removeSavedRecipe(recipe)}>
-                                        <Trash2 />
-                                    </SidebarMenuAction>
-                                    <SidebarMenuSub open={open} className="ml-0 border-l-0 pl-0" onMouseMove={keepHighlightOnRecipe}>
-                                        <RecipeDetails recipe={recipe} onRename={() => setRenamingId(recipe.id)} />
-                                    </SidebarMenuSub>
-                                </SidebarMenuItem>
-                            );
-                        })}
-                    </SidebarMenu>
-                </SidebarGroup>
+            <SidebarContent ref={contentRef}>
+                {groups}
             </SidebarContent>
         </Sidebar>
     );

@@ -7,7 +7,7 @@ const { levels } = step3Goals.foodPreferences;
 
 const REPLY_RULES = [
     "Write your answer in the text field as markdown. Separate every paragraph and every list item with a line break (\\n) and leave an empty line before a list.",
-    "When you give a recipe, also fill the recipe field: amounts as numbers with one of the allowed units (\"piece\" for things you count, like eggs), ingredient names as plain English base ingredients (\"tomato\", not \"2 ripe tomatoes\"). Cooking steps stay in the text.",
+    "When you give a recipe, also fill the recipe field: amounts as numbers with one of the allowed units (\"piece\" for things you count, like eggs), ingredient names as plain English base ingredients (\"tomato\", not \"2 ripe tomatoes\"). Write the cooking steps in the text as usual and also put them into steps, one step per item without numbering. Fill minutes with the total time and nutrition with your estimate per serving.",
     "When the user asks what to cook, fill suggestions with up to 3 dishes, why each fits, and the ingredients that are missing."
 ];
 
