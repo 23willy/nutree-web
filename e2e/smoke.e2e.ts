@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("a signed-out visitor on a protected page lands on the login page", async ({ page }) => {
+test("a signed-out visitor on a protected page lands on the login page, with the page as next", async ({ page }) => {
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
 });
 
 test("the login page shows the password field", async ({ page }) => {

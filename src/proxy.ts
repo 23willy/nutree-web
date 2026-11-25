@@ -1,34 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/core/auth/auth.constants";
-import { STORAGE_KEYS } from "@/lib/storageKeys";
+import { LOCALE_META, preferredLanguage } from "@/locales/registry";
 
 const SUPPORTED_LANGUAGES = ["en", "de"];
-const DEFAULT_LANGUAGE = "en";
 
 function languageInPath(pathname: string): string | undefined {
     const firstSegment = pathname.split("/")[1];
 
     return SUPPORTED_LANGUAGES.includes(firstSegment) ? firstSegment : undefined;
-}
-
-function preferredLanguage(request: NextRequest): string {
-    const picked = request.cookies.get(STORAGE_KEYS.language)?.value;
-
-    if (picked && SUPPORTED_LANGUAGES.includes(picked)) {
-        return picked;
-    }
-
-    const browserLanguages = request.headers.get("accept-language")?.split(",") ?? [];
-
-    for (const entry of browserLanguages) {
-        const language = entry.trim().slice(0,2).toLowerCase();
-
-        if (SUPPORTED_LANGUAGES.includes(language)) {
-            return language;
-        }
-    }
-
-    return DEFAULT_LANGUAGE;
 }
 
 // extract just the origin from the appwrite endpoint env var
@@ -82,6 +61,14 @@ function contentSecurityPolicy(nonce: string): string {
     ].join("; ");
 }
 
+function redirectWithNext(request: NextRequest, pathname: string, next: string): NextResponse {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    url.search = "";
+    url.searchParams.set("next", next);
+    return NextResponse.redirect(url);
+}
+
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
@@ -113,7 +100,7 @@ export function proxy(request: NextRequest) {
 
     // not logged in → login
     if ((isProtectedRoute || isOnboardingRoute) && !session) {
-        return NextResponse.redirect(new URL("/login", request.url));
+        return redirectWithNext(request, "/login", pathname + request.nextUrl.search);
     }
 
     // logged in, onboarding done, tries to re-enter onboarding → dashboard
@@ -123,7 +110,7 @@ export function proxy(request: NextRequest) {
 
     // logged in, onboarding not done, tries to access dashboard → onboarding
     if (isProtectedRoute && session && !onboardingComplete) {
-        return NextResponse.redirect(new URL("/onboarding", request.url));
+        return redirectWithNext(request, "/onboarding", pathname + request.nextUrl.search);
     }
 
     // logged in, tries to access auth route → dashboard or onboarding
@@ -140,7 +127,7 @@ export function proxy(request: NextRequest) {
     requestHeaders.set("Content-Security-Policy", policy);
 
     const localizedUrl = request.nextUrl.clone();
-    localizedUrl.pathname = "/" + preferredLanguage(request) + pathname;
+    localizedUrl.pathname = "/" + LOCALE_META[preferredLanguage(request)].tag + pathname;
 
     const response = NextResponse.rewrite(localizedUrl, { request: { headers: requestHeaders } });
     response.headers.set("Content-Security-Policy", policy);

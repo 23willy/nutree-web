@@ -5,6 +5,7 @@ import {
     AUTH_COOKIE,
     AUTH_COOKIE_OPTIONS,
 } from "@/core/auth/appwrite.server";
+import {safeNext} from "@/core/auth/auth.constants";
 
 // Appwrite redirects here after createOAuth2Token completes, with ?userId=...&secret=...
 export async function GET(request: NextRequest) {
@@ -20,7 +21,8 @@ export async function GET(request: NextRequest) {
         const session = await createPublicAccount().createSession(userId, secret);
         await createSessionAccount(session.secret).get(); // verify session is valid
 
-        const response = NextResponse.redirect(new URL("/dashboard", request.url));
+        const next = safeNext(searchParams.get("next")) ?? "/dashboard";
+        const response = NextResponse.redirect(new URL(next, request.url));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
         return response;
     } catch (error) {

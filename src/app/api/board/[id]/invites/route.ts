@@ -1,13 +1,16 @@
 import {NextRequest, NextResponse} from "next/server";
 import {Query} from "node-appwrite";
 import {createServerUsers} from "@/core/auth/appwrite.server";
-import {parseId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
+import {parseId, requireBoardAccess, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
 import {MAX_MEMBERS} from "@/board/types";
-import {getMembership, listMembers} from "@/board/membership.server";
-import {createInvite, deleteExpiredInvites, listBoardInvites} from "@/board/invites.server";
+import {accountName, getMembership, listMembers} from "@/board/membership.server";
+import {createInvite, deleteExpiredInvites, inviteMail, listBoardInvites} from "@/board/invites.server";
 import {BoardError, boardErrorResponse} from "@/board/errors";
 import {inviteSchema} from "@/board/board.schemas";
 import {boardRateLimit} from "@/board/rateLimit.server";
+import {sendMail} from "@/core/mail/mail.server";
+import {preferredLanguage} from "@/locales/registry";
+import {serverEnv} from "@/core/auth/env.server";
 
 const INVITE_LIMIT = 10;
 const INVITE_WINDOW_MS = 60 * 60 * 1000;
@@ -42,7 +45,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/boa
         const boardId = parseId((await context.params).id);
         const user = await requireSessionUser();
 
-        await requireBoardRole(boardId, user.$id, "owner");
+        const { board } = await requireBoardAccess(boardId, user.$id, "owner");
 
         const body = await request.json().catch(() => null);
         const parsed = inviteSchema.safeParse(body);
@@ -77,9 +80,21 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/boa
             throw new BoardError(409, "board.memberLimit");
         }
 
-        const invite = await createInvite(boardId, email, role, user.$id);
+        const { invite, token } = await createInvite(boardId, email, role, user.$id);
 
-        return NextResponse.json(invite, { status: 201 });
+        const link = new URL("/invite/" + invite.$id, serverEnv.APP_URL);
+        link.searchParams.set("token", token);
+
+        const mailSent = await sendMail(await inviteMail({
+            to: email,
+            link: link.toString(),
+            inviter: accountName(user),
+            role,
+            boardTitle: board.title,
+            locale: preferredLanguage(request)
+        }));
+
+        return NextResponse.json({ invite, mailSent }, { status: 201 });
 
     } catch (error) {
         return boardErrorResponse(error);
