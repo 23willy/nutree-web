@@ -1,23 +1,14 @@
-import { detectProvider } from "./detectProvider";
+import { providerForKey } from "./detectProvider";
+import { ProviderConfig } from "@/core/llm/llmClient";
 
 type APIKeyResult = {
     key: string;
-    provider: ReturnType<typeof detectProvider>;
+    provider: ProviderConfig | null;
     valid: boolean;
 }
 
-const MIN_LENGTHS: Record<string, number> = {
-    openRouter: 60,
-    googleGemini: 30,
-}
-
-const MAX_LENGTHS: Record<string, number> = {
-    openRouter: 100,
-    googleGemini: 55,
-}
-
 export function checkApiKey(apiKey: string): APIKeyResult {
-    const provider = detectProvider(apiKey);
+    const provider = providerForKey(apiKey);
 
     if (!provider) {
         return {
@@ -27,10 +18,7 @@ export function checkApiKey(apiKey: string): APIKeyResult {
         };
     }
 
-    const minLength = MIN_LENGTHS[provider];
-    const maxLength = MAX_LENGTHS[provider];
-
-    const valid = apiKey.length >= minLength && apiKey.length <= maxLength;
+    const valid = apiKey.length >= provider.keyLength.min && apiKey.length <= provider.keyLength.max;
 
     return {
         key: apiKey,

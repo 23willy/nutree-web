@@ -24,7 +24,7 @@ function ActionButton({ onClick, children, label }: ActionButtonProps) {
     )
 }
 
-export function CopyAction({ text }: { text: string }) {
+export function CopyAction({ text, onCopy }: { text: string; onCopy?: () => void }) {
     const { t } = useTranslation("chat");
     const [copied, setCopied] = useState(false);
 
@@ -40,6 +40,7 @@ export function CopyAction({ text }: { text: string }) {
         try {
             await navigator.clipboard.writeText(text);
             setCopied(true);
+            onCopy?.();
         } catch {
             setCopied(false);
         }

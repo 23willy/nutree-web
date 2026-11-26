@@ -60,6 +60,7 @@ const DATA_GROUPS = [
         { key: STORAGE_KEYS.apiKeys, storedIn: "local" },
         { key: STORAGE_KEYS.chat, storedIn: "local" },
         { key: STORAGE_KEYS.recipes, storedIn: "local" },
+        { key: STORAGE_KEYS.modelStats, storedIn: "local" },
     ] },
 ] as const;
 

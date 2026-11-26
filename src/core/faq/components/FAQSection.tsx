@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { PROVIDER_CONFIG, type LLMProvider } from "@/core/llm/types/providers";
+import { type LLMProvider } from "@/core/llm/types/providers";
+import { findProvider } from "@/core/llm/llmClient";
 
 function linkify(line: string) {
     return line.split(/(https?:\/\/[^\s]+)/g).map((part, pi) =>
@@ -69,7 +70,7 @@ function ApiKeyProviderAnswer({ intro, providers }: { intro: string; providers: 
                                     "relative z-10 transition-colors duration-300",
                                     isActive ? "text-foreground" : "text-foreground/35"
                                 )}>
-                                    {PROVIDER_CONFIG[id].label}
+                                    {findProvider(id)?.label}
                                 </span>
                             </button>
                         );

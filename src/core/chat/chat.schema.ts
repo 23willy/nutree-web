@@ -11,7 +11,7 @@ export type ChatSuggestion = z.infer<typeof suggestionSchema>;
 
 export const ingredientSchema = z.object({
     name: z.string(),
-    amount: z.number().nullable(),
+    amount: z.number().nullable().describe("Always a number, also for salt and spices, for example 2 g."),
     unit: z.enum(UNITS),
     extra: z.string().optional()
 });
@@ -40,7 +40,7 @@ export const suggestionSchema = z.object({
 
 export const replySchema = z.object({
     text: z.string().describe("The answer as markdown, with a line break (\\n) between paragraphs and between list items."),
-    recipe: recipeSchema.optional(),
+    recipe: recipeSchema.optional().describe("Fill whenever the text contains a recipe."),
     suggestions: z.array(suggestionSchema).optional(),
 })
 

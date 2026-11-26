@@ -1,6 +1,6 @@
 {
   "name": "nutree",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "private": true,
   "engines": {
     "node": "24.x"
@@ -17,7 +17,6 @@
     "collaboration:start": "tsx src/services/collaboration.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.44.0",
     "@gsap/react": "^2.1.2",
     "@hocuspocus/extension-database": "^4.8.0",
     "@hocuspocus/provider": "^4.8.0",
