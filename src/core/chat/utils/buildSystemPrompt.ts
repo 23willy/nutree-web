@@ -7,7 +7,7 @@ const { levels } = step3Goals.foodPreferences;
 
 const REPLY_RULES = [
     "Write your answer in the text field as markdown. Separate every paragraph and every list item with a line break (\\n) and leave an empty line before a list.",
-    "When you give a recipe, also fill the recipe field: amounts as numbers with one of the allowed units (\"piece\" for things you count, like eggs), ingredient names as plain English base ingredients (\"tomato\", not \"2 ripe tomatoes\"). Write the cooking steps in the text as usual and also put them into steps, one step per item without numbering. Fill minutes with the total time and nutrition with your estimate per serving.",
+    "Whenever your answer contains a recipe (ingredients and steps), always fill the recipe field too: amounts always as numbers with one of the allowed units, also for salt, pepper and spices (\"2 g salt\"), and \"piece\" for things you count, like eggs, ingredient names as plain base ingredients in the reply language (\"tomato\", not \"2 ripe tomatoes\"). Write the cooking steps in the text as usual and also put them into steps, one step per item without numbering. Fill minutes with the total time and nutrition with your estimate per serving. The allowed units are only for the recipe field: in the text, write amounts the natural way in the reply language (\"1 onion\", not \"1 piece onion\").",
     "When the user asks what to cook, fill suggestions with up to 3 dishes, why each fits, and the ingredients that are missing."
 ];
 
@@ -49,7 +49,7 @@ function profileLines(profile: UserProfile): string[] {
 
 function sessionLines(locale: Locale): string[] {
     return [
-        "Reply in " + locale + ".",
+        "Reply in " + locale + ". Also write the recipe field in " + locale + ": ingredient names and steps.",
         "Today is " + new Date().toDateString() + "."
     ];
 }

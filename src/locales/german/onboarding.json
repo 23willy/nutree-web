@@ -166,7 +166,7 @@
     },
     "step5LLM": {
       "title": "API-Keys hinzufügen",
-      "description": "Optional mit einem KI-Anbieter verbinden. Wir unterstützen Google Gemini und Anthropic.",
+      "description": "Optional mit einem KI-Anbieter verbinden. Wir unterstützen {providers}.",
       "input": {
         "placeholder": "Key hier eingeben...",
         "label": "API-Keys-Eingabe",
@@ -249,7 +249,8 @@
         "nutree_map": "Standorteinstellungen und gespeicherte Supermärkte",
         "nutree_api_keys": "Deine API-Keys für KI-Anbieter",
         "nutree_chat": "Dein Chatverlauf",
-        "nutree_recipes": "Deine gespeicherten Rezepte"
+        "nutree_recipes": "Deine gespeicherten Rezepte",
+        "nutree_model_stats": "Wie gut jedes KI-Modell dir geantwortet hat"
       },
       "deleteAll": {
         "title": "Lokale Daten löschen",

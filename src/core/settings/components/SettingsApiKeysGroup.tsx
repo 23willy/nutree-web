@@ -13,7 +13,8 @@ import { InteractiveIcon } from "@/components/InteractiveIcon";
 
 import { useAPIKey } from "@/core/llm/hooks/useAPIKey";
 import { useAPIKeySyncWithPermissions } from "@/core/llm/stores/APIKeyStore";
-import { LLMProvider, PROVIDER_CONFIG } from "@/core/llm/types/providers";
+import { LLMProvider } from "@/core/llm/types/providers";
+import { findProvider, PROVIDER_NAMES } from "@/core/llm/llmClient";
 import { detectProvider } from "@/core/llm/utils/detectProvider";
 import { validateApiKey } from "@/core/llm/utils/validateApiKey";
 
@@ -44,7 +45,7 @@ function APIKeyItem({
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5">
             <div className="flex min-w-0 flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-foreground">{PROVIDER_CONFIG[provider].label}</span>
+                    <span className="text-xs font-medium text-foreground">{findProvider(provider)?.label}</span>
                     {validationState === "valid" && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-1.5 py-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
                             <CheckCircle2 className="size-2.5 text-green-600 dark:text-green-400" strokeWidth={2.5} />
@@ -110,7 +111,7 @@ interface AddAPIKeyFieldTranslations {
     input?: { placeholder?: string; showAriaLabel?: string };
     addButton?: string;
     replaceButton?: string;
-    provider?: { detected?: string; unknown?: string; keepTyping?: string; supportedProviders?: string };
+    provider?: { detected?: string; unknown?: string; keepTyping?: string };
 }
 
 function AddAPIKeyField({
@@ -130,6 +131,7 @@ function AddAPIKeyField({
     hasKeyForProvider: (provider: LLMProvider) => boolean;
     t?: AddAPIKeyFieldTranslations;
 }) {
+    const { t: tr } = useTranslation("settings");
     const detectedProvider = value.length > 6 ? detectProvider(value) : null;
     const isReplace = detectedProvider !== null && hasKeyForProvider(detectedProvider);
 
@@ -171,11 +173,11 @@ function AddAPIKeyField({
             <FieldDescription>
                 {value.length > 6
                     ? detectedProvider !== null
-                        ? <>{t?.provider?.detected} <strong>{PROVIDER_CONFIG[detectedProvider].label}</strong></>
+                        ? <>{t?.provider?.detected} <strong>{findProvider(detectedProvider)?.label}</strong></>
                         : t?.provider?.unknown
                     : value.length > 0
                         ? t?.provider?.keepTyping
-                        : t?.provider?.supportedProviders
+                        : tr("apiKeys.provider.supportedProviders", { providers: PROVIDER_NAMES })
                 }
             </FieldDescription>
         </Field>
