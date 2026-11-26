@@ -6,8 +6,9 @@ import { AnimatePresence } from "motion/react";
 import { useLocale, useTranslation } from "@/core/settings/hooks/useTranslation";
 import { selectActiveChat, selectActiveStream, useChatStore } from "@/core/chat/stores/ChatStore";
 import { useRecipeStore } from "@/core/recipes/stores/RecipeStore";
+import { useModelStatsStore } from "@/core/llm/stores/ModelStatsStore";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject, type UIEvent } from "react";
-import { pickModel, sendMessage } from "@/core/chat/actions/sendMessage";
+import { sendMessage } from "@/core/chat/actions/sendMessage";
 import { ChatTurn } from "@/core/chat/components/ChatTurn";
 import { Banner, BannerAction, BannerActions, BannerTitle } from "@/components/ui/banner";
 import InputMessage from "@/components/ui/input-message";
@@ -56,6 +57,7 @@ export function ChatShell({ children }: { children: ReactNode }) {
     useLayoutEffect(() => {
         void useChatStore.persist.rehydrate();
         void useRecipeStore.persist.rehydrate();
+        void useModelStatsStore.persist.rehydrate();
     }, []);
 
     return (
@@ -181,7 +183,7 @@ export function ChatView() {
                         status={streaming ? "streaming" : "idle"}
                         onStop={() => controller?.abort()}
                         history={history}
-                        leftSlot={<ModelSelect value={pickModel(modelId).id} onChange={setModelId} />}
+                        leftSlot={<ModelSelect modelId={modelId} onChange={setModelId}></ModelSelect>}
                         className={cn("transition-[box-shadow,color,background-color,backdrop-filter] duration-240", composerGlass && "bg-surface-2/70 backdrop-blur-xl")}
                     ></InputMessage>
                 </CommandMenu>

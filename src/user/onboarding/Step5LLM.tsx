@@ -8,7 +8,7 @@ import { FieldError } from "@/components/ui/field";
 
 import { detectProvider } from "@/core/llm/utils/detectProvider";
 import { validateApiKey } from "@/core/llm/utils/validateApiKey";
-import { PROVIDER_CONFIG } from "@/core/llm/types/providers";
+import { findProvider, PROVIDER_NAMES } from "@/core/llm/llmClient";
 import {IconSwap} from "@/components/IconSwap";
 import {Check, ExternalLink, Eye, EyeOff} from "lucide-react";
 import {useTranslation} from "@/core/settings/hooks/useTranslation";
@@ -24,8 +24,6 @@ interface Props {
 }
 
 const EYE_ICONS = { hidden: EyeOff, shown: Eye };
-
-const SUPPORTED_PROVIDERS = Object.values(PROVIDER_CONFIG).map((p) => p.label).join(", ");
 
 // the status a typed key starts in: nothing, the key that is already saved, or a new key still to validate
 function statusFor(key: string): KeyStatus {
@@ -84,16 +82,17 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
     };
 
     const failureMessage = failure === "unknown"
-        ? tr("onboarding.step5LLM.errors.unknown", { providers: SUPPORTED_PROVIDERS })
+        ? tr("onboarding.step5LLM.errors.unknown", { providers: PROVIDER_NAMES })
         : failure === "format"
-            ? tr("onboarding.step5LLM.errors.format", { provider: detectedProvider ? PROVIDER_CONFIG[detectedProvider].label : "" })
+            // TODO: needs a cleaner replacement, the ?? "" only exists for the types since the id always comes from providers.json
+            ? tr("onboarding.step5LLM.errors.format", { provider: detectedProvider ? findProvider(detectedProvider)?.label ?? "" : "" })
             : t?.errors.rejected;
 
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-semibold">{t?.title}</h2>
-                <p className="text-sm text-muted-foreground">{t?.description}</p>
+                <p className="text-sm text-muted-foreground">{tr("onboarding.step5LLM.description", { providers: PROVIDER_NAMES })}</p>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -125,11 +124,11 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
                             : status === "validated"
                                 ? <>
                                     <Check size={14} className="shrink-0 text-foreground" />
-                                    <span>{t?.validated} · <strong>{savedProvider ? PROVIDER_CONFIG[savedProvider].label : ""}</strong></span>
+                                    <span>{t?.validated} · <strong>{savedProvider ? findProvider(savedProvider)?.label : ""}</strong></span>
                                 </>
                                 : newAPIKey.length > 6
                                     ? detectedProvider !== null
-                                        ? <span>{t?.detectedProvider} <strong>{PROVIDER_CONFIG[detectedProvider].label}</strong></span>
+                                        ? <span>{t?.detectedProvider} <strong>{findProvider(detectedProvider)?.label}</strong></span>
                                         : t?.unknownProvider
                                     : newAPIKey.length > 0
                                         ? t?.keepTyping
@@ -144,7 +143,7 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
                     {t?.guide.steps.map((line) => <li key={line}>{line}</li>)}
                 </ol>
                 <a
-                    href="https://aistudio.google.com/apikey"
+                    href={findProvider("googleGemini")?.keyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex w-fit items-center gap-1 text-xs text-foreground underline underline-offset-2"

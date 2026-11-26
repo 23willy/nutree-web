@@ -11,7 +11,8 @@ export const STORAGE_KEYS = {
     language: "nutree_language",
     boardRoleChanged: "nutree_board_role_changed",
     chat: "nutree_chat",
-    recipes: "nutree_recipes"
+    recipes: "nutree_recipes",
+    modelStats: "nutree_model_stats"
 } as const;
 
 // pre-rename localStorage keys mapped to their new names; drop once no real users still carry them.
@@ -42,7 +43,7 @@ function migrateLegacyKeys(): void {
 migrateLegacyKeys();
 
 // the local storage entries listed under settings and local storage on the your-data page
-const LOCAL_DATA_KEYS = [STORAGE_KEYS.theme, STORAGE_KEYS.settings, STORAGE_KEYS.user, STORAGE_KEYS.map, STORAGE_KEYS.apiKeys, STORAGE_KEYS.chat, STORAGE_KEYS.recipes];
+const LOCAL_DATA_KEYS = [STORAGE_KEYS.theme, STORAGE_KEYS.settings, STORAGE_KEYS.user, STORAGE_KEYS.map, STORAGE_KEYS.apiKeys, STORAGE_KEYS.chat, STORAGE_KEYS.recipes, STORAGE_KEYS.modelStats];
 
 // deletes the settings and local storage entries from this device, marks onboarding as not done, then reloads the page
 export function deleteAllLocalData(): void {

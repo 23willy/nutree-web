@@ -1,11 +1,13 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ChatMessage as ChatMessageBubble } from "@/components/ui/chat-message";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {Banner, BannerAction, BannerActions, BannerTitle} from "@/components/ui/banner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChatMessage } from "@/core/chat/stores/ChatStore";
+import { ChatMessage, selectActiveChat, useChatStore } from "@/core/chat/stores/ChatStore";
+import { findModel } from "@/core/llm/llmClient";
+import { useModelStatsStore } from "@/core/llm/stores/ModelStatsStore";
 import { RecipeCard } from "@/core/chat/components/RecipeCard";
 import { SuggestionList } from "@/core/chat/components/SuggestionList";
 import { useTranslation } from "@/core/settings/hooks/useTranslation";
@@ -25,34 +27,67 @@ type ChatTurnProps = {
     onRetry: (messageId: string) => void;
 };
 
-function ThinkingLine() {
+const THOUGHT_INTERVAL = 2000;
+
+function ThinkingLine({ thought = "" }: { thought?: string }) {
     const { t, translations } = useTranslation("chat");
     const lines = translations.chat.thinkingLines;
     const [index, setIndex] = useState(() => Math.floor(Math.random() * lines.length));
+    const [shown, setShown] = useState("");
+    const latestThought = useRef(thought);
+
+    useEffect(() => {
+        latestThought.current = thought;
+    }, [thought]);
+
+    useEffect(() => {
+        const timer = setInterval(() => setShown(latestThought.current), THOUGHT_INTERVAL);
+        return () => clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         const timer = setInterval(() => setIndex((current) => (current + 1) % lines.length), 3000);
         return () => clearInterval(timer);
     }, [lines.length]);
 
+    const text = shown !== "" ? shown : lines[index];
+
     return (
         <div role="status" className={cn(typeClass("subtitle"), "py-2")}>
             <span className="sr-only">{t("chat.thinking")}</span>
             <AnimatePresence mode="wait" initial={false}>
                 <motion.span
-                    key={index}
+                    key={text}
                     aria-hidden
-                    className="shimmer-text inline-block"
+                    className="shimmer-text inline-block max-w-full truncate align-top"
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4, transition: spring.moderate.exit }}
                     transition={spring.moderate}
                 >
-                    {lines[index]}
+                    {text}
                 </motion.span>
             </AnimatePresence>
         </div>
     );
+}
+
+// gives the answer's model the bonus once, when its recipe is saved or its text copied
+function rewardAnswer(messageId: string) {
+    const chat = selectActiveChat(useChatStore.getState());
+    const message = chat?.messages.find((item) => item.id === messageId);
+
+    if (!message || message.rewarded || !message.modelId) {
+        return;
+    }
+
+    const model = findModel(message.modelId);
+    if (!model) {
+        return;
+    }
+
+    useModelStatsStore.getState().recordEvent(model, "kept");
+    useChatStore.getState().updateMessage(message.id, { rewarded: true });
 }
 
 export function ChatTurn({ message, pending, onAsk, onEdit, onRetry }: ChatTurnProps) {
@@ -85,15 +120,17 @@ export function ChatTurn({ message, pending, onAsk, onEdit, onRetry }: ChatTurnP
     }
 
     if (message.text === "" && message.building.length === 0) {
-        return pending ? <ThinkingLine /> : null;
+        return pending ? <ThinkingLine thought={message.thinking}></ThinkingLine> : null;
     }
 
     const reply = message.reply;
     const text = interpolate(message.text, { name: name ?? "" });
+    const modelLabel = message.modelId ? findModel(message.modelId)?.label : undefined;
     const assistantActions = pending ? undefined : (
         <>
-            <CopyAction text={text} />
-            <RetryAction onRetry={() => onRetry(message.id)} />
+            <CopyAction text={text} onCopy={() => rewardAnswer(message.id)}></CopyAction>
+            <RetryAction onRetry={() => onRetry(message.id)}></RetryAction>
+            {modelLabel && <span className={cn(typeClass("caption"), "px-1 text-muted-foreground")}>{modelLabel}</span>}
         </>
     );
 
@@ -109,7 +146,7 @@ export function ChatTurn({ message, pending, onAsk, onEdit, onRetry }: ChatTurnP
                 {message.building.map((part) => (
                     <Skeleton key={part} className="h-28 w-full rounded-xl" />
                 ))}
-                {reply?.recipe && <RecipeCard recipe={reply.recipe} messageId={message.id} />}
+                {reply?.recipe && <RecipeCard recipe={reply.recipe} messageId={message.id} onSave={() => rewardAnswer(message.id)}></RecipeCard>}
                 {reply?.suggestions && reply.suggestions.length > 0 && (
                     <SuggestionList
                         suggestions={reply.suggestions}

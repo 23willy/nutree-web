@@ -15,11 +15,16 @@
       "Durchwühle das Gewürzregal…",
       "Heize den Ofen vor…",
       "Zähle Erbsen…"
-    ]
+    ],
+    "thoughtWords": {
+      "common": ["ich", "und", "der", "die", "das", "den", "dem", "ist", "nicht", "mit", "für", "ein", "eine", "wir", "soll", "muss", "auch", "zu"],
+      "blocked": ["json", "schema", "format", "absatz", "absätze", "markdown", "zeilenumbruch", "systemprompt", "system prompt", "anweisung", "vorgabe", "ausgabe"]
+    }
   },
   "models": {
     "noKeys": "Keine API-Keys konfiguriert. Füge einen in den Einstellungen hinzu.",
     "recommended": "Empfohlen",
+    "notRecommended": "Nicht empfohlen",
     "switchModel": "Modell wechseln"
   },
   "actions": {
@@ -33,7 +38,11 @@
   "errors": {
     "badKey": "Dein API-Key wurde abgelehnt. Prüfe ihn in den Einstellungen.",
     "limit": "Limit erreicht. Warte kurz oder wechsle das Modell.",
-    "other": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    "other": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "empty": "Das Modell hat keine Antwort geschickt. Versuche es erneut oder wähle ein anderes Modell.",
+    "blocked": "Das Modell hat die Antwort verweigert. Formuliere es anders oder wähle ein anderes Modell.",
+    "tooLong": "Die Antwort wurde zu lang und abgeschnitten. Versuche es erneut oder frag nach weniger.",
+    "looped": "Das Modell schien sich zu wiederholen, daher wurde die Antwort gestoppt. Versuche es erneut oder wähle ein anderes Modell."
   },
   "recipe": {
     "servings": "{count} Portionen",

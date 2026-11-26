@@ -16,11 +16,16 @@
       "Food for thought…",
       "Taking it with a grain of salt…",
       "Going bananas…"
-    ]
+    ],
+    "thoughtWords": {
+      "common": ["the", "and", "is", "are", "to", "of", "that", "it", "for", "with", "this", "i", "we", "should", "need", "let"],
+      "blocked": ["json", "schema", "format", "paragraph", "markdown", "line break", "newline", "system prompt", "instruction", "requirement", "field", "output"]
+    }
   },
   "models": {
     "noKeys": "No API keys configured. Add one in Settings.",
     "recommended": "Recommended",
+    "notRecommended": "Not recommended",
     "switchModel": "Switch model"
   },
   "actions": {
@@ -34,7 +39,11 @@
   "errors": {
     "badKey": "Your API key was rejected. Check it in Settings.",
     "limit": "Rate limit reached. Wait a moment or switch models.",
-    "other": "Something went wrong. Please try again."
+    "other": "Something went wrong. Please try again.",
+    "empty": "The model sent no answer. Try again or pick another model.",
+    "blocked": "The model refused to answer this. Rephrase it or pick another model.",
+    "tooLong": "The answer got too long and was cut off. Try again or ask for less.",
+    "looped": "The model seemed to repeat itself, so the answer was stopped. Try again or pick another model."
   },
   "recipe": {
     "servings": "{count} servings",

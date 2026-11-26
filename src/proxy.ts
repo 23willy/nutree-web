@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/core/auth/auth.constants";
 import { LOCALE_META, preferredLanguage } from "@/locales/registry";
+import providers from "@/core/llm/providers.json";
 
 const SUPPORTED_LANGUAGES = ["en", "de"];
 
@@ -31,6 +32,8 @@ const collaborationSocketOrigin = (() => {
     }
 })();
 
+const PROVIDER_ORIGINS = providers.map((provider) => new URL(provider.baseUrl).origin);
+
 const isDev = process.env.NODE_ENV === "development";
 
 // builds the pages  content security policy, only scripts carrying this nonce may run.
@@ -44,8 +47,7 @@ function contentSecurityPolicy(nonce: string): string {
             "connect-src 'self'",
             appwriteOrigin,
             "https://accounts.google.com",
-            "https://generativelanguage.googleapis.com",
-            "https://openrouter.ai",
+            ...PROVIDER_ORIGINS,
             "https://*.cartocdn.com",
             "https://*.openstreetmap.org",
             "https://api.liveblocks.io",
