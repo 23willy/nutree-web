@@ -131,7 +131,7 @@ export function IngredientList({ ingredients, amountFirst = false, className }: 
     );
 }
 
-export function RecipeCard({ recipe, messageId }: { recipe: ChatRecipe; messageId: string }) {
+export function RecipeCard({ recipe, messageId, onSave }: { recipe: ChatRecipe; messageId: string; onSave?: () => void }) {
     const { t } = useTranslation("chat");
 
     const savedRecipe = useRecipeStore((state) => state.recipes.find((item) => item.id === messageId));
@@ -147,6 +147,7 @@ export function RecipeCard({ recipe, messageId }: { recipe: ChatRecipe; messageI
             return;
         }
         saveRecipe(messageId, { ...recipe, name });
+        onSave?.();
     }
 
     function commitName() {

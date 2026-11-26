@@ -86,7 +86,7 @@
       "detected": "Erkannter Anbieter:",
       "unknown": "Unbekannter Anbieter — Key nicht erkannt",
       "keepTyping": "Unbekannter Anbieter — weiter tippen",
-      "supportedProviders": "Derzeit unterstützen wir API-Keys von Google Gemini und OpenRouter."
+      "supportedProviders": "Derzeit unterstützen wir API-Keys von {providers}."
     }
   },
 

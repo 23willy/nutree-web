@@ -1,15 +1,20 @@
 import { LLMModel } from "@/core/llm/types/providers";
 import { ChatMessage, selectActiveChat, selectActiveStream, useChatStore } from "@/core/chat/stores/ChatStore";
 import { LLMChatMessage } from "@/core/llm/types/llm";
-import { streamReply } from "@/core/llm/providers/gemini";
-import { geminiErrorCode, readFinalReply, readPartialReply } from "@/core/chat/utils/parseReply";
+import { hasLoop, readFinalReply, readPartialReply, replyError } from "@/core/chat/utils/parseReply";
+import { currentThought } from "@/core/chat/utils/thoughtFilter";
+import { errorCode, ProviderConfig, streamReply } from "@/core/llm/llmClient";
+import { Locale } from "@/locales/registry";
+import { ModelEvent, useModelStatsStore } from "@/core/llm/stores/ModelStatsStore";
 
 const HISTORY_LIMIT = 20;
 
 type TurnRequest = {
     input: string;
+    provider: ProviderConfig;
     apiKey: string;
     model: LLMModel;
+    locale: Locale;
     systemPrompt: string;
 };
 
@@ -41,7 +46,7 @@ function toHistory(messages: ChatMessage[]): LLMChatMessage[] {
     });
 }
 
-export async function runTurn({ input, apiKey, model, systemPrompt }: TurnRequest): Promise<void> {
+export async function runTurn({ input, provider, apiKey, model, locale, systemPrompt }: TurnRequest): Promise<void> {
     const store = useChatStore.getState();
 
     if (selectActiveStream(store)) {
@@ -61,8 +66,12 @@ export async function runTurn({ input, apiKey, model, systemPrompt }: TurnReques
     store.startStream(chatId, controller);
 
     let raw = "";
+    let thought = "";
+    let shownThought = "";
+    let event: ModelEvent | null = null;
     try {
-        await streamReply({
+        const finishReason = await streamReply({
+            provider,
             apiKey,
             model,
             messages: history,
@@ -70,19 +79,51 @@ export async function runTurn({ input, apiKey, model, systemPrompt }: TurnReques
             signal: controller.signal,
             onText: (piece) => {
                 raw = raw + piece;
-                store.updateMessage(replyMessage.id, readPartialReply(raw));
+                const partial = readPartialReply(raw);
+
+                if (hasLoop(partial.text)) {
+                    event = "loop";
+                    store.updateMessage(replyMessage.id, { building: [], error: "looped" });
+                    controller.abort();
+                    return;
+                }
+                store.updateMessage(replyMessage.id, partial);
+            },
+            onThinking: (piece) => {
+                thought = thought + piece;
+                if (!/[.!?\n]/.test(piece)) {
+                    return;
+                }
+
+                const next = currentThought(thought, locale);
+                if (next !== shownThought) {
+                    shownThought = next;
+                    store.updateMessage(replyMessage.id, { thinking: next });
+                }
             }
         });
-        store.updateMessage(replyMessage.id, readFinalReply(raw));
+        const finalReply = readFinalReply(raw);
+        const code = replyError(finishReason, finalReply);
+        event = code ? "problem" : "clean";
+        store.updateMessage(replyMessage.id, { ...finalReply, error: code });
 
     } catch (error) {
         store.updateMessage(replyMessage.id, { building: [] });
 
         if (!controller.signal.aborted) {
-            store.updateMessage(replyMessage.id, { error: geminiErrorCode(error) });
+            const code = errorCode(error);
+            store.updateMessage(replyMessage.id, { error: code });
+
+            if (code !== "badKey" && code !== "limit") {
+                event = "problem";
+            }
         }
 
     } finally {
+        if (event) {
+            useModelStatsStore.getState().recordEvent(model, event);
+        }
+        store.updateMessage(replyMessage.id, { thinking: undefined });
         store.endStream(chatId, controller);
     }
 }
