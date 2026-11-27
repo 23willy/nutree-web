@@ -37,26 +37,13 @@ function toBoardRecipe(recipe: ChatRecipe, servings: number, units: UnitLabels):
     };
 }
 
-type AddToBoardMenuProps = {
-    recipe: ChatRecipe;
-    servings: number;
-};
-
-export function AddToBoardMenu({ recipe, servings }: AddToBoardMenuProps) {
+// adds a recipe to a board and confirms it in a toast with a link to the board, sending is true while it runs
+export function useSendToBoard() {
     const { t, translations } = useTranslation("chat");
     const router = useRouter();
-    const { boards } = useBoards();
-
     const [sending, setSending] = useState(false);
-    const [query, setQuery] = useState("");
 
-    const targets = boards
-        .filter((board) => board.role !== "viewer")
-        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    const shown = targets.filter((board) => board.title.toLowerCase().includes(query.trim().toLowerCase()));
-
-    // the menu closes on pick, the trigger shows a spinner until the board has the recipe
-    async function send(board: BoardSummary) {
+    async function send(recipe: ChatRecipe, servings: number, board: BoardSummary) {
         setSending(true);
 
         try {
@@ -70,6 +57,26 @@ export function AddToBoardMenu({ recipe, servings }: AddToBoardMenuProps) {
             setSending(false);
         }
     }
+
+    return { sending, send };
+}
+
+type AddToBoardMenuProps = {
+    recipe: ChatRecipe;
+    servings: number;
+};
+
+export function AddToBoardMenu({ recipe, servings }: AddToBoardMenuProps) {
+    const { t } = useTranslation("chat");
+    const { boards } = useBoards();
+    const { sending, send } = useSendToBoard();
+
+    const [query, setQuery] = useState("");
+
+    const targets = boards
+        .filter((board) => board.role !== "viewer")
+        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const shown = targets.filter((board) => board.title.toLowerCase().includes(query.trim().toLowerCase()));
 
     return (
         <DropdownMenu>
@@ -91,7 +98,7 @@ export function AddToBoardMenu({ recipe, servings }: AddToBoardMenuProps) {
                 {targets.length === 0 && <MenuItem index={0} label={t("recipe.noBoards")} disabled></MenuItem>}
                 {targets.length > 0 && shown.length === 0 && <DropdownEmpty>{t("recipe.noBoardsFound")}</DropdownEmpty>}
                 {shown.map((board, index) => (
-                    <MenuItem key={board.id} index={index} label={board.title} onSelect={() => send(board)}></MenuItem>
+                    <MenuItem key={board.id} index={index} label={board.title} onSelect={() => send(recipe, servings, board)}></MenuItem>
                 ))}
             </DropdownContent>
         </DropdownMenu>
