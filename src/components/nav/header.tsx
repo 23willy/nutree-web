@@ -204,7 +204,7 @@ export function Header({ focus = false, glass = false }: HeaderProps) {
     const wordmark = (
         <>
             <span className="text-base font-semibold text-foreground tracking-tight">nutree</span>
-            <span className="text-base text-green-400">.</span>
+            <span className="text-base text-brand">.</span>
         </>
     );
 

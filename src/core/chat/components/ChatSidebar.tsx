@@ -32,7 +32,7 @@ import { ChatIngredient } from "@/core/chat/chat.schema";
 import { formatAmount } from "@/core/chat/components/RecipeCard";
 import { AddToBoardMenu } from "@/core/recipes/components/AddToBoardMenu";
 
-function chatTitle(chat: Chat): string {
+export function chatTitle(chat: Chat): string {
     return chat.messages.at(0)?.text ?? "";
 }
 

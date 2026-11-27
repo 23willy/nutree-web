@@ -47,8 +47,8 @@ function APIKeyItem({
                 <div className="flex items-center gap-1.5">
                     <span className="text-xs font-medium text-foreground">{findProvider(provider)?.label}</span>
                     {validationState === "valid" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-1.5 py-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
-                            <CheckCircle2 className="size-2.5 text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-brand">
+                            <CheckCircle2 className="size-2.5 text-brand" strokeWidth={2.5} />
                             Valid
                         </span>
                     )}
