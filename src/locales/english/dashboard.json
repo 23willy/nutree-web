@@ -17,5 +17,6 @@
     "justNow": "Just now",
     "clickToOpen": "Click to open"
   },
-  "ownerYou": "You"
+  "ownerYou": "You",
+  "card": { "close": "Close" }
 }

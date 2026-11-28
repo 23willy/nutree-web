@@ -5,6 +5,7 @@ import * as React from "react";
 import Image, { type StaticImageData } from "next/image";
 
 import { flushSync } from "react-dom";
+import { X } from "lucide-react";
 
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
@@ -70,7 +71,7 @@ export type GlassFolderProps = {
     canDelete?: (file: FolderFile) => boolean;
     onDelete?: (file: FolderFile) => void;
     canShare?: (file: FolderFile) => boolean;
-    onShare?: (file: FolderFile) => void;
+    onShare?: (file: FolderFile, respawn: () => void) => void;
     width?: number;
     appear?: boolean;
     appearDelay?: number;
@@ -982,6 +983,66 @@ export function GlassDesk({ children }: { children: React.ReactNode }) {
     );
 }
 
+type DeskCardProps = {
+    title: string;
+    closeLabel: string;
+    onClose: () => void;
+    children: React.ReactNode;
+};
+
+// a glass card in the bottom right corner of the desk for actions that need more than a drag, closes on the x, Escape or a click outside its content and popups
+export function DeskCard({ title, closeLabel, onClose, children }: DeskCardProps) {
+    const pressedInsideRef = React.useRef(false);
+    const closeRef = React.useRef(onClose);
+
+    React.useEffect(() => {
+        closeRef.current = onClose;
+    });
+
+    React.useEffect(() => {
+        function onKey(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                closeRef.current();
+            }
+        }
+
+        function onDown() {
+            const inside = pressedInsideRef.current;
+            pressedInsideRef.current = false;
+            if (!inside) {
+                closeRef.current();
+            }
+        }
+
+        document.addEventListener("keydown", onKey);
+        window.addEventListener("pointerdown", onDown);
+
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            window.removeEventListener("pointerdown", onDown);
+        };
+    }, []);
+
+    return (
+        <div
+            className="gf-desk-card"
+            role="dialog"
+            aria-label={title}
+            onPointerDown={() => {
+                pressedInsideRef.current = true;
+            }}
+        >
+            <div className="gf-desk-card-head">
+                <span className="gf-desk-card-title">{title}</span>
+                <button type="button" className="gf-desk-card-close" aria-label={closeLabel} onClick={onClose}>
+                    <X></X>
+                </button>
+            </div>
+            {children}
+        </div>
+    );
+}
+
 type SheetDragSetup = {
     front: HTMLElement;
     scale: number;
@@ -993,7 +1054,7 @@ type SheetDragSetup = {
     canDelete: boolean;
     onDelete: () => void;
     canShare: boolean;
-    onShare: () => void;
+    onShare: (respawn: () => void) => void;
 };
 
 // lets a sheet be pulled straight up out of the pocket; once clear of the glass a desk copy takes over the drag and lands on a drop target, back in its folder, or lies on the desk until clicked open
@@ -1213,13 +1274,18 @@ function makeSheetDraggable(sheet: HTMLElement, { front, scale, file, copies, ta
         function finish() {
             gsap.killTweensOf(item);
             item.remove();
-            sheet.style.visibility = "";
             copies.delete(finish);
+        }
+
+        function respawn() {
+            sheet.style.visibility = "";
+            sheet.classList.add("gf-sheet--drop");
+            sheet.addEventListener("animationend", () => sheet.classList.remove("gf-sheet--drop"), { once: true });
         }
 
         flyAsPlane(item, () => {
             finish();
-            onShare();
+            onShare(respawn);
         });
     }
 
@@ -1607,9 +1673,14 @@ export default function GlassFolder({
     const [entries, setEntries] = React.useState<FolderEntry[]>(() => toEntries(filesProp));
     const filesKey = JSON.stringify(filesProp);
     const [syncedFilesKey, setSyncedFilesKey] = React.useState(filesKey);
+    const [entered, setEntered] = React.useState(!appear);
+    const [arriving, setArriving] = React.useState(false);
 
     if (filesKey !== syncedFilesKey) {
         setSyncedFilesKey(filesKey);
+        if (entered && entries.length === 0 && filesProp.length > 0) {
+            setArriving(true);
+        }
         setEntries(toEntries(filesProp));
     }
     const [dropped, setDropped] = React.useState<number | null>(null);
@@ -1627,7 +1698,6 @@ export default function GlassFolder({
         [openProp, onOpenChange],
     );
     const [menuOpen, setMenuOpen] = React.useState(false);
-    const [entered, setEntered] = React.useState(!appear);
 
     const scale = width / W;
     const density = artDensity(scale);
@@ -1661,6 +1731,17 @@ export default function GlassFolder({
             window.clearTimeout(timer);
         };
     }, [appear, appearDelay]);
+
+    React.useEffect(() => {
+        if (!arriving) {
+            return;
+        }
+
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => setArriving(false));
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [arriving]);
 
     usePointerTilt(rootRef);
 
@@ -1793,7 +1874,14 @@ export default function GlassFolder({
                 const canDelete = latest.onDelete !== undefined && latest.canDelete?.(file) !== false;
                 const onDelete = () => latestRef.current.onDelete?.(file);
                 const canShare = latest.canShare?.(file) === true;
-                const onShare = () => latestRef.current.onShare?.(file);
+                const onShare = (respawn: () => void) => {
+                    const share = latestRef.current.onShare;
+                    if (!share) {
+                        respawn();
+                        return;
+                    }
+                    share(file, respawn);
+                };
                 makeSheetDraggable(sheet, { front, scale, file, copies: copiesRef.current, targets, onOpen, hintText, canDelete, onDelete, canShare, onShare });
             }
         },
@@ -1943,6 +2031,7 @@ export default function GlassFolder({
             className={rootClass}
             data-open={open || undefined}
             data-entered={entered || undefined}
+            data-arriving={arriving || undefined}
             data-place={labelPlacement}
             data-composing={composing || undefined}
             style={{ width, height: (H + HEADROOM) * scale, ...style }}
