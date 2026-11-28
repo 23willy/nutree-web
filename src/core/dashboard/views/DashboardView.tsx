@@ -1,21 +1,30 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Copy, FolderInput, Loader2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 import { useRouter } from "next/navigation";
 
-import GlassFolder, { GlassDesk, type FolderFile } from "@/components/glass-folder-cards";
+import GlassFolder, { DeskCard, GlassDesk, type FolderFile } from "@/components/glass-folder-cards";
+import { Button } from "@/components/ui/fluid-button";
+import { Input } from "@/components/ui/input";
 import { Footer } from "@/components/nav/Footer";
 import { Header } from "@/components/nav/header";
 import { boardErrorKey, createBoard, deleteBoard, useBoards } from "@/board/hooks/useBoards";
 import { pickModel, sendMessage } from "@/core/chat/actions/sendMessage";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
 import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
-import { BoardSummary } from "@/board/types";
+import { AssignableRole, BoardSummary } from "@/board/types";
+import { inviteSchema, roleSchema } from "@/board/board.schemas";
+import { inviteMember } from "@/board/hooks/useMembers";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { chatTitle } from "@/core/chat/components/ChatSidebar";
 import { Chat, useChatStore } from "@/core/chat/stores/ChatStore";
-import { useSendToBoard } from "@/core/recipes/components/AddToBoardMenu";
+import { SEARCH_FROM, useBoardTargets, useSendToBoard } from "@/core/recipes/components/AddToBoardMenu";
+import { useRecipeText } from "@/core/recipes/components/RecipeDetails";
 import { NEW_RECIPE_ID, Recipe, useRecipeStore } from "@/core/recipes/stores/RecipeStore";
 import { flattenOffers, type FlatOffer } from "@/core/maps/types/Offer";
 import { SUPERMARKET_BRANDS } from "@/core/maps/types/SuperMarket";
@@ -49,6 +58,253 @@ function lastActivity(chat: Chat): number {
     return chat.messages.at(-1)?.createdAt ?? 0;
 }
 
+type SharedBoard = { board: BoardSummary; respawn: () => void };
+
+// returns a function that runs the given one only the first time it is called
+function once(action: () => void): () => void {
+    let done = false;
+
+    return () => {
+        if (done) {
+            return;
+        }
+        done = true;
+        action();
+    };
+}
+
+const COPIED_CLOSE_MS = 900;
+const RECIPE_SHARE_TOAST = "recipe-share";
+const RECIPE_SHARE_MS = 10000;
+
+type RecipeShareToastProps = {
+    toastId: string | number;
+    recipe: Recipe;
+};
+
+// the toast after a recipe flew off as a paper plane: copy it as text, or pick a board to add it to
+function RecipeShareToast({ toastId, recipe }: RecipeShareToastProps) {
+    const { t } = useTranslation("chat");
+    const closeLabel = useTranslation("dashboard").translations.card.close;
+    const recipeText = useRecipeText();
+    const { sending, send } = useSendToBoard();
+    const [picking, setPicking] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const [query, setQuery] = useState("");
+    const { targets, shown } = useBoardTargets(query);
+
+    function close() {
+        toast.dismiss(toastId);
+    }
+
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(recipeText(recipe, recipe.servings));
+            setCopied(true);
+            setTimeout(close, COPIED_CLOSE_MS);
+        } catch {
+            setCopied(false);
+        }
+    }
+
+    async function addTo(board: BoardSummary) {
+        close();
+        await send(recipe, recipe.servings, board);
+    }
+
+    let copyLabel = t("actions.copy");
+    if (copied) {
+        copyLabel = t("actions.copied");
+    }
+
+    return (
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">{recipe.name}</span>
+                <Button variant="ghost" size="icon-compact" aria-label={closeLabel} onClick={close}>
+                    <X></X>
+                </Button>
+            </div>
+            {!picking && (
+                <div className="flex gap-2">
+                    <Button variant="secondary" size="compact" leadingIcon={Copy} onClick={copy}>
+                        {copyLabel}
+                    </Button>
+                    <Button variant="secondary" size="compact" leadingIcon={FolderInput} onClick={() => setPicking(true)}>
+                        {t("recipe.addToBoard")}
+                    </Button>
+                </div>
+            )}
+            {picking && (
+                <div className="flex flex-col gap-1">
+                    {targets.length >= SEARCH_FROM && (
+                        <Input
+                            autoFocus
+                            value={query}
+                            placeholder={t("recipe.searchBoards")}
+                            aria-label={t("recipe.searchBoards")}
+                            onChange={(event) => setQuery(event.target.value)}
+                            className="mb-1 h-8 text-sm"
+                        ></Input>
+                    )}
+                    {targets.length === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("recipe.noBoards")}</p>}
+                    {targets.length > 0 && shown.length === 0 && (
+                        <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("recipe.noBoardsFound")}</p>
+                    )}
+                    <div className="flex max-h-56 flex-col overflow-y-auto">
+                        {shown.map((board) => (
+                            <button
+                                key={board.id}
+                                type="button"
+                                disabled={sending}
+                                onClick={() => addTo(board)}
+                                className="truncate rounded-lg px-2 py-1.5 text-left text-sm hover:bg-hover disabled:opacity-50"
+                            >
+                                {board.title}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+const LOADING_SHOW_AFTER_MS = 300;
+const LOADING_MIN_MS = 400;
+
+// returns whether to show a loading state: only after a short wait, then for a minimum time, so fast requests don't flicker
+function useShownLoading(loading: boolean): boolean {
+    const [shown, setShown] = useState(false);
+    const shownAtRef = useRef(0);
+
+    useEffect(() => {
+        if (loading) {
+            const timer = window.setTimeout(() => {
+                shownAtRef.current = Date.now();
+                setShown(true);
+            }, LOADING_SHOW_AFTER_MS);
+            return () => window.clearTimeout(timer);
+        }
+        const left = LOADING_MIN_MS - (Date.now() - shownAtRef.current);
+        const timer = window.setTimeout(() => setShown(false), Math.max(0, left));
+        return () => window.clearTimeout(timer);
+    }, [loading]);
+
+    return shown;
+}
+
+type LoadingButtonProps = React.ComponentProps<typeof Button> & {
+    loading: boolean;
+};
+
+// a button whose label crossfades into a spinner while loading, keeping its width
+function LoadingButton({ loading, children, onClick, ...props }: LoadingButtonProps) {
+    const shown = useShownLoading(loading);
+
+    function blockWhileLoading(event: React.MouseEvent<HTMLButtonElement>) {
+        if (loading) {
+            event.preventDefault();
+            return;
+        }
+        onClick?.(event);
+    }
+
+    return (
+        <Button {...props} aria-busy={loading} onClick={blockWhileLoading}>
+            <span className="grid place-items-center">
+                <span className={cn("col-start-1 row-start-1 transition-[opacity,filter] duration-200 ease-out", shown && "opacity-0 blur-[2px]")}>{children}</span>
+                <Loader2 aria-hidden="true" className={cn("col-start-1 row-start-1 size-3.5 animate-spin transition-opacity duration-200 ease-out", !shown && "opacity-0")}></Loader2>
+            </span>
+        </Button>
+    );
+}
+
+type BoardInviteCardProps = {
+    board: BoardSummary;
+    onClose: () => void;
+};
+
+// the card after a board flew off as a paper plane: invite someone by email as viewer or editor
+function BoardInviteCard({ board, onClose }: BoardInviteCardProps) {
+    const { t } = useTranslation("boards");
+    const { rt } = useTranslation("feedback");
+    const closeLabel = useTranslation("dashboard").translations.card.close;
+    const [email, setEmail] = useState("");
+    const [role, setRole] = useState<AssignableRole>("viewer");
+
+    function pickRole(value: string) {
+        const parsed = roleSchema.safeParse(value);
+        if (parsed.success) {
+            setRole(parsed.data);
+        }
+    }
+    const [sending, setSending] = useState(false);
+
+    async function invite(event: React.FormEvent) {
+        event.preventDefault();
+
+        const parsed = inviteSchema.safeParse({ email, role });
+        if (!parsed.success) {
+            toast.error(rt("board.invalid"));
+            return;
+        }
+
+        setSending(true);
+        try {
+            const { invite, mailSent } = await inviteMember(board.id, parsed.data.email, parsed.data.role);
+            if (mailSent) {
+                toast.success(t("access.invite.success", { email: invite.email }));
+            } else {
+                toast.warning(t("access.invite.mailFailed", { email: invite.email }));
+            }
+            onClose();
+        } catch (error) {
+            toast.error(rt(boardErrorKey(error)));
+        } finally {
+            setSending(false);
+        }
+    }
+
+    return (
+        <DeskCard title={board.title} closeLabel={closeLabel} onClose={onClose}>
+            <form noValidate onSubmit={invite} className="flex flex-col gap-2">
+                <p className="text-xs text-muted-foreground">{t("access.invite.description")}</p>
+                <Input
+                    autoFocus
+                    type="email"
+                    autoComplete="off"
+                    value={email}
+                    placeholder={t("access.invite.placeholder")}
+                    aria-label={t("access.invite.placeholder")}
+                    disabled={sending}
+                    onChange={(event) => setEmail(event.target.value)}
+                    className="h-8 text-sm"
+                ></Input>
+                <div className="flex items-center gap-2">
+                    <RadioGroup value={role} onValueChange={pickRole} disabled={sending} aria-label={t("access.roleLabel")} className="flex gap-4">
+                        <div className="flex items-center gap-1.5">
+                            <RadioGroupItem value="viewer" id={"invite-viewer-" + board.id}></RadioGroupItem>
+                            <Label htmlFor={"invite-viewer-" + board.id} className="cursor-pointer text-sm font-normal">
+                                {t("access.roles.viewer")}
+                            </Label>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <RadioGroupItem value="editor" id={"invite-editor-" + board.id}></RadioGroupItem>
+                            <Label htmlFor={"invite-editor-" + board.id} className="cursor-pointer text-sm font-normal">
+                                {t("access.roles.editor")}
+                            </Label>
+                        </div>
+                    </RadioGroup>
+                    <LoadingButton type="submit" size="compact" className="ml-auto" loading={sending} disabled={!email.trim()}>
+                        {t("access.invite.submit")}
+                    </LoadingButton>
+                </div>
+            </form>
+        </DeskCard>
+    );
+}
+
 export function DashboardView() {
     const dashboard = useTranslation("dashboard").translations;
     const chat = useTranslation("chat").translations;
@@ -68,6 +324,8 @@ export function DashboardView() {
     const restoreRecipe = useRecipeStore((state) => state.restoreRecipe);
     const { boards } = useBoards();
     const [hiddenBoards, setHiddenBoards] = useState<string[]>([]);
+    const [sharedBoard, setSharedBoard] = useState<SharedBoard | null>(null);
+    const recipeRespawnRef = useRef<() => void>(() => {});
     const { send } = useSendToBoard();
 
     useLayoutEffect(() => {
@@ -276,6 +534,45 @@ export function DashboardView() {
         return true;
     }
 
+    function isSavedRecipe(file: FolderFile): boolean {
+        return recipeOf(file) !== undefined;
+    }
+
+    function shareRecipe(file: FolderFile, respawn: () => void) {
+        const recipe = recipeOf(file);
+        if (!recipe) {
+            respawn();
+            return;
+        }
+
+        recipeRespawnRef.current();
+        recipeRespawnRef.current = once(respawn);
+        const done = () => recipeRespawnRef.current();
+
+        toast.custom((id) => <RecipeShareToast toastId={id} recipe={recipe}></RecipeShareToast>, {
+            id: RECIPE_SHARE_TOAST,
+            duration: RECIPE_SHARE_MS,
+            onDismiss: done,
+            onAutoClose: done,
+        });
+    }
+
+    function shareBoard(file: FolderFile, respawn: () => void) {
+        const board = boardOf(file);
+        if (!board) {
+            respawn();
+            return;
+        }
+
+        sharedBoard?.respawn();
+        setSharedBoard({ board, respawn: once(respawn) });
+    }
+
+    function closeInvite() {
+        sharedBoard?.respawn();
+        setSharedBoard(null);
+    }
+
     function showRecipe(file: FolderFile) {
         if (!file.id) {
             return;
@@ -314,6 +611,7 @@ export function DashboardView() {
                             canDelete={isOwnBoard}
                             onDelete={trashBoard}
                             canShare={isOwnBoard}
+                            onShare={shareBoard}
                             acceptsDrop={takesRecipe}
                             onDrop={addRecipeToBoard}
                             onCreate={startBoard}
@@ -328,6 +626,8 @@ export function DashboardView() {
                             files={shownRecipes.map(recipeFile)}
                             onFileSelect={showRecipe}
                             onDelete={trashRecipe}
+                            canShare={isSavedRecipe}
+                            onShare={shareRecipe}
                             onCreate={startRecipe}
                             createPlaceholder={chat.recipe.rename}
                             createLabel={chat.sidebar.newRecipe}
@@ -341,6 +641,9 @@ export function DashboardView() {
                             onFileSelect={showOffers}
                         ></GlassFolder>
                     </div>
+                    {sharedBoard && (
+                        <BoardInviteCard key={sharedBoard.board.id} board={sharedBoard.board} onClose={closeInvite}></BoardInviteCard>
+                    )}
                 </GlassDesk>
             </section>
             <Footer></Footer>

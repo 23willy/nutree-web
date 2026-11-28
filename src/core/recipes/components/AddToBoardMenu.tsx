@@ -16,7 +16,7 @@ import { unitLabel, type UnitLabels } from "@/core/chat/components/RecipeCard";
 import { scaledAmount } from "@/core/chat/components/ChatSidebar";
 import type { ParsedRecipe } from "@/core/recipes/types/recipeExport";
 
-const SEARCH_FROM = 8;
+export const SEARCH_FROM = 8;
 
 // the board only takes name + ingredients, at the servings the stepper shows
 function toBoardRecipe(recipe: ChatRecipe, servings: number, units: UnitLabels): ParsedRecipe {
@@ -61,6 +61,18 @@ export function useSendToBoard() {
     return { sending, send };
 }
 
+// returns the boards a recipe can be added to, last edited first, and the ones whose title matches the search
+export function useBoardTargets(query: string) {
+    const { boards } = useBoards();
+
+    const targets = boards
+        .filter((board) => board.role !== "viewer")
+        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const shown = targets.filter((board) => board.title.toLowerCase().includes(query.trim().toLowerCase()));
+
+    return { targets, shown };
+}
+
 type AddToBoardMenuProps = {
     recipe: ChatRecipe;
     servings: number;
@@ -68,15 +80,10 @@ type AddToBoardMenuProps = {
 
 export function AddToBoardMenu({ recipe, servings }: AddToBoardMenuProps) {
     const { t } = useTranslation("chat");
-    const { boards } = useBoards();
     const { sending, send } = useSendToBoard();
 
     const [query, setQuery] = useState("");
-
-    const targets = boards
-        .filter((board) => board.role !== "viewer")
-        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    const shown = targets.filter((board) => board.title.toLowerCase().includes(query.trim().toLowerCase()));
+    const { targets, shown } = useBoardTargets(query);
 
     return (
         <DropdownMenu>
