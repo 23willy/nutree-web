@@ -1,75 +1,40 @@
 .tiptap-root {
   /* ── Spacing ── */
-  --space-0: 0;
   --space-1: 0.125rem;
   --space-2: 0.25rem;
   --space-3: 0.375rem;
   --space-4: 0.5rem;
   --space-5: 0.625rem;
   --space-6: 0.75rem;
-  --space-7: 0.875rem;
   --space-8: 1rem;
-  --space-9: 1.25rem;
-  --space-10: 1.5rem;
-  --space-11: 1.75rem;
   --space-12: 2rem;
   --space-13: 2.25rem;
   --space-14: 2.5rem;
-  --space-15: 3rem;
-  --space-16: 3.5rem;
-  --space-17: 4rem;
-  --space-18: 4.5rem;
-  --space-19: 5rem;
   --space-20: 6rem;
-  --space-21: 7rem;
-  --space-22: 8rem;
-  --space-23: 9rem;
-  --space-24: 10rem;
 
   /* ── Sizes ── */
-  --size-2xs: 0.625rem;
   --size-xs: 0.75rem;
   --size-sm: 0.875rem;
-  --size: 1rem;
-  --size-lg: 1.125rem;
   --size-xl: 1.25rem;
   --size-2xl: 1.5rem;
   --size-3xl: 2rem;
-  --size-4xl: 3rem;
 
   /* ── Misc ── */
-  --backdrop-surface: saturate(2) blur(16px);
-  --header-height: 60px;
   --z-above: 100;
   --z-overlay: 200;
-  --z-badge: 1000;
-  --opacity-hover: 0.8;
   --opacity-disabled: 0.5;
-  --color-overlay: rgba(0, 0, 0, 0.6);
 
   /* ── Colors → app CSS vars ── */
   --color-red: 239 67 67;
-  --color-green: 132 204 22;
 
   --color-surface:           var(--muted);
   --color-surface-hover:     var(--accent);
   --color-surface-elevated:  var(--card);
-  --color-border:            var(--border);
-  --color-border-contrasted: var(--border);
-  --color-border-transparent: color-mix(in oklch, var(--foreground) 10%, transparent);
-  --color-skeleton:          var(--muted);
-  --color-skeleton-shine:    var(--card);
-  --color-tooltip:           var(--popover);
-  --color-tooltip-text:      var(--popover-foreground);
-  --color-tooltip-border:    var(--border);
   --color-text:              var(--foreground);
   --color-text-light:        var(--muted-foreground);
   --color-text-lighter:      var(--muted-foreground);
   --color-text-lightest:     var(--muted-foreground);
-  --color-placeholder:       var(--muted-foreground);
   --color-accent:            var(--primary);
-  --color-cursor:            var(--foreground);
-  --color-cursor-label-text: var(--background);
 
   accent-color: var(--color-accent);
   color-scheme: light;
@@ -78,6 +43,5 @@
 .dark .tiptap-root,
 [data-theme="dark"] .tiptap-root {
   --color-red: 248 113 113;
-  --color-green: 162 230 53;
   color-scheme: dark;
 }

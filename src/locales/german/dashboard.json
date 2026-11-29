@@ -1,9 +1,28 @@
 {
-  "subtitle": "Was kommt heute auf den Teller?",
   "tiles": {
-    "chat":    { "label": "Chat",    "description": "Frag Nutri alles über Lebensmittel, Makros und deine Ernährung" },
-    "map":     { "label": "Karte",   "description": "Finde Supermärkte und unabhängige Händler in deiner Nähe" },
-    "boards":  { "label": "Boards",  "description": "Organisiert eure Einkäufe gemeinsam in Echtzeit" },
-    "recipes": { "label": "Rezepte", "description": "Speichere und verwalte deine eigenen Rezepte" }
-  }
+    "chat":    { "label": "Chat" },
+    "boards":  { "label": "Boards" },
+    "offers":  { "label": "Angebote" }
+  },
+  "folder": {
+    "items": { "one": "1 Eintrag", "other": "{count} Einträge" },
+    "openFolder": "Ordner öffnen",
+    "closeFolder": "Ordner schließen",
+    "openLabel": "{label} öffnen, {count}",
+    "closeLabel": "{label} schließen, {count}",
+    "contents": "Inhalt von {label}",
+    "addFile": "Datei zu {label} hinzufügen",
+    "moreOptions": "Weitere Optionen für {label}",
+    "untitled": "Unbenannt {number}",
+    "justNow": "Gerade eben",
+    "clickToOpen": "Zum Öffnen klicken"
+  },
+  "ownerYou": "Du",
+  "greeting": {
+    "morning": "Guten Morgen",
+    "afternoon": "Guten Tag",
+    "evening": "Guten Abend",
+    "named": "{greeting}, {name}"
+  },
+  "card": { "close": "Schließen", "invite": "Einladung senden", "share": "Rezept teilen" }
 }

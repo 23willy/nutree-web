@@ -137,7 +137,7 @@ export function Footer() {
                     <div ref={topSectionRef} className="absolute z-10 left-0 w-full px-6 md:px-12 flex flex-col gap-5" style={{ bottom: "calc(48vh - 11rem)", opacity: 0 }}>
                         <div className="flex items-baseline">
                             <p className="text-base font-semibold text-foreground/80 tracking-tight">nutree</p>
-                            <span className="text-base text-green-400 mr-4">.</span>
+                            <span className="text-base text-brand mr-4">.</span>
                             <p className="text-xs text-foreground/30">mindful nutrition made easy</p>
                         </div>
                         <div className="flex flex-col gap-2.5">
@@ -190,7 +190,7 @@ export function SimpleFooter({ className }: { className?: string }) {
         <footer className={cn("not-typeset grid grid-cols-2 items-center gap-y-3 border-t border-border/60 pt-6 md:grid-cols-[1fr_auto_1fr]", className)}>
             <p className="row-start-2 flex items-baseline text-xs text-foreground/40 md:col-start-1 md:row-start-1">
                 <span className="font-semibold text-foreground/80">nutree</span>
-                <span className="text-green-400">.</span>
+                <span className="text-brand">.</span>
                 <span className="ml-2">© 2026</span>
             </p>
 

@@ -166,7 +166,7 @@
     },
     "step5LLM": {
       "title": "Add an API Key",
-      "description": "Optionally connect an AI provider. We support Google Gemini and Anthropic.",
+      "description": "Optionally connect an AI provider. We support {providers}.",
       "input": {
         "placeholder": "Enter your key here...",
         "label": "API Key Input",
@@ -212,6 +212,8 @@
       }
     },
     "profile": {
+      "title": "Your profile",
+      "subtitle": "The details nutree plans your meals with. Changes are saved automatically.",
       "saved": "Your changes have been saved."
     },
     "yourData": {
@@ -247,7 +249,10 @@
         "nutree_settings": "Your settings",
         "nutree_user": "Your profile",
         "nutree_map": "Location settings and saved supermarkets",
-        "nutree_api_keys": "Your AI provider API keys"
+        "nutree_api_keys": "Your AI provider API keys",
+        "nutree_chat": "Your chat history",
+        "nutree_recipes": "Your saved recipes",
+        "nutree_model_stats": "How well each AI model answered you"
       },
       "deleteAll": {
         "title": "Delete local data",

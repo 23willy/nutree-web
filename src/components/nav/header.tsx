@@ -16,6 +16,7 @@ import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 
 export const navLinks = [
     { label: "Chat", href: "/chat" },
+    { label: "Recipes", href: "/recipes" },
     { label: "Map", href: "/map" },
     { label: "Boards", href: "/boards" },
     { label: "FAQ", href: "/faq" },
@@ -151,7 +152,7 @@ function UserMenu({ current, loading, logout }: NavAuth) {
                     <p className="truncate text-sm font-medium text-foreground/90">{current.name || tm?.fallbackName}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>
                 </div>
-                <Link href="/profile" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
+                <Link href="/your-profile" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <UserRound className="size-3.5" />
                     {tm?.profile}
                 </Link>
@@ -193,17 +194,18 @@ function LanguageSelect() {
 
 interface HeaderProps {
     focus?: boolean
+    glass?: boolean
 }
 
 // the app header; focus mode (onboarding) keeps only the wordmark, a language picker and the account menu, because the nav links would bounce back anyway.
-export function Header({ focus = false }: HeaderProps) {
-    const scrolled = useScroll(10);
+export function Header({ focus = false, glass = false }: HeaderProps) {
+    const glassy = useScroll(10) || glass;
     const { current, loading, logout } = useAuth();
 
     const wordmark = (
         <>
             <span className="text-base font-semibold text-foreground tracking-tight">nutree</span>
-            <span className="text-base text-green-400">.</span>
+            <span className="text-base text-brand">.</span>
         </>
     );
 
@@ -211,7 +213,7 @@ export function Header({ focus = false }: HeaderProps) {
         <header
             className={cn(
                 "sticky top-0 z-40 w-full border-b border-transparent transition-all duration-300 ease-out",
-                scrolled
+                glassy
                     ? "border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50"
                     : "bg-transparent"
             )}
