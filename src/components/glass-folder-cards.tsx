@@ -9,6 +9,7 @@ import { X } from "lucide-react";
 
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 
 import { DropdownContent, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown";
@@ -586,6 +587,11 @@ const FRONT_H = H - FRONT_TOP;
 const SHEET_W = 272;
 const SHEET_H = 184;
 
+// returns the folder width whose full height matches the given height
+export function folderWidthFor(height: number): number {
+    return (height * W) / (H + HEADROOM);
+}
+
 const BACK_PATH =
     "M0 56A22 22 0 0 1 22 34L146 34C170 34 172 0 198 0L318 0A22 22 0 0 1 340 22L340 250A22 22 0 0 1 318 272L22 272A22 22 0 0 1 0 250Z";
 const FRONT_PATH =
@@ -923,19 +929,163 @@ function buildPlane(picture: string, paper: string): PaperPlane {
     return { root, flapTop, flapBottom, bottomHalf, wingTop, wingBottom };
 }
 
-// folds a desk copy into a paper plane in three steps and flies it out of the top right of the window, or only fades it with reduced motion
-function flyAsPlane(item: HTMLElement, done: () => void) {
+// returns a copy of a canvas flipped left to right
+function mirroredCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+    const canvas = document.createElement("canvas");
+    canvas.width = source.width;
+    canvas.height = source.height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+        return source;
+    }
+
+    context.translate(source.width, 0);
+    context.scale(-1, 1);
+    context.drawImage(source, 0, 0);
+    return canvas;
+}
+
+type Point2D = { x: number; y: number };
+
+// returns the box around all glass folders on the page, or a band across the middle of the window when there are none
+function foldersBox(): DOMRect {
+    const folders = document.querySelectorAll<HTMLElement>(".gf-root");
+    if (folders.length === 0) {
+        return new DOMRect(window.innerWidth * 0.25, window.innerHeight * 0.3, window.innerWidth * 0.5, window.innerHeight * 0.4);
+    }
+
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    for (const folder of folders) {
+        const box = folder.getBoundingClientRect();
+        left = Math.min(left, box.left);
+        top = Math.min(top, box.top);
+        right = Math.max(right, box.right);
+        bottom = Math.max(bottom, box.bottom);
+    }
+
+    return new DOMRect(left, top, right - left, bottom - top);
+}
+
+type PlaneLoop = { points: Point2D[]; turnStartX: number; frontY: number; backY: number; apex: number };
+
+// returns a paper plane's loop: to the left in front of the folders, around a round turn left of them, then back behind them and out at the right edge
+function loopPath(x: number, y: number, scale: number): PlaneLoop {
+    const folders = foldersBox();
+    const halfW = SHEET_W / 2;
+    const halfH = SHEET_H / 2;
+    const turnX = Math.max(halfW * scale + 16, folders.left - halfW * scale - 60);
+    const frontY = folders.bottom - folders.height * 0.2;
+    const backY = folders.top + folders.height * 0.25;
+    const radius = (frontY - backY) / 2;
+    const middleY = backY + radius;
+    const diagonal = radius * Math.SQRT1_2;
+    const centers = [
+        { x: x + halfW, y: y + halfH },
+        { x: (x + halfW + turnX + radius) / 2, y: frontY },
+        { x: turnX + radius, y: frontY },
+        { x: turnX + radius - diagonal, y: middleY + diagonal },
+        { x: turnX, y: middleY },
+        { x: turnX + radius - diagonal, y: middleY - diagonal },
+        { x: turnX + radius, y: backY },
+        { x: folders.left + folders.width / 2, y: backY + window.innerHeight * 0.02 },
+        { x: window.innerWidth + SHEET_W + 100, y: backY + window.innerHeight * 0.05 },
+    ];
+
+    const points = centers.map((center) => ({ x: center.x - halfW, y: center.y - halfH }));
+
+    return {
+        points,
+        turnStartX: turnX + radius - halfW,
+        frontY: frontY - halfH,
+        backY: backY - halfH,
+        apex: lengthShare(points, 4),
+    };
+}
+
+// returns how far along the line through the points the point at the given index sits, from 0 to 1
+function lengthShare(points: Point2D[], index: number): number {
+    let total = 0;
+    let before = 0;
+    for (let i = 1; i < points.length; i++) {
+        total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+        if (i === index) {
+            before = total;
+        }
+    }
+
+    return before / total;
+}
+
+type LoopSteering = {
+    item: HTMLElement;
+    yaw: HTMLElement;
+    scale: number;
+    loop: PlaneLoop;
+    last: Point2D;
+    turned: number;
+    behind: boolean;
+    onBehind: () => void;
+};
+
+// turns the plane around as it climbs through the turn, tips its nose with the way it moves, shrinks it on the way back and sends it behind the folders once it heads right
+function steerThroughLoop(steering: LoopSteering) {
+    const x = Number(gsap.getProperty(steering.item, "x"));
+    const y = Number(gsap.getProperty(steering.item, "y"));
+    const dx = x - steering.last.x;
+    const dy = y - steering.last.y;
+    const length = Math.hypot(dx, dy);
+    if (length < 0.5) {
+        return;
+    }
+    steering.last = { x, y };
+
+    if (x <= steering.loop.turnStartX || steering.behind) {
+        const climbed = (steering.loop.frontY - y) / (steering.loop.frontY - steering.loop.backY);
+        steering.turned = Math.max(steering.turned, Math.min(1, Math.max(0, climbed)));
+    }
+    const yawAngle = steering.turned * 180;
+    const pitch = (-dy / length) * 18;
+
+    gsap.set(steering.yaw, { rotationY: yawAngle });
+    gsap.set(steering.item, {
+        rotation: pitch * Math.cos((yawAngle * Math.PI) / 180),
+        scale: steering.scale * (1 - 0.3 * steering.turned),
+    });
+
+    if (!steering.behind && dx > 0) {
+        steering.behind = true;
+        steering.item.classList.add("gf-desk-item--behind");
+        steering.onBehind();
+    }
+}
+
+// folds a desk copy into a paper plane in three steps with its nose to the left, flies it left in front of the folders, turns it and flies it back behind them and out at the right edge; onBehind runs when it goes behind, done when it is gone, reduced motion only fades it
+function flyAsPlane(item: HTMLElement, onBehind: () => void, done: () => void) {
     const sheet = item.querySelector<HTMLElement>(".gf-sheet");
     item.style.pointerEvents = "none";
     item.querySelector(".gf-desk-hint")?.remove();
 
     if (!sheet || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        onBehind();
         gsap.to(item, { autoAlpha: 0, duration: 0.3, onComplete: done });
         return;
     }
 
-    const plane = buildPlane(paintSheet(sheet).toDataURL(), paperOf(sheet));
-    item.append(plane.root);
+    gsap.registerPlugin(MotionPathPlugin);
+
+    const plane = buildPlane(mirroredCanvas(paintSheet(sheet)).toDataURL(), paperOf(sheet));
+    const mirror = planeLayer();
+    mirror.style.transform = "scaleX(-1)";
+    mirror.append(plane.root);
+    const yaw = planeLayer();
+    yaw.append(mirror);
+    const shadow = document.createElement("div");
+    shadow.className = "gf-plane-shadow";
+    shadow.style.opacity = "0";
+    item.append(shadow, yaw);
     item.classList.add("gf-desk-item--plane");
     sheet.style.visibility = "hidden";
 
@@ -944,16 +1094,48 @@ function flyAsPlane(item: HTMLElement, done: () => void) {
     const y = Number(gsap.getProperty(item, "y")) - (SHEET_H / 2) * (1 - scale);
     gsap.set(item, { transformOrigin: "50% 50%", x, y });
 
-    const flight = gsap.timeline({ onComplete: done });
+    const loop = loopPath(x + 24, y, scale);
+    const path = loop.points;
+    const steering: LoopSteering = { item, yaw, scale, loop, last: path[0], turned: 0, behind: false, onBehind };
+
+    const flight = gsap.timeline();
     flight.to(plane.flapTop, { "--fold": "-180deg", duration: 0.32, ease: "power2.inOut" });
     flight.to(plane.flapBottom, { "--fold": "180deg", duration: 0.32, ease: "power2.inOut" }, "<0.06");
     flight.to(plane.bottomHalf, { "--fold": "-180deg", "--light": 0.8, duration: 0.34, ease: "power2.inOut" });
     flight.to(plane.wingTop, { "--fold": "85deg", "--light": 0.9, duration: 0.3, ease: "power2.out" });
+    flight.to(shadow, { opacity: 1, duration: 0.3, ease: "power2.out" }, "<");
     flight.to(plane.wingBottom, { "--fold": "85deg", "--light": 0.85, duration: 0.3, ease: "power2.out" }, "<");
     flight.to(plane.root, { "--tilt": "38deg", "--turn": "-24deg", duration: 0.3, ease: "power2.out" }, "<");
-    flight.to(item, { x: x - 30, rotation: 6, duration: 0.22, ease: "power1.out" });
-    flight.to(item, { x: window.innerWidth + 260, duration: 0.95, ease: "power2.in" });
-    flight.to(item, { y: -360, rotation: -18, scale: scale * 0.5, duration: 0.95, ease: "power3.in" }, "<");
+    flight.to(item, { x: path[0].x, rotation: 4, duration: 0.22, ease: "power1.out" });
+    flight.call(() => glideThroughLoop(item, loop, () => steerThroughLoop(steering), done));
+}
+
+// flies the item along the loop in one go: it eases into the throw, slows down through the turn and speeds up on the way out, without ever stopping
+function glideThroughLoop(item: HTMLElement, loop: PlaneLoop, onMove: () => void, done: () => void) {
+    let slowed = false;
+    let released = false;
+
+    const glide = gsap.to(item, {
+        motionPath: { path: loop.points, curviness: 1, fromCurrent: false },
+        duration: 2.4,
+        ease: "none",
+        onUpdate: () => {
+            onMove();
+            const progress = glide.progress();
+            if (!slowed && progress > loop.apex - 0.08) {
+                slowed = true;
+                gsap.to(glide, { timeScale: 0.45, duration: 0.3, ease: "sine.inOut" });
+            }
+            if (!released && progress > loop.apex + 0.03) {
+                released = true;
+                gsap.to(glide, { timeScale: 1.3, duration: 0.7, ease: "sine.in" });
+            }
+        },
+        onComplete: done,
+    });
+
+    glide.timeScale(0.4);
+    gsap.to(glide, { timeScale: 1, duration: 0.35, ease: "sine.out" });
 }
 
 type DropHit = { sheet: HTMLElement; file: FolderFile };
@@ -984,14 +1166,16 @@ export function GlassDesk({ children }: { children: React.ReactNode }) {
 }
 
 type DeskCardProps = {
+    label: string;
     title: string;
     closeLabel: string;
     onClose: () => void;
     children: React.ReactNode;
 };
 
-// a glass card in the bottom right corner of the desk for actions that need more than a drag, closes on the x, Escape or a click outside its content and popups
-export function DeskCard({ title, closeLabel, onClose, children }: DeskCardProps) {
+// the content of a desk toast for actions that need more than a drag, closes on the x, Escape or a click outside the toast and its popups
+export function DeskCard({ label, title, closeLabel, onClose, children }: DeskCardProps) {
+    const cardRef = React.useRef<HTMLDivElement>(null);
     const pressedInsideRef = React.useRef(false);
     const closeRef = React.useRef(onClose);
 
@@ -1006,8 +1190,10 @@ export function DeskCard({ title, closeLabel, onClose, children }: DeskCardProps
             }
         }
 
-        function onDown() {
-            const inside = pressedInsideRef.current;
+        function onDown(event: PointerEvent) {
+            const toast = cardRef.current?.closest("[data-sonner-toast]");
+            const onToast = toast?.contains(event.target as Node) ?? false;
+            const inside = pressedInsideRef.current || onToast;
             pressedInsideRef.current = false;
             if (!inside) {
                 closeRef.current();
@@ -1025,7 +1211,8 @@ export function DeskCard({ title, closeLabel, onClose, children }: DeskCardProps
 
     return (
         <div
-            className="gf-desk-card"
+            ref={cardRef}
+            className="flex min-w-0 flex-1 flex-col"
             role="dialog"
             aria-label={title}
             onPointerDown={() => {
@@ -1033,7 +1220,7 @@ export function DeskCard({ title, closeLabel, onClose, children }: DeskCardProps
             }}
         >
             <div className="gf-desk-card-head">
-                <span className="gf-desk-card-title">{title}</span>
+                <span className="gf-desk-card-title">{label + " " + title}</span>
                 <button type="button" className="gf-desk-card-close" aria-label={closeLabel} onClick={onClose}>
                     <X></X>
                 </button>
@@ -1058,6 +1245,15 @@ type SheetDragSetup = {
 };
 
 // lets a sheet be pulled straight up out of the pocket; once clear of the glass a desk copy takes over the drag and lands on a drop target, back in its folder, or lies on the desk until clicked open
+// ends a sheet's slide-in right away, because gsap freezes a sheet that is still sliding when its drag is set up
+function finishSlideIn(sheet: HTMLElement) {
+    for (const animation of sheet.getAnimations()) {
+        if (animation instanceof CSSTransition && animation.transitionProperty === "translate") {
+            animation.finish();
+        }
+    }
+}
+
 function makeSheetDraggable(sheet: HTMLElement, { front, scale, file, copies, targets, onOpen, hintText, canDelete, onDelete, canShare, onShare }: SheetDragSetup) {
     const bin = document.querySelector<HTMLElement>(".gf-desk-bin");
     const share = document.querySelector<HTMLElement>(".gf-desk-share");
@@ -1283,10 +1479,7 @@ function makeSheetDraggable(sheet: HTMLElement, { front, scale, file, copies, ta
             sheet.addEventListener("animationend", () => sheet.classList.remove("gf-sheet--drop"), { once: true });
         }
 
-        flyAsPlane(item, () => {
-            finish();
-            onShare(respawn);
-        });
+        flyAsPlane(item, () => onShare(respawn), finish);
     }
 
     function throwAway() {
@@ -1882,6 +2075,7 @@ export default function GlassFolder({
                     }
                     share(file, respawn);
                 };
+                finishSlideIn(sheet);
                 makeSheetDraggable(sheet, { front, scale, file, copies: copiesRef.current, targets, onOpen, hintText, canDelete, onDelete, canShare, onShare });
             }
         },

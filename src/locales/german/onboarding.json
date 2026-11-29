@@ -212,6 +212,8 @@
       }
     },
     "profile": {
+      "title": "Dein Profil",
+      "subtitle": "Die Angaben, mit denen nutree deine Mahlzeiten plant. Änderungen werden automatisch gespeichert.",
       "saved": "Deine Änderungen wurden gespeichert."
     },
     "yourData": {
