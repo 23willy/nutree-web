@@ -7,7 +7,7 @@
     "title": "Konto",
     "name": {
       "title": "Anzeigename",
-      "description": "Angemeldet als %email%",
+      "description": "Angemeldet als {email}",
       "placeholder": "Dein Name",
       "save": "Speichern",
       "saved": "Dein Name wurde aktualisiert."
@@ -86,7 +86,7 @@
       "detected": "Erkannter Anbieter:",
       "unknown": "Unbekannter Anbieter — Key nicht erkannt",
       "keepTyping": "Unbekannter Anbieter — weiter tippen",
-      "supportedProviders": "Derzeit unterstützen wir API-Keys von Google Gemini und OpenRouter."
+      "supportedProviders": "Derzeit unterstützen wir API-Keys von {providers}."
     }
   },
 

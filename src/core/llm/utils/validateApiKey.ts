@@ -1,7 +1,5 @@
 import { checkApiKey } from "@/core/llm/utils/checkApiKey";
-
-const { GeminiProvider } = await import("@/core/llm/providers/gemini");
-const { OpenRouterProvider } = await import("@/core/llm/providers/openRouter");
+import { checkKey } from "@/core/llm/llmClient";
 
 export type ValidationResult = {
     valid: boolean;
@@ -45,60 +43,29 @@ export async function validateApiKey(apiKey: string): Promise<ValidationResult> 
     if (!provider || !formatValid) {
         return {
             valid: false,
-            provider,
+            provider: provider?.id ?? null,
             formatValid: false,
             error: "Invalid format or unknown provider"
         }
     }
 
-    if (provider === "googleGemini") {
-        try {
-            const valid = await new GeminiProvider(apiKey).validateApiKey(apiKey);
-            return {
-                valid,
-                provider,
-                formatValid,
-                message: "Gemini API key is valid"
-            }
-        } catch (error: unknown) {
-            console.error("[validateApiKey] Gemini error caught:", error);
-            const { errorText, msg, isQuota } = parseError(error);
-            return {
-                valid: isQuota,
-                provider,
-                formatValid,
-                error: errorText,
-                message: msg
-            }
+    try {
+        const valid = await checkKey(provider, apiKey);
+        return {
+            valid,
+            provider: provider.id,
+            formatValid,
+            message: provider.label + " API key is valid"
         }
-    }
-
-    if (provider === "openRouter") {
-        try {
-            const valid = await new OpenRouterProvider(apiKey).validateApiKey(apiKey);
-            return {
-                valid,
-                provider,
-                formatValid,
-                message: "OpenRouter API key is valid"
-            }
-        } catch (error: unknown) {
-            console.error("[validateApiKey] OpenRouter error caught:", error);
-            const { errorText, msg, isQuota } = parseError(error);
-            return {
-                valid: isQuota,
-                provider,
-                formatValid,
-                error: errorText,
-                message: msg
-            }
+    } catch (error: unknown) {
+        console.error("[validateApiKey] " + provider.label + " error caught:", error);
+        const { errorText, msg, isQuota } = parseError(error);
+        return {
+            valid: isQuota,
+            provider: provider.id,
+            formatValid,
+            error: errorText,
+            message: msg
         }
-    }
-
-    return {
-        valid: false,
-        provider,
-        formatValid,
-        error: "Unknown provider"
     }
 }

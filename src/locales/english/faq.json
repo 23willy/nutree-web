@@ -26,7 +26,7 @@
       },
       "what-can-ai-do": {
         "question": "What can the AI do for me?",
-        "answer": "Nutri can create recipes based on your existing ingredients, answer nutrition questions, help you plan your week, and generate shopping lists — all in a natural chat interface."
+        "answer": "The assistant can create recipes based on your existing ingredients, answer nutrition questions, help you plan your week, and generate shopping lists — all in a natural chat interface."
       },
       "how-to-get-an-api-key": {
         "question": "How do I get an API key?",

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "googleGemini",
+    "label": "Google Gemini",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "keyPrefix": "AIza",
+    "keyLength": { "min": 30, "max": 55 },
+    "keyUrl": "https://aistudio.google.com/apikey",
+    "keyCheckPath": "/models",
+    "models": [
+      { "id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash" },
+      { "id": "gemini-4-hydrogen", "label": "Gemini 4 Hydrogen", "recommended": true },
+      { "id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite", "recommended": true },
+      { "id": "gemini-4-argon", "label": "Gemini 4 Argon" },
+      { "id": "gemini-4-neon", "label": "Gemini 4 Neon" },
+      { "id": "gemini-4-carbon", "label": "Gemini 4 Carbon" }
+    ]
+  },
+  {
+    "id": "openRouter",
+    "label": "OpenRouter",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "keyPrefix": "sk-or-v1-",
+    "keyLength": { "min": 60, "max": 100 },
+    "keyUrl": "https://openrouter.ai/keys",
+    "keyCheckPath": "/key",
+    "models": [
+      { "id": "openrouter/free", "label": "OpenRouter Free (Auto)", "recommended": true },
+      { "id": "google/gemma-4-31b-it:free", "label": "Gemma 4 31b Free", "recommended": true, "jsonMode": false },
+      { "id": "nvidia/nemotron-3-ultra-550b-a55b:free", "label": "Nemotron 3 Ultra 55b Free", "recommended": true, "jsonMode": false },
+      { "id": "anthropic/claude-sonnet-5", "label": "Claude Sonnet 5" }
+    ]
+  }
+]

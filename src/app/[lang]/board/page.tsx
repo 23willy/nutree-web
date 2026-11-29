@@ -1,4 +1,5 @@
 import "@/board/styles/tokens.css";
+import "@/board/styles/editor.css";
 import { TextEditor } from "@/board/components/TextEditor";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/core/auth/session.server";

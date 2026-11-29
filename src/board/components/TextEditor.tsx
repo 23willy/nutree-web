@@ -35,7 +35,7 @@ import {saveBoardStats} from "@/board/hooks/useBoards";
 
 const STATS_DEBOUNCE_MS = 5000;
 
-// highlight that hands its colour to css as --highlight instead of an inline background, so dark mode can tint it under light text (globals.css .tiptap-highlight); the stored colour attribute is unchanged
+// highlight that hands its colour to css as --highlight instead of an inline background, so dark mode can tint it under light text (editor.css .tiptap-highlight); the stored colour attribute is unchanged
 const HighlightVar = Highlight.extend({
   addAttributes() {
     return {

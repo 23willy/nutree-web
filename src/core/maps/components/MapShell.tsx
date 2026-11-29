@@ -225,7 +225,7 @@ function OfferCard({ offer, locale }: { offer: FlatOffer; locale: Locale }) {
                     <span
                         className={cn(
                             "text-sm font-semibold leading-none",
-                            discount ? "text-green-500" : "text-foreground/90"
+                            discount ? "text-brand" : "text-foreground/90"
                         )}
                     >
                         {price.replace(".", ",")} €
@@ -427,7 +427,7 @@ function SupermarketInfoPanel() {
                                                 <span className={cn(
                                                     "text-[10px] px-1.5 py-0.5 rounded-full leading-none",
                                                     open
-                                                        ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                                                        ? "bg-brand/10 text-brand"
                                                         : "bg-foreground/6 text-foreground/40"
                                                 )}>
                                                     {open ? t("map.store.open") : t("map.store.closed")}

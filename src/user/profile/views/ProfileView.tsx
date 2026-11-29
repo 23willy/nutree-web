@@ -8,9 +8,9 @@ import {useAPIKeyStore} from "@/core/llm/stores/APIKeyStore";
 import {ScrollArea} from "@/components/ui/scroll-area";
 import {FluidHoverHighlight} from "@/components/fluid-hover-highlight";
 import {useFluidHover, useRegisterFluidHoverItem} from "@/hooks/use-fluid-hover";
-import {Header} from "@/components/nav/header";
 import {SimpleFooter} from "@/components/nav/Footer";
-import {SidebarInset, SidebarProvider} from "@/components/ui/sidebar";
+import {SidebarTrigger, useSidebar} from "@/components/ui/sidebar";
+import {PageShell} from "@/core/content/views/ContentShell";
 import {Button} from "@/components/ui/button";
 import {StableLabel} from "@/board/components/access/StableLabel";
 import {useConfirmClick} from "@/board/hooks/useConfirmClick";
@@ -58,6 +58,9 @@ const DATA_GROUPS = [
         { key: STORAGE_KEYS.user, storedIn: "local" },
         { key: STORAGE_KEYS.map, storedIn: "local" },
         { key: STORAGE_KEYS.apiKeys, storedIn: "local" },
+        { key: STORAGE_KEYS.chat, storedIn: "local" },
+        { key: STORAGE_KEYS.recipes, storedIn: "local" },
+        { key: STORAGE_KEYS.modelStats, storedIn: "local" },
     ] },
 ] as const;
 
@@ -80,15 +83,14 @@ function sidebarSection(id: string, index: number, title: string): ContentSectio
 // the profile and your-data pages as sidebar pages, so they share one sidebar like the legal pages.
 function useProfilePages(): ContentPage[] {
     const { translations } = useTranslation("onboarding");
-    const { translations: common } = useTranslation("common");
 
     return useMemo(() => {
         const steps = translations.onboarding?.steps;
         const yourData = translations.onboarding?.yourData;
 
         const profile = {
-            slug: "profile",
-            title: common.userMenu?.profile ?? "",
+            slug: "your-profile",
+            title: translations.onboarding?.profile?.title ?? "",
             subtitle: "",
             sections: SECTIONS.map((section, index) => sidebarSection(section.id, index, steps?.[section.step] ?? ""))
         };
@@ -101,26 +103,26 @@ function useProfilePages(): ContentPage[] {
         };
 
         return [profile, data];
-    }, [translations, common]);
+    }, [translations]);
 }
 
-// the frame shared by the profile and your-data pages: global header, the shared sidebar, and the page on surface-2.
+// the profile and your-data pages in the content pages' frame, with their shared sidebar.
 function ProfileFrame({ current, children }: { current: string, children: ReactNode }) {
     const pages = useProfilePages();
 
     return (
-        <div className="flex min-h-svh flex-col bg-surface-2">
-            <Header />
-
-            <SidebarProvider persist={false} className="min-h-0 flex-1">
-                <PageSidebar pages={pages} current={current} />
-
-                <SidebarInset className="bg-surface-2 px-4 pt-8 pb-12 [--background:var(--surface-2)] md:px-10 md:pt-12">
-                    {children}
-                </SidebarInset>
-            </SidebarProvider>
-        </div>
+        <PageShell sidebar={<PageSidebar pages={pages} current={current}></PageSidebar>}>
+            {children}
+        </PageShell>
     )
+}
+
+// the button that opens the sidebar, shown on small screens or while the sidebar is collapsed, like on the content pages.
+function OpenSidebarButton() {
+    const { isMobile, open } = useSidebar();
+    if (!isMobile && open) return null;
+
+    return <SidebarTrigger className="not-typeset -ml-2 mb-4"></SidebarTrigger>;
 }
 
 // one form block with its heading; any typing, click, slider drag or key inside it (portaled popovers included, react bubbles through them) tells the page this section was touched.
@@ -134,10 +136,12 @@ function ProfileSection({ id, title, onEdit, children }: { id: SectionId, title:
             onClick={edit}
             onPointerUp={edit}
             onKeyUp={edit}
-            className="flex max-w-sm scroll-mt-20 flex-col gap-6 last:min-h-[calc(100svh-5rem)]"
+            className="mt-[var(--typeset-space-section)] max-w-[65ch] scroll-mt-20 last:min-h-[calc(100svh-5rem)]"
         >
-            <h2 className={`${typeClass("title")} font-semibold`}>{title}</h2>
-            {children}
+            <h2>{title}</h2>
+            <div className="not-typeset flex flex-col gap-6">
+                {children}
+            </div>
         </section>
     )
 }
@@ -208,9 +212,15 @@ function ProfileForms({ accountName }: { accountName: string }) {
 
     const { translations } = useTranslation("onboarding");
     const steps = translations.onboarding?.steps;
+    const profile = translations.onboarding?.profile;
 
     return (
-        <div className="flex flex-col gap-16">
+        <>
+            <div className="max-w-[65ch]">
+                <OpenSidebarButton></OpenSidebarButton>
+                <h1>{profile?.title}</h1>
+                <p className="mt-[var(--typeset-space-heading)]">{profile?.subtitle}</p>
+            </div>
             <ProfileSection id="about" title={`1. ${steps?.["1"] ?? ""}`} onEdit={onEdit}>
                 <Step1About validateRef={about} accountName={accountName} />
             </ProfileSection>
@@ -223,7 +233,7 @@ function ProfileForms({ accountName }: { accountName: string }) {
             <ProfileSection id="shopping" title={`4. ${steps?.["4"] ?? ""}`} onEdit={onEdit}>
                 <Step4City validateRef={shopping} />
             </ProfileSection>
-        </div>
+        </>
     )
 }
 
@@ -232,12 +242,12 @@ export default function ProfileView({ accountName }: { accountName: string }) {
     const mounted = useMounted();
 
     return (
-        <ProfileFrame current="profile">
+        <ProfileFrame current="your-profile">
             {mounted && (
-                <>
-                    <ProfileForms accountName={accountName} />
-                    <SimpleFooter className="mt-16" />
-                </>
+                <article className="typeset content-article w-full px-4 pt-8 pb-8 [--background:var(--surface-2)] md:px-10 md:pt-12 md:pb-12">
+                    <ProfileForms accountName={accountName}></ProfileForms>
+                    <SimpleFooter className="mt-16"></SimpleFooter>
+                </article>
             )}
         </ProfileFrame>
     )
@@ -557,7 +567,7 @@ function useStoredValues(): Record<string, unknown> {
     return values;
 }
 
-// the page body: the values are read when it mounts, so the page appears complete in one fade.
+// the page body: the values are read when it mounts, so the page appears complete at once.
 function YourDataContent({ signedIn }: { signedIn: boolean }) {
     const { translations } = useTranslation("onboarding");
     const t = translations.onboarding?.yourData;
@@ -565,13 +575,11 @@ function YourDataContent({ signedIn }: { signedIn: boolean }) {
     const lastIndex = DATA_GROUPS.length - 1;
 
     return (
-        <motion.article
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={spring.moderate}
-            className="typeset content-article w-full"
+        <article
+            className="typeset content-article w-full px-4 pt-8 pb-8 md:px-10 md:pt-12 md:pb-12"
         >
             <div className="max-w-[65ch]">
+                <OpenSidebarButton></OpenSidebarButton>
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                     <h1>{t?.title}</h1>
 
@@ -597,7 +605,7 @@ function YourDataContent({ signedIn }: { signedIn: boolean }) {
             </div>
 
             <SimpleFooter className="mt-16" />
-        </motion.article>
+        </article>
     )
 }
 
