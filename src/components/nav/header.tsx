@@ -16,6 +16,7 @@ import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
 
 export const navLinks = [
     { label: "Chat", href: "/chat" },
+    { label: "Recipes", href: "/recipes" },
     { label: "Map", href: "/map" },
     { label: "Boards", href: "/boards" },
     { label: "FAQ", href: "/faq" },
@@ -151,7 +152,7 @@ function UserMenu({ current, loading, logout }: NavAuth) {
                     <p className="truncate text-sm font-medium text-foreground/90">{current.name || tm?.fallbackName}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>
                 </div>
-                <Link href="/profile" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
+                <Link href="/your-profile" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
                     <UserRound className="size-3.5" />
                     {tm?.profile}
                 </Link>
