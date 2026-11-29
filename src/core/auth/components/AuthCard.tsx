@@ -53,7 +53,7 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
                             <div className="gap-2 px-4 pt-4 pb-4">
                                 <div className="flex items-baseline">
                                     <p className="text-base font-semibold text-foreground/100 tracking-tight">nutree</p>
-                                    <span className="text-base text-green-400 mr-4">.</span>
+                                    <span className="text-base text-brand mr-4">.</span>
                                 </div>
                             </div>
 
