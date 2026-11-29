@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { Copy, FolderInput, Loader2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, FolderInput, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useRouter } from "next/navigation";
 
-import GlassFolder, { DeskCard, GlassDesk, type FolderFile } from "@/components/glass-folder-cards";
+import GlassFolder, { DeskCard, GlassDesk, folderWidthFor, type FolderFile } from "@/components/glass-folder-cards";
 import { Button } from "@/components/ui/fluid-button";
 import { Input } from "@/components/ui/input";
 import { Footer } from "@/components/nav/Footer";
 import { Header } from "@/components/nav/header";
+import { useMounted } from "@/hooks/useMounted";
+import { fontWeights } from "@/lib/font-weight";
+import { typeClass } from "@/lib/type-scale";
 import { boardErrorKey, createBoard, deleteBoard, useBoards } from "@/board/hooks/useBoards";
 import { pickModel, sendMessage } from "@/core/chat/actions/sendMessage";
 import { useAPIKeyStore } from "@/core/llm/stores/APIKeyStore";
@@ -58,7 +61,32 @@ function lastActivity(chat: Chat): number {
     return chat.messages.at(-1)?.createdAt ?? 0;
 }
 
-type SharedBoard = { board: BoardSummary; respawn: () => void };
+
+const HEADER_HEIGHT = 56;
+const DESK_PADDING = 64;
+const GREETING_SPACE = 62;
+const ROW_GAP = 24;
+const FOLDER_MIN = 260;
+const FOLDER_MAX = 340;
+const TWO_COLUMNS_FROM = 768;
+
+function subscribeToResize(onChange: () => void): () => void {
+    window.addEventListener("resize", onChange);
+    return () => window.removeEventListener("resize", onChange);
+}
+
+// returns the folder width that fits two rows of folders on the screen
+function fittedFolderWidth(): number {
+    if (window.innerWidth < TWO_COLUMNS_FROM) {
+        return FOLDER_MAX;
+    }
+    const rowHeight = (window.innerHeight - HEADER_HEIGHT - DESK_PADDING - GREETING_SPACE - ROW_GAP) / 2;
+    return Math.round(Math.min(FOLDER_MAX, Math.max(FOLDER_MIN, folderWidthFor(rowHeight))));
+}
+
+function useFolderWidth(): number {
+    return useSyncExternalStore(subscribeToResize, fittedFolderWidth, () => FOLDER_MAX);
+}
 
 // returns a function that runs the given one only the first time it is called
 function once(action: () => void): () => void {
@@ -73,9 +101,51 @@ function once(action: () => void): () => void {
     };
 }
 
+// returns the greeting key for the given hour of the day
+function partOfDay(hour: number): "morning" | "afternoon" | "evening" {
+    if (hour >= 5 && hour < 12) {
+        return "morning";
+    }
+    if (hour >= 12 && hour < 18) {
+        return "afternoon";
+    }
+    return "evening";
+}
+
+// the greeting above the desk: a time-of-day hello with the first name, and today's date
+function DeskGreeting({ name }: { name: string }) {
+    const { t } = useTranslation("dashboard");
+    const locale = useLocale();
+    const mounted = useMounted();
+    const firstName = name.trim().split(/\s+/)[0];
+
+    if (!mounted) {
+        return <div className="mb-2 h-[54px]"></div>;
+    }
+
+    const now = new Date();
+    let greeting = t("greeting." + partOfDay(now.getHours()));
+    if (firstName) {
+        greeting = t("greeting.named", { greeting, name: firstName });
+    }
+    const date = new Intl.DateTimeFormat(LOCALE_META[locale].tag, { weekday: "long", day: "numeric", month: "long" }).format(now);
+
+    return (
+        <div className="mb-2 flex h-[54px] flex-col items-center gap-1 text-center">
+            <h1 className={typeClass("display")} style={{ fontVariationSettings: fontWeights.semibold }}>
+                {greeting}
+            </h1>
+            <p className="font-mono text-xs tracking-[.03em] text-muted-foreground">{date}</p>
+        </div>
+    );
+}
+
 const COPIED_CLOSE_MS = 900;
 const RECIPE_SHARE_TOAST = "recipe-share";
+const BOARD_INVITE_TOAST = "board-invite";
 const RECIPE_SHARE_MS = 10000;
+const SHARE_ROW =
+    "flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm outline-none hover:bg-hover focus-visible:bg-hover disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
 type RecipeShareToastProps = {
     toastId: string | number;
@@ -85,7 +155,9 @@ type RecipeShareToastProps = {
 // the toast after a recipe flew off as a paper plane: copy it as text, or pick a board to add it to
 function RecipeShareToast({ toastId, recipe }: RecipeShareToastProps) {
     const { t } = useTranslation("chat");
-    const closeLabel = useTranslation("dashboard").translations.card.close;
+    const cardText = useTranslation("dashboard").translations.card;
+    const closeLabel = cardText.close;
+    const backLabel = useTranslation("common").translations.stepper.back;
     const recipeText = useRecipeText();
     const { sending, send } = useSendToBoard();
     const [picking, setPicking] = useState(false);
@@ -107,6 +179,11 @@ function RecipeShareToast({ toastId, recipe }: RecipeShareToastProps) {
         }
     }
 
+    function pickBoard() {
+        setPicking(true);
+        toast.custom((id) => <RecipeShareToast toastId={id} recipe={recipe}></RecipeShareToast>, { id: toastId, duration: Infinity });
+    }
+
     async function addTo(board: BoardSummary) {
         close();
         await send(recipe, recipe.servings, board);
@@ -118,25 +195,32 @@ function RecipeShareToast({ toastId, recipe }: RecipeShareToastProps) {
     }
 
     return (
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{recipe.name}</span>
-                <Button variant="ghost" size="icon-compact" aria-label={closeLabel} onClick={close}>
+        <div className="flex min-w-0 flex-1 flex-col">
+            <div className="gf-desk-card-head">
+                <span className="gf-desk-card-title">{cardText.share + " " + recipe.name}</span>
+                <button type="button" className="gf-desk-card-close" aria-label={closeLabel} onClick={close}>
                     <X></X>
-                </Button>
+                </button>
             </div>
             {!picking && (
-                <div className="flex gap-2">
-                    <Button variant="secondary" size="compact" leadingIcon={Copy} onClick={copy}>
+                <div className="-mx-2 flex flex-col">
+                    <button type="button" className={SHARE_ROW} onClick={copy}>
+                        <Copy></Copy>
                         {copyLabel}
-                    </Button>
-                    <Button variant="secondary" size="compact" leadingIcon={FolderInput} onClick={() => setPicking(true)}>
-                        {t("recipe.addToBoard")}
-                    </Button>
+                    </button>
+                    <button type="button" className={SHARE_ROW} onClick={pickBoard}>
+                        <FolderInput></FolderInput>
+                        <span className="flex-1">{t("recipe.addToBoard")}</span>
+                        <ChevronRight></ChevronRight>
+                    </button>
                 </div>
             )}
             {picking && (
-                <div className="flex flex-col gap-1">
+                <div className="-mx-2 flex flex-col">
+                    <button type="button" className={SHARE_ROW} onClick={() => setPicking(false)}>
+                        <ChevronLeft></ChevronLeft>
+                        {backLabel}
+                    </button>
                     {targets.length >= SEARCH_FROM && (
                         <Input
                             autoFocus
@@ -144,23 +228,17 @@ function RecipeShareToast({ toastId, recipe }: RecipeShareToastProps) {
                             placeholder={t("recipe.searchBoards")}
                             aria-label={t("recipe.searchBoards")}
                             onChange={(event) => setQuery(event.target.value)}
-                            className="mb-1 h-8 text-sm"
+                            className="mx-2 my-1 h-8 w-auto text-sm"
                         ></Input>
                     )}
-                    {targets.length === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("recipe.noBoards")}</p>}
+                    {targets.length === 0 && <p className="flex h-8 items-center px-2 text-sm text-muted-foreground">{t("recipe.noBoards")}</p>}
                     {targets.length > 0 && shown.length === 0 && (
-                        <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("recipe.noBoardsFound")}</p>
+                        <p className="flex h-8 items-center px-2 text-sm text-muted-foreground">{t("recipe.noBoardsFound")}</p>
                     )}
                     <div className="flex max-h-56 flex-col overflow-y-auto">
                         {shown.map((board) => (
-                            <button
-                                key={board.id}
-                                type="button"
-                                disabled={sending}
-                                onClick={() => addTo(board)}
-                                className="truncate rounded-lg px-2 py-1.5 text-left text-sm hover:bg-hover disabled:opacity-50"
-                            >
-                                {board.title}
+                            <button key={board.id} type="button" disabled={sending} onClick={() => addTo(board)} className={SHARE_ROW}>
+                                <span className="truncate">{board.title}</span>
                             </button>
                         ))}
                     </div>
@@ -229,7 +307,8 @@ type BoardInviteCardProps = {
 function BoardInviteCard({ board, onClose }: BoardInviteCardProps) {
     const { t } = useTranslation("boards");
     const { rt } = useTranslation("feedback");
-    const closeLabel = useTranslation("dashboard").translations.card.close;
+    const cardText = useTranslation("dashboard").translations.card;
+    const closeLabel = cardText.close;
     const [email, setEmail] = useState("");
     const [role, setRole] = useState<AssignableRole>("viewer");
 
@@ -267,7 +346,7 @@ function BoardInviteCard({ board, onClose }: BoardInviteCardProps) {
     }
 
     return (
-        <DeskCard title={board.title} closeLabel={closeLabel} onClose={onClose}>
+        <DeskCard label={cardText.invite} title={board.title} closeLabel={closeLabel} onClose={onClose}>
             <form noValidate onSubmit={invite} className="flex flex-col gap-2">
                 <p className="text-xs text-muted-foreground">{t("access.invite.description")}</p>
                 <Input
@@ -305,13 +384,14 @@ function BoardInviteCard({ board, onClose }: BoardInviteCardProps) {
     );
 }
 
-export function DashboardView() {
+export function DashboardView({ name }: { name: string }) {
     const dashboard = useTranslation("dashboard").translations;
     const chat = useTranslation("chat").translations;
     const boardsText = useTranslation("boards").translations;
     const { rt } = useTranslation("feedback");
     const router = useRouter();
     const locale = useLocale();
+    const folderWidth = useFolderWidth();
 
     const chats = useChatStore((state) => state.chats);
     const openChat = useChatStore((state) => state.openChat);
@@ -324,8 +404,8 @@ export function DashboardView() {
     const restoreRecipe = useRecipeStore((state) => state.restoreRecipe);
     const { boards } = useBoards();
     const [hiddenBoards, setHiddenBoards] = useState<string[]>([]);
-    const [sharedBoard, setSharedBoard] = useState<SharedBoard | null>(null);
     const recipeRespawnRef = useRef<() => void>(() => {});
+    const boardRespawnRef = useRef<() => void>(() => {});
     const { send } = useSendToBoard();
 
     useLayoutEffect(() => {
@@ -551,6 +631,7 @@ export function DashboardView() {
 
         toast.custom((id) => <RecipeShareToast toastId={id} recipe={recipe}></RecipeShareToast>, {
             id: RECIPE_SHARE_TOAST,
+            className: "gf-desk-toast",
             duration: RECIPE_SHARE_MS,
             onDismiss: done,
             onAutoClose: done,
@@ -564,13 +645,16 @@ export function DashboardView() {
             return;
         }
 
-        sharedBoard?.respawn();
-        setSharedBoard({ board, respawn: once(respawn) });
-    }
+        boardRespawnRef.current();
+        boardRespawnRef.current = once(respawn);
+        const done = () => boardRespawnRef.current();
 
-    function closeInvite() {
-        sharedBoard?.respawn();
-        setSharedBoard(null);
+        toast.custom((id) => <BoardInviteCard board={board} onClose={() => toast.dismiss(id)}></BoardInviteCard>, {
+            id: BOARD_INVITE_TOAST,
+            className: "gf-desk-toast",
+            duration: Infinity,
+            onDismiss: done,
+        });
     }
 
     function showRecipe(file: FolderFile) {
@@ -584,15 +668,17 @@ export function DashboardView() {
         <div>
             <Header glass></Header>
             <section
-                className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-background px-6 py-16"
-                style={{ minHeight: "100svh" }}
+                className="relative flex w-full flex-col items-center justify-center overflow-x-clip bg-background px-6 py-8"
+                style={{ minHeight: "calc(100svh - " + HEADER_HEIGHT + "px)" }}
             >
+                <DeskGreeting name={name}></DeskGreeting>
                 <GlassDesk>
-                    <div className="relative grid grid-cols-1 items-end justify-items-center gap-x-14 gap-y-10 md:grid-cols-2">
+                    <div className="relative z-[1] grid grid-cols-1 items-end justify-items-center gap-x-14 gap-y-6 md:grid-cols-2">
                         <GlassFolder
                             label={chat.sidebar.chats}
                             art="none"
                             appearDelay={0}
+                            width={folderWidth}
                             files={shownChats.map(chatFile)}
                             onFileSelect={showChat}
                             onDelete={trashChat}
@@ -606,6 +692,7 @@ export function DashboardView() {
                             image={meadow}
                             labelPlacement="top-left"
                             appearDelay={140}
+                            width={folderWidth}
                             files={shownBoards.map(boardFile)}
                             onFileSelect={showBoard}
                             canDelete={isOwnBoard}
@@ -623,6 +710,7 @@ export function DashboardView() {
                             image={breakfast}
                             labelPlacement="top-right"
                             appearDelay={280}
+                            width={folderWidth}
                             files={shownRecipes.map(recipeFile)}
                             onFileSelect={showRecipe}
                             onDelete={trashRecipe}
@@ -637,13 +725,11 @@ export function DashboardView() {
                             art="none"
                             action="none"
                             appearDelay={420}
+                            width={folderWidth}
                             files={OFFERS.map(offerFile)}
                             onFileSelect={showOffers}
                         ></GlassFolder>
                     </div>
-                    {sharedBoard && (
-                        <BoardInviteCard key={sharedBoard.board.id} board={sharedBoard.board} onClose={closeInvite}></BoardInviteCard>
-                    )}
                 </GlassDesk>
             </section>
             <Footer></Footer>
