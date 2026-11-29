@@ -28,8 +28,9 @@ function RecipePage({ children }: { children: ReactNode }) {
 }
 
 // stored only on Save, then the URL switches to the real id
-function NewRecipe() {
+function NewRecipe({ name = "" }: { name?: string }) {
     const router = useRouter();
+    const [draft] = useState<ChatRecipe>({ ...emptyDraft, name });
     const createRecipe = useRecipeStore((state) => state.createRecipe);
 
     function save(recipe: ChatRecipe) {
@@ -38,7 +39,7 @@ function NewRecipe() {
 
     return (
         <RecipePage>
-            <RecipeEditor recipe={emptyDraft} isNew onSave={save} onCancel={() => router.replace("/recipes")}></RecipeEditor>
+            <RecipeEditor recipe={draft} isNew onSave={save} onCancel={() => router.replace("/recipes")}></RecipeEditor>
         </RecipePage>
     );
 }
@@ -77,7 +78,7 @@ function EmptyRecipe() {
     );
 }
 
-export function RecipeView({ id }: { id?: string }) {
+export function RecipeView({ id, name }: { id?: string; name?: string }) {
     const mounted = useMounted();
     const recipe = useRecipeStore((state) => state.recipes.find((item) => item.id === id));
 
@@ -85,7 +86,7 @@ export function RecipeView({ id }: { id?: string }) {
         return null;
     }
     if (id === NEW_RECIPE_ID) {
-        return <NewRecipe></NewRecipe>;
+        return <NewRecipe name={name}></NewRecipe>;
     }
     if (!recipe) {
         return <EmptyRecipe></EmptyRecipe>;

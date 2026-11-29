@@ -79,13 +79,9 @@ function Nutrition({ nutrition }: { nutrition: ChatNutrition }) {
     );
 }
 
-export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () => void }) {
+// returns a function that writes a recipe as plain text at the given servings, the way the copy button copies it
+export function useRecipeText() {
     const { t, translations } = useTranslation("chat");
-    const [servings, setServings] = useState(recipe.servings);
-    const remove = useRemoveRecipe();
-
-    const ingredients = scaleIngredients(recipe.ingredients, servings / recipe.servings);
-    const steps = recipe.steps ?? [];
 
     function ingredientLine(ingredient: ChatIngredient): string {
         const amount = formatAmount(ingredient, translations.units);
@@ -100,7 +96,9 @@ export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () =
         return line;
     }
 
-    function copyText(): string {
+    return function recipeText(recipe: Recipe, servings: number): string {
+        const ingredients = scaleIngredients(recipe.ingredients, servings / recipe.servings);
+        const steps = recipe.steps ?? [];
         const lines = [recipe.name, t("recipe.servings", { count: servings })];
 
         if (recipe.minutes) {
@@ -117,7 +115,17 @@ export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () =
             steps.forEach((step, index) => lines.push(index + 1 + ". " + step));
         }
         return lines.join("\n");
-    }
+    };
+}
+
+export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () => void }) {
+    const { t } = useTranslation("chat");
+    const [servings, setServings] = useState(recipe.servings);
+    const remove = useRemoveRecipe();
+    const recipeText = useRecipeText();
+
+    const ingredients = scaleIngredients(recipe.ingredients, servings / recipe.servings);
+    const steps = recipe.steps ?? [];
 
     return (
         <>
@@ -135,7 +143,7 @@ export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () =
                             <IconButton label={t("sidebar.delete")} icon={Trash2} onClick={() => remove(recipe, true)}></IconButton>
                         </div>
                         <div className="flex items-center">
-                            <CopyAction text={copyText()}></CopyAction>
+                            <CopyAction text={recipeText(recipe, servings)}></CopyAction>
                             <AddToBoardMenu recipe={recipe} servings={servings}></AddToBoardMenu>
                         </div>
                     </div>
