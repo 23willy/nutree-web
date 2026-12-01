@@ -8,12 +8,12 @@ import {
     appwriteErrorKey,
     AUTH_COOKIE,
     AUTH_COOKIE_OPTIONS,
-} from "@/core/auth/appwrite.server";
+} from "@/features/auth/appwrite.server";
 
-import { loginSchema } from "@/core/auth/auth.schemas";
-import { toSessionUser } from "@/core/auth/session.server";
-import { getClientIp } from "@/core/auth/utils/getClientIp";
-import { rateLimit, clearRateLimit } from "@/core/auth/utils/rateLimit";
+import { loginSchema } from "@/features/auth/auth.schemas";
+import { toSessionUser } from "@/features/auth/session.server";
+import { getClientIp } from "@/features/auth/utils/getClientIp";
+import { rateLimit, clearRateLimit } from "@/features/auth/utils/rateLimit";
 
 // rate limiting - constants
 const LOGIN_IP_LIMIT = 10;

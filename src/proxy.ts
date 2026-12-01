@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/core/auth/auth.constants";
+import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/features/auth/auth.constants";
 import { LOCALE_META, preferredLanguage } from "@/locales/registry";
-import providers from "@/core/llm/providers.json";
+import providers from "@/features/llm/providers.json";
 
 const SUPPORTED_LANGUAGES = ["en", "de"];
 

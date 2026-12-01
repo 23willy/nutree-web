@@ -1,4 +1,4 @@
-import FAQView from "@/core/faq/views/FAQView";
+import FAQView from "@/features/faq/views/FAQView";
 
 interface FAQPageProps {
     searchParams: Promise<{ category?: string; open?: string }>;

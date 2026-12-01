@@ -8,10 +8,10 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { FloatingScene } from "@/components/FloatingScene";
-import { Header } from "@/components/nav/header";
+import { Header } from "@/components/nav/Header";
 import { LegalLinks } from "@/components/nav/Footer";
 import { Button } from "@/components/ui/button";
-import {useRoutePathname, useTranslation} from "@/core/settings/hooks/useTranslation";
+import {useRoutePathname, useTranslation} from "@/features/settings/hooks/useTranslation";
 
 import food1 from "@/assets/not-found/pexels-amine-kubranur-cakiroglu.jpg";
 import food2 from "@/assets/not-found/pexels-ekrulila.jpg";

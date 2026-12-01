@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AppwriteException } from "node-appwrite";
-import { appwriteErrorKey, createPublicAccount } from "@/core/auth/appwrite.server";
+import { appwriteErrorKey, createPublicAccount } from "@/features/auth/appwrite.server";
 
-import { confirmRecoverySchema, forgotPasswordSchema } from "@/core/auth/auth.schemas";
-import { rateLimit } from "@/core/auth/utils/rateLimit";
-import { getClientIp } from "@/core/auth/utils/getClientIp";
-import { serverEnv } from "@/core/auth/env.server";
+import { confirmRecoverySchema, forgotPasswordSchema } from "@/features/auth/auth.schemas";
+import { rateLimit } from "@/features/auth/utils/rateLimit";
+import { getClientIp } from "@/features/auth/utils/getClientIp";
+import { serverEnv } from "@/features/auth/env.server";
 
 // rate limiting - constants
 const RECOVERY_LIMIT = 3;

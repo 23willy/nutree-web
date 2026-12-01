@@ -4,8 +4,8 @@ import {
     createSessionAccount,
     AUTH_COOKIE,
     AUTH_COOKIE_OPTIONS,
-} from "@/core/auth/appwrite.server";
-import {safeNext} from "@/core/auth/auth.constants";
+} from "@/features/auth/appwrite.server";
+import {safeNext} from "@/features/auth/auth.constants";
 
 // Appwrite redirects here after createOAuth2Token completes, with ?userId=...&secret=...
 export async function GET(request: NextRequest) {

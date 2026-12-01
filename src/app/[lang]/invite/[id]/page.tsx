@@ -1,10 +1,10 @@
-import { boardIdSchema } from "@/board/board.schemas";
-import { findOwnInvite, toReceivedInvites } from "@/board/invites.server";
-import { ReceivedInvite } from "@/board/types";
-import { InviteView } from "@/board/views/InviteView";
+import { boardIdSchema } from "@/features/board/board.schemas";
+import { findOwnInvite, toReceivedInvites } from "@/features/board/server/invites.server";
+import { ReceivedInvite } from "@/features/board/types";
+import { InviteView } from "@/features/board/views/InviteView";
 import { Footer } from "@/components/nav/Footer";
-import { Header } from "@/components/nav/header";
-import { getSessionUser } from "@/core/auth/session.server";
+import { Header } from "@/components/nav/Header";
+import { getSessionUser } from "@/features/auth/session.server";
 
 type Props = {
     params: Promise<{ id: string }>;

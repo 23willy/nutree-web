@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getInitials, getStaggerDelay } from "./header.utils";
+import { getInitials, getStaggerDelay } from "./Header.utils";
 
 // ─── getInitials ─────────────────────────────────────────────────────────────
 

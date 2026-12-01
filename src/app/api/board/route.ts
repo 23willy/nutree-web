@@ -1,10 +1,10 @@
 import {NextRequest, NextResponse} from "next/server";
-import {createBoard, listBoardsForUser} from "@/board/boards.server";
-import {requireSessionUser} from "@/board/authorize.server";
-import {boardErrorResponse} from "@/board/errors";
-import {createBoardSchema} from "@/board/board.schemas";
-import {boardRateLimit} from "@/board/rateLimit.server";
-import {BoardSummary} from "@/board/types";
+import {createBoard, listBoardsForUser} from "@/features/board/server/boards.server";
+import {requireSessionUser} from "@/features/board/server/authorize.server";
+import {boardErrorResponse} from "@/features/board/utils/errors";
+import {createBoardSchema} from "@/features/board/board.schemas";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
+import {BoardSummary} from "@/features/board/types";
 
 const CREATE_LIMIT = 20;
 const CREATE_WINDOW_MS = 60 * 60 * 1000;

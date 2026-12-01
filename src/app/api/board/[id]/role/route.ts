@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { parseId, requireBoardRole, requireSessionUser } from "@/board/authorize.server";
-import { boardRateLimit } from "@/board/rateLimit.server";
-import { boardErrorResponse } from "@/board/errors";
+import { parseId, requireBoardRole, requireSessionUser } from "@/features/board/server/authorize.server";
+import { boardRateLimit } from "@/features/board/server/boardRateLimit.server";
+import { boardErrorResponse } from "@/features/board/utils/errors";
 
 const ROLE_LIMIT = 60;
 const ROLE_WINDOW_MS = 60 * 1000;

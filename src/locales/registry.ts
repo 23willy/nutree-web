@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { deepMerge } from "@/core/settings/utils/deepMerge"
+import { deepMerge } from "@/lib/deepMerge"
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 
 import englishBoards from "./english/boards.json";

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AUTH_COOKIE } from "@/core/auth/auth.constants";
-import { changeNameSchema } from "@/core/auth/auth.schemas";
-import { toSessionUser } from "@/core/auth/session.server";
+import { AUTH_COOKIE } from "@/features/auth/auth.constants";
+import { changeNameSchema } from "@/features/auth/auth.schemas";
+import { toSessionUser } from "@/features/auth/session.server";
 
-import { appwriteErrorKey, createSessionAccount } from "@/core/auth/appwrite.server";
+import { appwriteErrorKey, createSessionAccount } from "@/features/auth/appwrite.server";
 import { AppwriteException } from "node-appwrite";
 
-import { sessionKey } from "@/core/auth/utils/getClientIp";
-import { rateLimit } from "@/core/auth/utils/rateLimit";
+import { sessionKey } from "@/features/auth/utils/getClientIp";
+import { rateLimit } from "@/features/auth/utils/rateLimit";
 
 // rate limiting - constants
 const NAME_LIMIT = 10;

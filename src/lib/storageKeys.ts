@@ -1,4 +1,4 @@
-import { setOnboardingCompleteCookie } from "@/core/auth/auth.constants";
+import { setOnboardingCompleteCookie } from "@/features/auth/auth.constants";
 
 // every key nutree writes to web storage; one place so names stay uniform and clear/opt-out can enumerate them.
 export const STORAGE_KEYS = {

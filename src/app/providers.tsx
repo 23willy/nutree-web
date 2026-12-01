@@ -2,7 +2,7 @@
 
 import React from "react";
 import { MotionConfig } from "motion/react";
-import { useProfileSync } from "@/user/hooks/useProfileSync";
+import { useProfileSync } from "@/features/user/hooks/useProfileSync";
 import { useCookieConsent } from "@/hooks/useCookieConsent";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
