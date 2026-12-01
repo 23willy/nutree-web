@@ -9,11 +9,11 @@ const addMember = vi.fn();
 const removeMember = vi.fn();
 const setAccess = vi.fn();
 
-vi.mock("@/board/authorize.server", () => ({ parseId: (id: string) => id, requireSessionUser }));
-vi.mock("@/board/invites.server", () => ({ findOwnInvite, deleteInvite }));
-vi.mock("@/board/membership.server", () => ({ getMembership, addMember, removeMember, listMembers: async () => [] }));
-vi.mock("@/board/collaboration.server", () => ({ setAccess }));
-vi.mock("@/board/rateLimit.server", () => ({ boardRateLimit: () => null }));
+vi.mock("@/features/board/server/authorize.server", () => ({ parseId: (id: string) => id, requireSessionUser }));
+vi.mock("@/features/board/server/invites.server", () => ({ findOwnInvite, deleteInvite }));
+vi.mock("@/features/board/server/membership.server", () => ({ getMembership, addMember, removeMember, listMembers: async () => [] }));
+vi.mock("@/features/board/collaboration.server", () => ({ setAccess }));
+vi.mock("@/features/board/server/boardRateLimit.server", () => ({ boardRateLimit: () => null }));
 
 const { POST } = await import("./route");
 

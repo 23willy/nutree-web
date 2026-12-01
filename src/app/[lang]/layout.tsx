@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 import { AppProviders } from "@/app/providers";
 
-import { SettingsView } from "@/core/settings/views/SettingsView";
+import { SettingsView } from "@/features/settings/views/SettingsView";
 
 import { STORAGE_KEYS } from "@/lib/storageKeys";
 

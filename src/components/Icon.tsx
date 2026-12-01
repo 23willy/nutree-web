@@ -1,6 +1,6 @@
 "use client";
 
-import icons from "@/data/icons.json"
+import icons from "@/components/icons.json"
 import React from "react";
 import { z } from "zod";
 

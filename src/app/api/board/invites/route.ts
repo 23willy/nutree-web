@@ -1,8 +1,8 @@
 import {NextResponse} from "next/server";
-import {requireSessionUser} from "@/board/authorize.server";
-import {listInvitesForEmail, toReceivedInvites} from "@/board/invites.server";
-import {boardErrorResponse} from "@/board/errors";
-import {boardRateLimit} from "@/board/rateLimit.server";
+import {requireSessionUser} from "@/features/board/server/authorize.server";
+import {listInvitesForEmail, toReceivedInvites} from "@/features/board/server/invites.server";
+import {boardErrorResponse} from "@/features/board/utils/errors";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 
 const LIST_LIMIT = 60;
 const LIST_WINDOW_MS = 60 * 1000;

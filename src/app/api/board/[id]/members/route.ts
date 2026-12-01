@@ -1,8 +1,8 @@
 import {NextRequest, NextResponse} from "next/server";
-import {parseId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
-import {listMemberSummaries} from "@/board/membership.server";
-import {boardErrorResponse} from "@/board/errors";
-import {boardRateLimit} from "@/board/rateLimit.server";
+import {parseId, requireBoardRole, requireSessionUser} from "@/features/board/server/authorize.server";
+import {listMemberSummaries} from "@/features/board/server/membership.server";
+import {boardErrorResponse} from "@/features/board/utils/errors";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 
 const MEMBERS_LIMIT = 60;
 const MEMBERS_WINDOW_MS = 60 * 1000;

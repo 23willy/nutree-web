@@ -1,5 +1,5 @@
-import { DashboardView } from "@/core/dashboard/views/DashboardView";
-import { getSessionUser } from "@/core/auth/session.server";
+import { DashboardView } from "@/features/dashboard/views/DashboardView";
+import { getSessionUser } from "@/features/auth/session.server";
 
 // async so the greeting has the first name on its first render
 export default async function DashboardPage() {

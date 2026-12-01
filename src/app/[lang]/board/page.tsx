@@ -1,14 +1,14 @@
-import "@/board/styles/tokens.css";
-import "@/board/styles/editor.css";
-import { TextEditor } from "@/board/components/TextEditor";
+import "@/features/board/styles/tokens.css";
+import "@/features/board/styles/editor.css";
+import { TextEditor } from "@/features/board/components/TextEditor";
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/core/auth/session.server";
-import { boardIdSchema } from "@/board/board.schemas";
-import { requireBoardAccess } from "@/board/authorize.server";
-import { BoardAccessGuard } from "@/board/components/BoardAccessGuard";
-import { BoardUnavailableView } from "@/board/views/BoardUnavailableView";
-import { listBoardsForUser } from "@/board/boards.server";
-import { LiveBoard } from "@/board/collaboration.client";
+import { getSessionUser } from "@/features/auth/session.server";
+import { boardIdSchema } from "@/features/board/board.schemas";
+import { requireBoardAccess } from "@/features/board/server/authorize.server";
+import { BoardAccessGuard } from "@/features/board/components/BoardAccessGuard";
+import { BoardUnavailableView } from "@/features/board/views/BoardUnavailableView";
+import { listBoardsForUser } from "@/features/board/server/boards.server";
+import { LiveBoard } from "@/features/board/collaboration.client";
 
 type Props = {
   searchParams: Promise<{ document?: string }>;

@@ -1,9 +1,9 @@
 "use client";
 
 import { toast } from "@/components/ui/sonner";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
-import { useSettingsStore } from "@/core/settings/stores/SettingsStore";
-import { ValidationResult } from "@/core/llm/utils/validateApiKey";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
+import { useSettingsStore } from "@/features/settings/stores/SettingsStore";
+import { ValidationResult } from "@/features/llm/utils/validateApiKey";
 
 
 export function useNotification() {

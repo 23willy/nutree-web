@@ -4,15 +4,15 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useScroll } from "@/hooks/useScroll";
 import { Button } from "@/components/ui/button";
-import { MobileNav } from "@/components/nav/mobile-nav";
+import { MobileNav } from "@/components/nav/MobileNav";
 import ShinyText from "@/components/effects/ShinyText";
-import { useAuth } from "@/core/auth/hooks/useAuth";
-import { LANGUAGE_OPTIONS, useSettingsStore } from "@/core/settings/stores/SettingsStore";
-import { useRoutePathname, useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { LANGUAGE_OPTIONS, useSettingsStore } from "@/features/settings/stores/SettingsStore";
+import { useRoutePathname, useTranslation } from "@/features/settings/hooks/useTranslation";
 import { isLanguagePreference } from "@/locales/registry";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { LogOut, Settings, UserRound } from "lucide-react";
-import { getInitials, getStaggerDelay } from "@/components/nav/header.utils";
+import { getInitials, getStaggerDelay } from "@/components/nav/Header.utils";
 
 export const navLinks = [
     { label: "Chat", href: "/chat" },

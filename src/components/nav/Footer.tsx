@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ShinyText from "@/components/effects/ShinyText";
 import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 import site from "@/content/site.json";
 

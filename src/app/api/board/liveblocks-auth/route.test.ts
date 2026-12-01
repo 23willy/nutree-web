@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { BoardError } from "@/board/errors";
-import { userColorFromId } from "@/board/userColor";
+import { BoardError } from "@/features/board/utils/errors";
+import { userColorFromId } from "@/features/board/utils/userColor";
 
 const requireSessionUser = vi.fn();
 const identifyUser = vi.fn();
 
-vi.mock("@/board/authorize.server", () => ({ requireSessionUser: () => requireSessionUser() }));
-vi.mock("@/board/liveblocks/liveblocks.server", () => ({
+vi.mock("@/features/board/server/authorize.server", () => ({ requireSessionUser: () => requireSessionUser() }));
+vi.mock("@/features/board/liveblocks/liveblocks.server", () => ({
     getLiveblocks: () => ({ identifyUser: (...args: unknown[]) => identifyUser(...args) }),
 }));
 

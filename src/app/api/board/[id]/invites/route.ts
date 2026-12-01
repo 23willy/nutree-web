@@ -1,16 +1,16 @@
 import {NextRequest, NextResponse} from "next/server";
 import {Query} from "node-appwrite";
-import {createServerUsers} from "@/core/auth/appwrite.server";
-import {parseId, requireBoardAccess, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
-import {MAX_MEMBERS} from "@/board/types";
-import {accountName, getMembership, listMembers} from "@/board/membership.server";
-import {createInvite, deleteExpiredInvites, inviteMail, listBoardInvites} from "@/board/invites.server";
-import {BoardError, boardErrorResponse} from "@/board/errors";
-import {inviteSchema} from "@/board/board.schemas";
-import {boardRateLimit} from "@/board/rateLimit.server";
-import {sendMail} from "@/core/mail/mail.server";
+import {createServerUsers} from "@/features/auth/appwrite.server";
+import {parseId, requireBoardAccess, requireBoardRole, requireSessionUser} from "@/features/board/server/authorize.server";
+import {MAX_MEMBERS} from "@/features/board/types";
+import {accountName, getMembership, listMembers} from "@/features/board/server/membership.server";
+import {createInvite, deleteExpiredInvites, inviteMail, listBoardInvites} from "@/features/board/server/invites.server";
+import {BoardError, boardErrorResponse} from "@/features/board/utils/errors";
+import {inviteSchema} from "@/features/board/board.schemas";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
+import {sendMail} from "@/features/mail/mail.server";
 import {preferredLanguage} from "@/locales/registry";
-import {serverEnv} from "@/core/auth/env.server";
+import {serverEnv} from "@/features/auth/env.server";
 
 const INVITE_LIMIT = 10;
 const INVITE_WINDOW_MS = 60 * 60 * 1000;
