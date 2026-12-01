@@ -1,4 +1,4 @@
-import { Client, Account, AppwriteException, TablesDB, Users } from "node-appwrite";
+import { Client, Account, AppwriteException, Storage, TablesDB, Users } from "node-appwrite";
 import { env } from "@/core/auth/env";
 import { serverEnv } from "@/core/auth/env.server";
 import { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE } from "@/core/auth/auth.constants";
@@ -47,4 +47,8 @@ export function createServerTablesDB(): TablesDB {
 
 export function createServerUsers(): Users {
     return new Users(base().setKey(serverEnv.APPWRITE_DATA_KEY));
+}
+
+export function createServerStorage(): Storage {
+    return new Storage(base().setKey(serverEnv.APPWRITE_DATA_KEY));
 }

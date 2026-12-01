@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const isHocuspocus = process.env.NEXT_PUBLIC_COLLABORATION === "hocuspocus";
+const isBucketContent = process.env.CONTENT_SOURCE === "bucket";
 
 const serverEnvSchema = z.object({
     APPWRITE_AUTH_KEY: z.string().min(1),
@@ -15,7 +16,9 @@ const serverEnvSchema = z.object({
     LIVEBLOCKS_SECRET_KEY: isHocuspocus ? z.string().optional() : z.string().min(1).startsWith("sk_"),
     AHASEND_API_KEY: z.string().startsWith("aha-sk-").optional(),
     AHASEND_ACCOUNT_ID: z.uuid().optional(),
-    APP_URL: z.url()
+    APP_URL: z.url(),
+    CONTENT_SOURCE: z.enum(["local", "bucket"]),
+    APPWRITE_CONTENT_BUCKET_ID: isBucketContent ? z.string().min(1) : z.string().optional()
 })
 
 const parsed = serverEnvSchema.safeParse({
@@ -31,7 +34,9 @@ const parsed = serverEnvSchema.safeParse({
     LIVEBLOCKS_SECRET_KEY: process.env.LIVEBLOCKS_SECRET_KEY,
     AHASEND_API_KEY: process.env.AHASEND_API_KEY,
     AHASEND_ACCOUNT_ID: process.env.AHASEND_ACCOUNT_ID,
-    APP_URL: process.env.APP_URL
+    APP_URL: process.env.APP_URL,
+    CONTENT_SOURCE: process.env.CONTENT_SOURCE,
+    APPWRITE_CONTENT_BUCKET_ID: process.env.APPWRITE_CONTENT_BUCKET_ID
 })
 
 if (!parsed.success) {
