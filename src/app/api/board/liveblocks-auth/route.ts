@@ -1,8 +1,8 @@
-import { requireSessionUser } from "@/board/authorize.server";
-import { getLiveblocks } from "@/board/liveblocks/liveblocks.server";
-import { userColorFromId } from "@/board/userColor";
-import { boardErrorResponse } from "@/board/errors";
-import { boardRateLimit } from "@/board/rateLimit.server";
+import { requireSessionUser } from "@/features/board/server/authorize.server";
+import { getLiveblocks } from "@/features/board/liveblocks/liveblocks.server";
+import { userColorFromId } from "@/features/board/utils/userColor";
+import { boardErrorResponse } from "@/features/board/utils/errors";
+import { boardRateLimit } from "@/features/board/server/boardRateLimit.server";
 
 const AUTH_LIMIT = 30;
 const AUTH_WINDOW_MS = 60 * 1000;

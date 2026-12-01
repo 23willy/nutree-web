@@ -5,11 +5,11 @@ import {
     createSessionAccount,
     appwriteErrorKey,
     AUTH_COOKIE,
-} from "@/core/auth/appwrite.server";
+} from "@/features/auth/appwrite.server";
 
-import { changePasswordSchema } from "@/core/auth/auth.schemas";
-import { sessionKey } from "@/core/auth/utils/getClientIp";
-import { clearRateLimit, rateLimit } from "@/core/auth/utils/rateLimit";
+import { changePasswordSchema } from "@/features/auth/auth.schemas";
+import { sessionKey } from "@/features/auth/utils/getClientIp";
+import { clearRateLimit, rateLimit } from "@/features/auth/utils/rateLimit";
 
 // rate limiting - constants
 const PASSWORD_LIMIT = 5;

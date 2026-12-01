@@ -2,7 +2,7 @@ import React, { useState, Children } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/fluid-button";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
 import { typeClass } from "@/lib/type-scale";
 import { fontWeights } from "@/lib/font-weight";
 import { spring } from "@/lib/springs";

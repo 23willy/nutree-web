@@ -5,6 +5,16 @@ export function register(): void {
         return;
     }
 
+    const contentSource = process.env.CONTENT_SOURCE;
+
+    if (contentSource === "bucket") {
+        console.log("[nutree] content: appwrite bucket " + process.env.APPWRITE_CONTENT_BUCKET_ID);
+    } else if (contentSource === "local") {
+        console.log("[nutree] content: local example files in src/content");
+    } else {
+        console.error("[nutree] CONTENT_SOURCE=\"" + contentSource + "\" must be local or bucket");
+    }
+
     const documentHost = process.env.NEXT_PUBLIC_COLLABORATION ?? "liveblocks";
 
     if (documentHost !== "liveblocks" && documentHost !== "hocuspocus") {

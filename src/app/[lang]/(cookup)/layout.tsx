@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { ChatShell } from "@/core/chat/views/ChatView";
+import { ChatShell } from "@/features/chat/views/ChatView";
 
 // /chat and /recipes share one shell (header, sidebar with chats + recipes, stores rehydrated once);
 // as a route-group layout it stays mounted when switching between them, so only the page content swaps and the sidebar keeps its state

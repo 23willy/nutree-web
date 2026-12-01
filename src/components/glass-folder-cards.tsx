@@ -14,7 +14,7 @@ import { useGSAP } from "@gsap/react";
 
 import { DropdownContent, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown";
 import { MenuItem } from "@/components/ui/menu-item";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
 
 import "@/components/glass-folder-cards.css";
 

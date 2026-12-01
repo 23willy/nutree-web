@@ -3,13 +3,13 @@ import { NextRequest } from "next/server";
 
 const deleteInvite = vi.fn();
 
-vi.mock("@/board/authorize.server", () => ({
+vi.mock("@/features/board/server/authorize.server", () => ({
     parseId: (id: string) => id,
     requireSessionUser: async () => ({ $id: "u1" }),
     requireBoardRole: async () => ({ role: "owner" }),
 }));
-vi.mock("@/board/invites.server", () => ({ getInvite: async () => ({ $id: "i1", boardId: "other" }), deleteInvite }));
-vi.mock("@/board/rateLimit.server", () => ({ boardRateLimit: () => null }));
+vi.mock("@/features/board/server/invites.server", () => ({ getInvite: async () => ({ $id: "i1", boardId: "other" }), deleteInvite }));
+vi.mock("@/features/board/server/boardRateLimit.server", () => ({ boardRateLimit: () => null }));
 
 const { DELETE } = await import("./route");
 

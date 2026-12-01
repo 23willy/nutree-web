@@ -1,5 +1,5 @@
 import React from "react";
-import { Header } from "@/components/nav/header";
+import { Header } from "@/components/nav/Header";
 
 // board pages fill exactly one screen: the header takes its own height and the board gets the rest, so the page itself never scrolls
 export default function BoardLayout({ children }: { children: React.ReactNode }) {

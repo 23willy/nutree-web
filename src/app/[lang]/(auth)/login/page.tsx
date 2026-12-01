@@ -1,8 +1,8 @@
 "use client";
 
-import LoginView from "@/core/auth/views/LoginView";
+import LoginView from "@/features/auth/views/LoginView";
 
-import {Header} from "@/components/nav/header";
+import {Header} from "@/components/nav/Header";
 import {Footer} from "@/components/nav/Footer";
 
 export default function LoginPage() {

@@ -1,9 +1,9 @@
 import {Account, AppwriteException, Query, TablesDB} from "node-appwrite";
 import {Client} from "node-appwrite";
-import {buildDocumentId, DOCUMENT_NAMESPACE, isValidBoardId} from "@/board/documentId";
+import {buildDocumentId, DOCUMENT_NAMESPACE, isValidBoardId} from "@/features/board/utils/documentId";
 import {IncomingMessage} from "node:http";
 import {timingSafeEqual} from "node:crypto";
-import {BoardRole} from "@/board/types";
+import {BoardRole} from "@/features/board/types";
 import {
     beforeHandleAwarenessPayload,
     fetchPayload,
@@ -12,9 +12,9 @@ import {
     storePayload,
     Server
 } from "@hocuspocus/server";
-import {userColorFromId} from "@/board/userColor";
+import {userColorFromId} from "@/features/board/utils/userColor";
 import {Database} from "@hocuspocus/extension-database";
-import {normalizeDisplayName} from "@/core/auth/utils/normalizeDisplayName";
+import {normalizeDisplayName} from "@/features/auth/utils/normalizeDisplayName";
 
 interface Context {
     userId: string;

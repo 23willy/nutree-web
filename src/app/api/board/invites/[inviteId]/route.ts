@@ -1,12 +1,12 @@
 import {NextRequest, NextResponse} from "next/server";
-import {parseId, requireSessionUser} from "@/board/authorize.server";
-import {SessionUser} from "@/core/auth/session.server";
-import {InviteRecord, MAX_MEMBERS} from "@/board/types";
-import {deleteInvite, findOwnInvite} from "@/board/invites.server";
-import {addMember, getMembership, listMembers, removeMember} from "@/board/membership.server";
-import { setAccess } from "@/board/collaboration.server";
-import {BoardError, boardErrorResponse} from "@/board/errors";
-import {boardRateLimit} from "@/board/rateLimit.server";
+import {parseId, requireSessionUser} from "@/features/board/server/authorize.server";
+import {SessionUser} from "@/features/auth/session.server";
+import {InviteRecord, MAX_MEMBERS} from "@/features/board/types";
+import {deleteInvite, findOwnInvite} from "@/features/board/server/invites.server";
+import {addMember, getMembership, listMembers, removeMember} from "@/features/board/server/membership.server";
+import { setAccess } from "@/features/board/collaboration.server";
+import {BoardError, boardErrorResponse} from "@/features/board/utils/errors";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 
 const RESPOND_LIMIT = 30;
 const RESPOND_WINDOW_MS = 60 * 60 * 1000;

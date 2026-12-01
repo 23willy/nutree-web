@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSessionAccount, AUTH_COOKIE } from "@/core/auth/appwrite.server";
+import { createSessionAccount, AUTH_COOKIE } from "@/features/auth/appwrite.server";
 
 // logout - delete session
 export async function POST(request: NextRequest) {

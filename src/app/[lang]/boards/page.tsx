@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
-import BoardFolders from "@/board/components/BoardFolders";
-import { ReceivedInvites } from "@/board/components/ReceivedInvites";
+import BoardFolders from "@/features/board/components/BoardFolders";
+import { ReceivedInvites } from "@/features/board/components/ReceivedInvites";
 import { Footer } from "@/components/nav/Footer";
-import { Header } from "@/components/nav/header";
-import { useTranslation } from "@/core/settings/hooks/useTranslation";
+import { Header } from "@/components/nav/Header";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
 import { spring } from "@/lib/springs";
 
 export default function BoardsPage() {

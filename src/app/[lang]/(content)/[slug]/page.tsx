@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import ContentPageView from "@/core/content/views/ContentPageView";
-import { findContentPage, loadContentGroups, stripBodies } from "@/core/content/content.server";
+import ContentPageView from "@/features/content/views/ContentPageView";
+import { findContentPage, loadContentGroups, stripBodies } from "@/features/content/content.server";
 
 // only the page folders under src/content exist: they are prebuilt, every other top-level path 404s instead of rendering here.
 export const dynamicParams = false;

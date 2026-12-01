@@ -1,14 +1,14 @@
 import {after, NextRequest, NextResponse} from "next/server";
 
-import { notifyAccessChanged, setAccess } from "@/board/collaboration.server";
-import { BoardRole, MemberSummary, ROLE_RANK } from "@/board/types";
-import { BoardError, boardErrorResponse } from "@/board/errors";
-import { updateRoleSchema } from "@/board/board.schemas";
-import {getMembership, removeMember, updateRole } from "@/board/membership.server";
-import {parseId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
+import { notifyAccessChanged, setAccess } from "@/features/board/collaboration.server";
+import { BoardRole, MemberSummary, ROLE_RANK } from "@/features/board/types";
+import { BoardError, boardErrorResponse } from "@/features/board/utils/errors";
+import { updateRoleSchema } from "@/features/board/board.schemas";
+import {getMembership, removeMember, updateRole } from "@/features/board/server/membership.server";
+import {parseId, requireBoardRole, requireSessionUser} from "@/features/board/server/authorize.server";
 
-import {createServerUsers } from "@/core/auth/appwrite.server";
-import {boardRateLimit} from "@/board/rateLimit.server";
+import {createServerUsers } from "@/features/auth/appwrite.server";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 
 const MEMBERSHIP_LIMIT = 60;
 const MEMBERSHIP_WINDOW_MS = 60 * 60 * 1000;

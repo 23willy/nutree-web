@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import {BoardError, boardErrorResponse} from "@/board/errors";
-import { updateBoardSchema } from "@/board/board.schemas";
-import {hasRole, parseId, requireBoardRole, requireSessionUser} from "@/board/authorize.server";
-import { deleteBoard, updateBoard } from "@/board/boards.server";
-import { BoardSummary } from "@/board/types";
-import {boardRateLimit} from "@/board/rateLimit.server";
+import {BoardError, boardErrorResponse} from "@/features/board/utils/errors";
+import { updateBoardSchema } from "@/features/board/board.schemas";
+import {hasRole, parseId, requireBoardRole, requireSessionUser} from "@/features/board/server/authorize.server";
+import { deleteBoard, updateBoard } from "@/features/board/server/boards.server";
+import { BoardSummary } from "@/features/board/types";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 
 const DETAILS_LIMIT = 30;
 const DETAILS_WINDOW_MS = 60 * 1000;

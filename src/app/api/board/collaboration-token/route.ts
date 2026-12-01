@@ -1,9 +1,9 @@
-import {boardErrorResponse} from "@/board/errors";
-import {requireSessionUser} from "@/board/authorize.server";
-import {AUTH_COOKIE, createSessionAccount} from "@/core/auth/appwrite.server";
+import {boardErrorResponse} from "@/features/board/utils/errors";
+import {requireSessionUser} from "@/features/board/server/authorize.server";
+import {AUTH_COOKIE, createSessionAccount} from "@/features/auth/appwrite.server";
 import {cookies} from "next/headers";
 import {NextResponse} from "next/server";
-import {boardRateLimit} from "@/board/rateLimit.server";
+import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 
 const TOKEN_LIMIT = 30;
 const TOKEN_WINDOW_MS = 60 * 1000;

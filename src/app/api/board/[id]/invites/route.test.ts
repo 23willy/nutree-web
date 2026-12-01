@@ -7,17 +7,17 @@ const listBoardInvites = vi.fn();
 const createInvite = vi.fn();
 const sendMail = vi.fn();
 
-vi.mock("@/board/authorize.server", () => ({
+vi.mock("@/features/board/server/authorize.server", () => ({
     parseId: (id: string) => id,
     requireSessionUser: async () => ({ $id: "u1", email: "owner@example.com" }),
     requireBoardAccess: async () => ({ board: { title: "Pasta week" }, role: "owner" }),
 }));
-vi.mock("@/core/auth/env.server", () => ({ serverEnv: { APP_URL: "http://localhost" } }));
-vi.mock("@/core/auth/appwrite.server", () => ({ createServerUsers: () => ({ list: usersList }) }));
-vi.mock("@/board/membership.server", () => ({ getMembership, listMembers: async () => [{}], accountName: () => "Owner" }));
-vi.mock("@/board/invites.server", () => ({ createInvite, listBoardInvites, deleteExpiredInvites: async () => {}, inviteMail: (input: object) => input }));
-vi.mock("@/core/mail/mail.server", () => ({ sendMail }));
-vi.mock("@/board/rateLimit.server", () => ({ boardRateLimit: () => null }));
+vi.mock("@/features/auth/env.server", () => ({ serverEnv: { APP_URL: "http://localhost" } }));
+vi.mock("@/features/auth/appwrite.server", () => ({ createServerUsers: () => ({ list: usersList }) }));
+vi.mock("@/features/board/server/membership.server", () => ({ getMembership, listMembers: async () => [{}], accountName: () => "Owner" }));
+vi.mock("@/features/board/server/invites.server", () => ({ createInvite, listBoardInvites, deleteExpiredInvites: async () => {}, inviteMail: (input: object) => input }));
+vi.mock("@/features/mail/mail.server", () => ({ sendMail }));
+vi.mock("@/features/board/server/boardRateLimit.server", () => ({ boardRateLimit: () => null }));
 
 const { POST } = await import("./route");
 
