@@ -33,14 +33,13 @@ export type PartialContentSectionText = Partial<ContentSubsectionText> & { secti
 
 export type PartialContentText = Partial<Omit<ContentText, "sections">> & { sections?: Record<string, PartialContentSectionText> };
 
-// one page folder under src/content/<group>/<slug>/: one text per language (english complete, others may lag key by key), plus the section order taken from en.json; site.json's values are already filled in.
+// one page: text per language (english complete, others partial) + section order from en.json
 export interface ContentSource {
     slug: string;
     structure: ContentStructure;
     text: { English: ContentText } & Partial<Record<Locale, PartialContentText>>;
 }
 
-// a folder of pages that share a sidebar and a next-page order (legal, later about).
 export interface ContentGroup {
     name: string;
     pages: ContentSource[];
@@ -62,7 +61,7 @@ export interface ContentPage {
     sections: ContentSection[];
 }
 
-// one page in a locale: its text deep-merged over english so a missing translation falls back key by key, sections and their subsections in the structure's order and numbered by it (1., 2.1), subsection ids prefixed with their section's so they stay unique on the page (the loader already filled the {placeholders}).
+// page in one language: missing text falls back to english, sections numbered (1., 2.1)
 export function resolveContentPage({ slug, structure, text }: ContentSource, locale: Locale): ContentPage {
     const override = text[locale];
     const merged = override
@@ -92,14 +91,13 @@ export function resolveContentPage({ slug, structure, text }: ContentSource, loc
     };
 }
 
-// pages in the active locale, re-resolved only when the sources or the locale change.
 export function useContentPages(sources: ContentSource[]): ContentPage[] {
     const locale = useLocale();
 
     return useMemo(() => sources.map((source) => resolveContentPage(source, locale)), [sources, locale]);
 }
 
-// page scrolls are the largest thing that moves, so they ride the slow tier's duration; "power3.out" decelerates into the target like the critically damped tiers and never overshoots.
+// page scroll timing: slow spring duration, eases out without overshoot
 export const PAGE_SCROLL = { duration: spring.slow.duration, ease: "power3.out" } as const;
 
 // scrolls the window to y on PAGE_SCROLL, snapping under reduced motion and handing control back the moment the reader scrolls.

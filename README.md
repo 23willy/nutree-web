@@ -27,17 +27,21 @@ ufw, outbound ports closed, proxied via cloudflare, tunneled via cloudflared, cl
 - eu servers in frankfurt
 - cloudflare services on top while nutrition data is never sent
 - sessions: httpOnly secure cookie; rate limiter keys hash session secrets
+- rate limiter in memory on purpose: the app runs as a single instance; swap createMemoryStorage for redis if it ever runs on more than one
 - ai chat with byok via providers, data never goes through our servers, users can decide if they want to pay and how much privacy they want to have
 
 ## setup
 1. requirements
-- node ≥ 20.9, npm 11
+- node 24.x, npm 11
 - appwrite 2.6.x (self-hosted or cloud), liveblocks project (free)
 
 2. installation
 - npm ci
 - cp .env.example .env
 - npm run dev
+- npm test
+- npx playwright install chromium (once, before the first e2e run)
+- npm run test:e2e
 
 3. appwrite
 - add the app as webapp under <console-url>/projects/<project-id>/apps
@@ -51,6 +55,14 @@ ufw, outbound ports closed, proxied via cloudflare, tunneled via cloudflared, cl
 4. environment variables
    see ".env.example"
 
+5. content pages
+- local: CONTENT_SOURCE=local reads the example text in src/content
+- live: CONTENT_SOURCE=bucket + APPWRITE_CONTENT_BUCKET_ID, data key needs files.read
+- bucket file ids: printed by npm run content:check
+- coolify: both vars also at build time, the build reads the bucket and fails on a bad file instead of going live
+- real text lives in content.private/ (gitignored), same layout as src/content
+- check before uploading: npm run content:check (or pass another folder)
+
 ## license
 
-- ... 
+All rights reserved. The code is public to read, but copying, modifying or distributing it is not permitted.
