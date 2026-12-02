@@ -59,6 +59,10 @@
       "description": "Your data is stored on our servers in Frankfurt (Germany) — ISAE, ISO and TÜV certified, powered by renewable energy, under German and European jurisdiction.",
       "descriptionStorageOff": "Sync your data across devices via our secure servers.",
       "disabledHint": "Requires Access to Local Storage"
+    },
+    "personalizedAnswers": {
+      "title": "Personalised Answers",
+      "description": "Send your profile details to your AI provider with every request so that answers fit you and your goals."
     }
   },
 

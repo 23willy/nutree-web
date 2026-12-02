@@ -2,7 +2,7 @@
   "emptyState": {
     "heading": "How can I help you today?",
     "subtitle": "Type a command or ask a question",
-    "disclaimer": "The assistant is an AI and may make mistakes. For medical advice, consult a professional."
+    "disclaimer": "The assistant is an AI and may make mistakes. For medical advice, consult a professional. Your profile details are sent to your AI provider with every request. Turn this off under Settings → Privacy."
   },
   "input": {
     "placeholder": "Ask about nutrition, meals, recipes…"

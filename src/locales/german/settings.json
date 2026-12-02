@@ -59,6 +59,10 @@
       "description": "Deine Daten werden auf unseren Servern in Frankfurt gespeichert — ISAE-, ISO- und TÜV-zertifiziert, betrieben mit erneuerbarer Energie und unterliegen deutschem und europäischem Recht.",
       "descriptionStorageOff": "Synchronisiere deine Daten geräteübergreifend über unsere gesicherten Server.",
       "disabledHint": "Benötigt Zugriff auf lokalen Speicher"
+    },
+    "personalizedAnswers": {
+      "title": "Personalisierte Antworten",
+      "description": "Sende deine Profilangaben mit jeder Anfrage an deinen KI-Anbieter, damit Antworten zu dir und deinen Zielen passen."
     }
   },
 
