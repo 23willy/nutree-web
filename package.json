@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "collaboration": "tsx --env-file=.env src/services/collaboration.ts",
     "collaboration:start": "tsx src/services/collaboration.ts",
-    "content:check": "tsx src/features/content/check.ts"
+    "content:check": "tsx src/features/content/check.ts",
+    "content:export": "tsx src/features/content/export.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
