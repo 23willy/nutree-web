@@ -1,6 +1,7 @@
 import {useAPIKeyStore} from "@/features/llm/stores/APIKeyStore";
 import {buildSystemPrompt} from "@/features/chat/utils/buildSystemPrompt";
 import {useUserStore} from "@/features/user/stores/UserStore";
+import {useSettingsStore} from "@/features/settings/stores/SettingsStore";
 import {runTurn} from "@/features/chat/actions/runTurn";
 import {Locale} from "@/locales/registry";
 import {ProviderConfig, PROVIDERS} from "@/features/llm/llmClient";
@@ -56,7 +57,7 @@ export async function sendMessage(input: string, modelId: string | null, locale:
         apiKey,
         model,
         locale,
-        systemPrompt: buildSystemPrompt(useUserStore.getState(), locale)
+        systemPrompt: buildSystemPrompt(useUserStore.getState(), locale, useSettingsStore.getState().allowPersonalizedAnswers)
     });
 
     return true;

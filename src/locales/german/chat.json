@@ -2,7 +2,7 @@
   "emptyState": {
     "heading": "Wie kann ich dir heute behilflich sein?",
     "subtitle": "Nutze einen Befehl oder stelle eine Frage",
-    "disclaimer": "Der Assistent ist eine KI und kann Fehler machen. Für medizinische Ratschläge wende dich bitte an einen Experten."
+    "disclaimer": "Der Assistent ist eine KI und kann Fehler machen. Für medizinische Ratschläge wende dich bitte an einen Experten. Deine Profilangaben gehen mit jeder Anfrage an deinen KI-Anbieter. Abschalten unter Einstellungen → Datenschutz."
   },
   "input": {
     "placeholder": "Frag nach Ernährung, Mahlzeiten, Rezepten…"

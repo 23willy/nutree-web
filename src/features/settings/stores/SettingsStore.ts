@@ -20,6 +20,7 @@ interface SettingsStoreState {
     allowAnalytics: boolean;
     allowLocalStorage: boolean;
     allowServerSync: boolean;
+    allowPersonalizedAnswers: boolean;
 
     // Setters
     setSelectedLanguage: (language: LanguagePreference) => void;
@@ -28,6 +29,7 @@ interface SettingsStoreState {
     setAllowAnalytics: (allow: boolean) => void;
     setAllowLocalStorage: (allow: boolean) => void;
     setAllowServerSync: (allow: boolean) => void;
+    setAllowPersonalizedAnswers: (allow: boolean) => void;
 
     // Settings Dialog
     isSettingsDialogOpened: boolean;
@@ -86,6 +88,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
             allowAnalytics: false,
             allowLocalStorage: false,
             allowServerSync: false,
+            allowPersonalizedAnswers: true,
 
             setSelectedLanguage: (language) => {
                 if ( language === "Default" ) {
@@ -118,6 +121,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
                 }
             },
             setAllowServerSync: (allow: boolean) => set({allowServerSync: allow}),
+            setAllowPersonalizedAnswers: (allow: boolean) => set({allowPersonalizedAnswers: allow}),
 
             // Settings Dialog booleans
 
@@ -135,6 +139,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
                 allowAnalytics: state.allowAnalytics,
                 allowLocalStorage: state.allowLocalStorage,
                 allowServerSync: state.allowServerSync,
+                allowPersonalizedAnswers: state.allowPersonalizedAnswers,
             }),
 
             merge: (persistedState, currentState) => ({

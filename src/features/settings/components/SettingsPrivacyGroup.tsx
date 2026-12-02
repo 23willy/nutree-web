@@ -5,6 +5,8 @@ import {
     ArchiveX,
     ChartNoAxesColumn,
     ChartNoAxesColumnIncreasing,
+    UserRoundCheck,
+    UserRoundX,
 } from "lucide-react";
 
 import { CommandGroup } from "@/components/ui/command";
@@ -27,10 +29,12 @@ export function SettingsPrivacyGroup() {
         allowAnalytics,
         allowLocalStorage,
         allowServerSync,
+        allowPersonalizedAnswers,
         setAllowOptionalCookies,
         setAllowAnalytics,
         setAllowLocalStorage,
         setAllowServerSync,
+        setAllowPersonalizedAnswers,
     } = useSettingsStore();
 
     const { translations } = useTranslation("settings");
@@ -118,6 +122,24 @@ export function SettingsPrivacyGroup() {
                 onSelect={() => setAllowServerSync(!allowServerSync)}
                 privacyHref="/faq?category=privacy&open=where-is-data-stored"
             />
+
+            <SettingsToggleRow
+                group={t?.title ?? ""}
+                keywords={settingsSearchTerm("privacy.personalizedAnswers")}
+                icon={
+                    <InteractiveIcon
+                        easing="clean"
+                        startIcon={UserRoundX}
+                        endIcon={UserRoundCheck}
+                        displayedState={allowPersonalizedAnswers}
+                    ></InteractiveIcon>
+                }
+                label={t?.personalizedAnswers?.title ?? ""}
+                description={t?.personalizedAnswers?.description}
+                learnMoreLabel={t?.learnMore}
+                active={allowPersonalizedAnswers}
+                onSelect={() => setAllowPersonalizedAnswers(!allowPersonalizedAnswers)}
+            ></SettingsToggleRow>
         </CommandGroup>
     );
 }
