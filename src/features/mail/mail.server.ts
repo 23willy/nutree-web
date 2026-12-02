@@ -32,6 +32,11 @@ function messageBody(mail: Mail) {
     }
 }
 
+// replaces email addresses with a placeholder
+function withoutEmails(text: string): string {
+    return text.replace(/[^\s@"]+@[^\s@"]+/g, "[email]");
+}
+
 // sends mail, return: if recipient was accepted
 export async function sendMail(mail: Mail): Promise<boolean> {
     const apiKey = serverEnv.AHASEND_API_KEY;
@@ -53,7 +58,7 @@ export async function sendMail(mail: Mail): Promise<boolean> {
         });
 
         if (!response.ok) {
-            console.error("[mail] service answered " + response.status + ": " + await response.text());
+            console.error("[mail] service answered " + response.status + ": " + withoutEmails(await response.text()));
             return false;
         }
 

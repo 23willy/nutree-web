@@ -61,8 +61,13 @@ function nameLines(profile: UserProfile): string[] {
     return ["When you address the user by name, write {name} instead of a name."];
 }
 
-export function buildSystemPrompt(profile: UserProfile, locale: Locale): string {
+export function buildSystemPrompt(profile: UserProfile, locale: Locale, withProfile: boolean): string {
     const rules = [...REPLY_RULES, ...sessionLines(locale), ...nameLines(profile)];
+
+    if (!withProfile) {
+        return rules.join("\n");
+    }
+
     const lines = profileLines(profile);
 
     if (lines.length === 0) {
