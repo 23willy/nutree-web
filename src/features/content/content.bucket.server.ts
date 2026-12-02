@@ -3,9 +3,11 @@ import { createServerStorage } from "@/features/auth/appwrite.server";
 import { serverEnv } from "@/features/auth/env.server";
 import type { ContentFile } from "@/features/content/content.server";
 
+// appwrite parses json files itself, so the download is either raw bytes or the parsed object
 async function readBucketFile(storage: Storage, bucketId: string, fileId: string): Promise<ContentFile> {
-    const bytes = await storage.getFileDownload({ bucketId, fileId });
-    return { id: fileId, label: "bucket file " + fileId, text: new TextDecoder().decode(bytes) };
+    const download: unknown = await storage.getFileDownload({ bucketId, fileId });
+    const text = download instanceof ArrayBuffer ? new TextDecoder().decode(download) : JSON.stringify(download);
+    return { id: fileId, label: "bucket file " + fileId, text: text };
 }
 
 export async function readContentBucket(): Promise<ContentFile[]> {
