@@ -21,6 +21,7 @@ const cityIds = CITIES.map((c) => c.id) as [string, ...string[]];
 const brandIds = SUPERMARKET_BRANDS.map((b) => b.id) as [string, ...string[]];
 const CITY_LABELS = Object.fromEntries(CITIES.map((c) => [c.id, c.label]));
 const BRAND_LABELS = Object.fromEntries(SUPERMARKET_BRANDS.map((b) => [b.id, b.label]));
+const BLOCKED_CITY_IDS = CITIES.filter((c) => c.comingSoon).map((c) => c.id);
 
 const stepSchema = z.object({
     cityId: z.enum(cityIds, { message: s.city.error }),
@@ -65,6 +66,8 @@ export default function Step4City({validateRef}: Props) {
                 <ChoiceRow
                     options={cityIds}
                     labels={CITY_LABELS}
+                    blocked={BLOCKED_CITY_IDS}
+                    blockedTag={t?.city.soon}
                     selected={form.watch("cityId") ? [form.watch("cityId")] : []}
                     onChange={(next) => {
                         form.setValue("cityId", next[0], { shouldValidate: true })

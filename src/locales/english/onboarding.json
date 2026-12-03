@@ -142,7 +142,8 @@
     "step4City": {
       "city": {
         "label": "City",
-        "error": "Please select your city."
+        "error": "Please select your city.",
+        "soon": "soon"
       },
       "radius": {
         "label": "Radius (km)",

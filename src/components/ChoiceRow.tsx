@@ -11,6 +11,8 @@ interface ChoiceRowProps<T extends string> {
     labels?: Partial<Record<T, string>>
     selected: readonly T[]
     multiple?: boolean
+    blocked?: readonly T[]
+    blockedTag?: string
     onChange: (selected: T[]) => void
 }
 
@@ -40,11 +42,13 @@ function measureLayout(container: HTMLElement): Layout {
 
 const sameLayout = (a: Layout, b: Layout) => a.mode === b.mode && (a.mode !== "grid" || b.mode !== "grid" || a.columns === b.columns);
 
+const isBlockedButton = (button: HTMLElement) => button.hasAttribute("disabled");
+
 // a row of choice buttons under one ff fluid-hover highlight; a single pick replaces the selection, a multiple pick toggles, nothing is preselected; falls back to two rows when the options don't fit.
-export function ChoiceRow<T extends string>({ options, labels, selected, multiple = false, onChange }: ChoiceRowProps<T>) {
+export function ChoiceRow<T extends string>({ options, labels, selected, multiple = false, blocked = [], blockedTag, onChange }: ChoiceRowProps<T>) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [layout, setLayout] = useState<Layout>({ mode: "equal" });
-    const hover = useFluidHover(containerRef, { axis: layout.mode === "grid" ? "xy" : "x" });
+    const hover = useFluidHover(containerRef, { axis: layout.mode === "grid" ? "xy" : "x", isItemDisabled: isBlockedButton });
 
     useLayoutEffect(() => {
         const container = containerRef.current;
@@ -80,6 +84,8 @@ export function ChoiceRow<T extends string>({ options, labels, selected, multipl
                     label={labels?.[option] ?? option}
                     active={selected.includes(option)}
                     multiple={multiple}
+                    blocked={blocked.includes(option)}
+                    tag={blockedTag}
                     grow={layout.mode === "equal" ? "flex-1 basis-0" : "flex-auto"}
                     onClick={() => pick(option)}
                 />
@@ -94,12 +100,14 @@ interface ChoiceButtonProps {
     label: string
     active: boolean
     multiple: boolean
+    blocked: boolean
+    tag?: string
     grow: string
     onClick: () => void
 }
 
 // one choice: tinted + heavier when selected (ghost-span, so nothing shifts); multiple rows add a cell that turns from a plus into a check.
-function ChoiceButton({ index, registerItem, label, active, multiple, grow, onClick }: ChoiceButtonProps) {
+function ChoiceButton({ index, registerItem, label, active, multiple, blocked, tag, grow, onClick }: ChoiceButtonProps) {
     const ref = useRef<HTMLButtonElement>(null);
     useRegisterFluidHoverItem(registerItem, index, ref);
 
@@ -109,12 +117,13 @@ function ChoiceButton({ index, registerItem, label, active, multiple, grow, onCl
             type="button"
             data-choice=""
             aria-pressed={active}
+            disabled={blocked}
             onClick={onClick}
             className={`relative h-9 ${grow} rounded-lg border border-border px-3 text-sm transition-[background-color,color] duration-80 ${
                 active ? "bg-active text-foreground" : "text-muted-foreground"
             }`}
         >
-            <span data-choice-content="" className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span data-choice-content="" className={"inline-flex items-center gap-1.5 whitespace-nowrap" + (blocked ? " opacity-50" : "")}>
                 {multiple && (
                     <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
                         <Plus strokeWidth={2.5} className={`col-start-1 row-start-1 size-3.5 transition-[opacity,scale] duration-80 ${active ? "scale-50 opacity-0" : "scale-100 opacity-60"}`} />
@@ -133,6 +142,11 @@ function ChoiceButton({ index, registerItem, label, active, multiple, grow, onCl
                     </span>
                 </span>
             </span>
+            {blocked && tag && (
+                <span className="absolute -top-2 right-1.5 rounded-full border border-border bg-background px-1.5 text-[10px] leading-4 text-muted-foreground">
+                    {tag}
+                </span>
+            )}
         </button>
     )
 }

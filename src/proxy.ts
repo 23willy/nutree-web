@@ -48,13 +48,12 @@ function contentSecurityPolicy(nonce: string): string {
             appwriteOrigin,
             "https://accounts.google.com",
             ...PROVIDER_ORIGINS,
-            "https://*.cartocdn.com",
             "https://*.openstreetmap.org",
             "https://api.liveblocks.io",
             "wss://api.liveblocks.io",
             collaborationSocketOrigin,
         ].filter(Boolean).join(" "),
-        "img-src 'self' data: blob: https://*.cartocdn.com https://*.openstreetmap.org https://cdn.pixabay.com",
+        "img-src 'self' data: blob: https://*.openstreetmap.org https://cdn.pixabay.com",
         "worker-src 'self' blob:",
         "frame-src 'none'",
         "object-src 'none'",
@@ -138,5 +137,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/((?!_next|favicon.ico|icons|images|api).*)", "/api/board/:path*"]
+    matcher: ["/((?!_next|favicon.ico|icons|images|atlas|api).*)", "/api/board/:path*"]
 }

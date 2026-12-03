@@ -7,6 +7,7 @@ const CitySchema = z.object({
     center: z.tuple([z.number(), z.number()]),
     zoom: z.number().optional(),
     country: z.string().optional(),
+    comingSoon: z.boolean().optional(),
 });
 
 export type City = z.infer<typeof CitySchema>;

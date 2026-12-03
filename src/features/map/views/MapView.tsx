@@ -9,6 +9,7 @@ import { useMapStore } from "@/features/map/stores/MapStore";
 import { DEFAULT_CITY } from "@/features/map/types/city";
 import { RadiusCircleLayer } from "@/features/map/components/RadiusCircleLayer";
 import { parseOsmSupermarkets, type OsmData } from "@/features/map/utils/parseOsmSupermarkets";
+import { getMapStyles, HANNOVER_BOUNDS } from "@/features/map/utils/mapStyles";
 import reweData from "@/features/map/data/rewe.json";
 import lidlData from "@/features/map/data/lidl.json";
 
@@ -29,7 +30,6 @@ export default function MapView({ className }: MapViewProps = {}) {
         setSupermarkets,
         setLastBbox,
         setSelectedSupermarket,
-        setUserLocation,
         preferredCity,
         preferredRadius,
         preferredSupermarketChains,
@@ -88,6 +88,8 @@ export default function MapView({ className }: MapViewProps = {}) {
             <Map
                 viewport={viewport}
                 onViewportChange={handleViewportChange}
+                styles={getMapStyles()}
+                maxBounds={HANNOVER_BOUNDS}
                 minZoom={6}
                 maxZoom={18}
             >
@@ -95,13 +97,8 @@ export default function MapView({ className }: MapViewProps = {}) {
 
                 <MapControls
                     showZoom
-                    showLocate
                     showCompass
                     showFullscreen
-                    onLocate={({ longitude, latitude }) => {
-                        setUserLocation([longitude, latitude]);
-                        setViewport((v) => ({ ...v, center: [longitude, latitude], zoom: 13 }));
-                    }}
                 />
 
                 {userLocation && (

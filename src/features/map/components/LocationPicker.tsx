@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { fieldFrameClass } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { spring } from "@/lib/springs"
+import {getMapStyles, HANNOVER_BOUNDS} from "@/features/map/utils/mapStyles";
 
 interface LocationPickerProps {
     city: City | null
@@ -123,6 +124,8 @@ export function LocationPicker({ city, initialCoords, initialRadius, onLocationC
                 <div className="relative h-[min(55svh,420px)] overflow-hidden rounded-lg border border-border">
                     <Map
                         viewport={{ center: markerCoords, zoom: activeCity.zoom ?? 12 }}
+                        styles={getMapStyles()}
+                        maxBounds={HANNOVER_BOUNDS}
                         minZoom={10}
                         maxZoom={18}
                     >
