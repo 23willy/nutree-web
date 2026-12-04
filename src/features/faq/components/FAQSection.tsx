@@ -31,10 +31,55 @@ function AnswerText({ text }: { text: string }) {
     );
 }
 
+// one tab per provider, also used by the API key step in onboarding
+export function ProviderPill({ providerIds, active, onChange, className }: {
+    providerIds: LLMProvider[];
+    active: LLMProvider | undefined;
+    onChange: (id: LLMProvider) => void;
+    className?: string;
+}) {
+    const pillId = useId();
+
+    return (
+        <div
+            role="tablist"
+            aria-label="AI provider"
+            className={cn("inline-flex gap-1 rounded-full border border-border/60 bg-background shadow-sm p-1", className)}
+        >
+            {providerIds.map((id) => {
+                const isActive = active === id;
+                return (
+                    <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => onChange(id)}
+                        className="relative rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                    >
+                        {isActive && (
+                            <motion.span
+                                layoutId={`${pillId}-active`}
+                                className="absolute inset-0 rounded-full bg-foreground/10"
+                                transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                            />
+                        )}
+                        <span className={cn(
+                            "relative z-10 transition-colors duration-300",
+                            isActive ? "text-foreground" : "text-foreground/35"
+                        )}>
+                            {findProvider(id)?.label}
+                        </span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
 function ApiKeyProviderAnswer({ intro, providers }: { intro: string; providers: Partial<Record<LLMProvider, { steps: string[] }>> }) {
     const providerIds = (Object.keys(providers) as LLMProvider[]).filter((id) => providers[id]);
     const [activeProvider, setActiveProvider] = useState<LLMProvider | undefined>(providerIds[0]);
-    const pillId = useId();
 
     const activeSteps = activeProvider ? providers[activeProvider]?.steps ?? [] : [];
 
@@ -43,39 +88,7 @@ function ApiKeyProviderAnswer({ intro, providers }: { intro: string; providers: 
             <p className="mb-3 text-sm leading-relaxed text-foreground/60">{intro}</p>
 
             {providerIds.length > 1 && (
-                <div
-                    role="tablist"
-                    aria-label="AI provider"
-                    className="mb-3 inline-flex gap-1 rounded-full border border-border/60 bg-background shadow-sm p-1"
-                >
-                    {providerIds.map((id) => {
-                        const isActive = activeProvider === id;
-                        return (
-                            <button
-                                key={id}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                onClick={() => setActiveProvider(id)}
-                                className="relative rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-                            >
-                                {isActive && (
-                                    <motion.span
-                                        layoutId={`${pillId}-active`}
-                                        className="absolute inset-0 rounded-full bg-foreground/10"
-                                        transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
-                                    />
-                                )}
-                                <span className={cn(
-                                    "relative z-10 transition-colors duration-300",
-                                    isActive ? "text-foreground" : "text-foreground/35"
-                                )}>
-                                    {findProvider(id)?.label}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
+                <ProviderPill className="mb-3" providerIds={providerIds} active={activeProvider} onChange={setActiveProvider} />
             )}
 
             <AnimatePresence mode="wait">

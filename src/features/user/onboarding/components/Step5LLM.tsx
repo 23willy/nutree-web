@@ -13,6 +13,8 @@ import {IconSwap} from "@/components/IconSwap";
 import {Check, ExternalLink, Eye, EyeOff} from "lucide-react";
 import {useTranslation} from "@/features/settings/hooks/useTranslation";
 import {useOnboardingStore} from "@/features/user/stores/OnboardingStore";
+import {ProviderPill} from "@/features/faq/components/FAQSection";
+import {type LLMProvider} from "@/features/llm/types/providers";
 
 export type KeyStatus = "empty" | "unvalidated" | "checking" | "validated" | "invalid";
 
@@ -43,6 +45,12 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
     const [status, setStatus] = useState<KeyStatus>(() => statusFor(newAPIKey));
     const [failure, setFailure] = useState<Failure | null>(null);
     const latestKey = useRef(newAPIKey);
+
+    // the "no key yet?" box: one guide per provider, picked with the pill
+    const guides: Record<LLMProvider, { steps: string[]; link: string }> = t?.guide.providers ?? {};
+    const guideProviderIds = Object.keys(guides);
+    const [guideProvider, setGuideProvider] = useState<LLMProvider>("googleGemini");
+    const guide = guides[guideProvider];
 
     const detectedProvider = newAPIKey.length > 6 ? detectProvider(newAPIKey) : null;
     const savedProvider = useOnboardingStore((state) => state.llmProvider);
@@ -139,16 +147,17 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
 
             <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
                 <p className="text-xs font-medium text-foreground">{t?.guide.title}</p>
+                <ProviderPill className="self-start" providerIds={guideProviderIds} active={guideProvider} onChange={setGuideProvider} />
                 <ol className="list-decimal space-y-1 pl-4 text-xs text-muted-foreground marker:text-muted-foreground">
-                    {t?.guide.steps.map((line) => <li key={line}>{line}</li>)}
+                    {guide?.steps.map((line) => <li key={line}>{line}</li>)}
                 </ol>
                 <a
-                    href={findProvider("googleGemini")?.keyUrl}
+                    href={findProvider(guideProvider)?.keyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex w-fit items-center gap-1 text-xs text-foreground underline underline-offset-2"
                 >
-                    {t?.guide.link}
+                    {guide?.link}
                     <ExternalLink size={12} aria-hidden="true" />
                 </a>
             </div>

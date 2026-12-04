@@ -23,9 +23,10 @@ export function RadiusCircleLayer({ center, radius }: { center: [number, number]
     // Add source + layers once, remove on unmount
     useEffect(() => {
         if (!map || !isLoaded) return
+        const brand = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim()
         map.addSource("radius-circle", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
-        map.addLayer({ id: "radius-circle-fill", type: "fill", source: "radius-circle", paint: { "fill-color": "#34d399", "fill-opacity": 0.12 } })
-        map.addLayer({ id: "radius-circle-line", type: "line", source: "radius-circle", paint: { "line-color": "#34d399", "line-width": 1.5, "line-opacity": 0.7 } })
+        map.addLayer({ id: "radius-circle-fill", type: "fill", source: "radius-circle", paint: { "fill-color": brand, "fill-opacity": 0.04 } })
+        map.addLayer({ id: "radius-circle-line", type: "line", source: "radius-circle", paint: { "line-color": brand, "line-width": 1.5, "line-opacity": 0.7 } })
         return () => {
             try {
                 if (map.getLayer("radius-circle-line")) map.removeLayer("radius-circle-line")

@@ -876,3 +876,14 @@
 .maplibregl-popup-tip {
   @apply hidden!;
 }
+
+/* ── maplibre credits ── */
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  @apply bg-background! text-muted-foreground!;
+}
+.maplibregl-ctrl-attrib a {
+  @apply text-muted-foreground!;
+}
+.dark .maplibregl-ctrl-attrib-button {
+  @apply invert;
+}

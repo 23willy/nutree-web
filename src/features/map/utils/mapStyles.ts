@@ -92,6 +92,11 @@ function buildStyle(flavor: Flavor, icons: string): StyleSpecification {
     };
 }
 
+// swaps the font the cluster labels ask for to one the atlas serves
+export function atlasRequest(url: string) {
+    return { url: url.replace("/fonts/Open Sans/", "/fonts/Noto Sans Medium/") };
+}
+
 // returns the light and dark map styles, built once in the browser
 export function getMapStyles(): MapStyles | undefined {
     if (typeof window === "undefined") return undefined;

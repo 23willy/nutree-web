@@ -9,7 +9,7 @@ import { useMapStore } from "@/features/map/stores/MapStore";
 import { DEFAULT_CITY } from "@/features/map/types/city";
 import { RadiusCircleLayer } from "@/features/map/components/RadiusCircleLayer";
 import { parseOsmSupermarkets, type OsmData } from "@/features/map/utils/parseOsmSupermarkets";
-import { getMapStyles, HANNOVER_BOUNDS } from "@/features/map/utils/mapStyles";
+import { atlasRequest, getMapStyles, HANNOVER_BOUNDS } from "@/features/map/utils/mapStyles";
 import reweData from "@/features/map/data/rewe.json";
 import lidlData from "@/features/map/data/lidl.json";
 
@@ -29,6 +29,7 @@ export default function MapView({ className }: MapViewProps = {}) {
         supermarkets,
         setSupermarkets,
         setLastBbox,
+        selectedSupermarket,
         setSelectedSupermarket,
         preferredCity,
         preferredRadius,
@@ -89,6 +90,7 @@ export default function MapView({ className }: MapViewProps = {}) {
                 viewport={viewport}
                 onViewportChange={handleViewportChange}
                 styles={getMapStyles()}
+                transformRequest={atlasRequest}
                 maxBounds={HANNOVER_BOUNDS}
                 minZoom={6}
                 maxZoom={18}
@@ -105,6 +107,14 @@ export default function MapView({ className }: MapViewProps = {}) {
                     <MapMarker longitude={userLocation[0]} latitude={userLocation[1]}>
                         <MarkerContent>
                             <div className="w-3 h-3 rounded-full bg-emerald-400 border-2 border-white shadow-lg" />
+                        </MarkerContent>
+                    </MapMarker>
+                )}
+
+                {selectedSupermarket && (
+                    <MapMarker longitude={selectedSupermarket.longitude} latitude={selectedSupermarket.latitude}>
+                        <MarkerContent>
+                            <div className="size-6 rounded-full border-2 border-foreground"></div>
                         </MarkerContent>
                     </MapMarker>
                 )}

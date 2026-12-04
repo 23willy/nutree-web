@@ -189,12 +189,24 @@
       },
       "guide": {
         "title": "No key yet? Get a free one in 2 minutes:",
-        "steps": [
-          "Open Google AI Studio and sign in with your Google account.",
-          "Click “Create API key”.",
-          "Copy the key and paste it above."
-        ],
-        "link": "Open Google AI Studio"
+        "providers": {
+          "googleGemini": {
+            "steps": [
+              "Open Google AI Studio and sign in with your Google account.",
+              "Click “Create API key”.",
+              "Copy the key and paste it above."
+            ],
+            "link": "Open Google AI Studio"
+          },
+          "openRouter": {
+            "steps": [
+              "Open OpenRouter and sign in or create an account.",
+              "Create a new key and give it a name.",
+              "Copy the key and paste it above."
+            ],
+            "link": "Open OpenRouter"
+          }
+        }
       }
     },
     "storageChoice": {
