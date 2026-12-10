@@ -6,6 +6,8 @@
       "done": "Fertig",
       "radius": "Radius",
       "cityCenter": "Zentrum",
+      "atCityCenter": "{city} Zentrum · {radius} km",
+      "atOwnSpot": "Dein Standort in {city} · {radius} km",
       "webglUnavailable": "Interaktive Karte nicht verfügbar — nutze den Slider, um deinen Suchradius festzulegen."
     },
     "webglError": "Karte nicht verfügbar (WebGL nicht unterstützt)",

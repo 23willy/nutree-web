@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { type LLMProvider } from "@/features/llm/types/providers";
 import { findProvider } from "@/features/llm/llmClient";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
+import { fontWeights } from "@/lib/font-weight";
 
 function linkify(line: string) {
     return line.split(/(https?:\/\/[^\s]+)/g).map((part, pi) =>
@@ -39,12 +41,13 @@ export function ProviderPill({ providerIds, active, onChange, className }: {
     className?: string;
 }) {
     const pillId = useId();
+    const { translations } = useTranslation("settings");
 
     return (
         <div
             role="tablist"
-            aria-label="AI provider"
-            className={cn("inline-flex gap-1 rounded-full border border-border/60 bg-background shadow-sm p-1", className)}
+            aria-label={translations.apiKeys?.provider?.label}
+            className={cn("inline-flex gap-1 rounded-full border border-border p-1", className)}
         >
             {providerIds.map((id) => {
                 const isActive = active === id;
@@ -55,20 +58,31 @@ export function ProviderPill({ providerIds, active, onChange, className }: {
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => onChange(id)}
-                        className="relative rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                        className={cn(
+                            "relative rounded-full px-3 py-1 text-xs transition-[background-color] duration-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                            !isActive && "hover:bg-hover"
+                        )}
                     >
                         {isActive && (
                             <motion.span
-                                layoutId={`${pillId}-active`}
-                                className="absolute inset-0 rounded-full bg-foreground/10"
+                                layoutId={pillId + "-active"}
+                                className="absolute inset-0 rounded-full bg-active"
                                 transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
-                            />
+                            ></motion.span>
                         )}
                         <span className={cn(
-                            "relative z-10 transition-colors duration-300",
-                            isActive ? "text-foreground" : "text-foreground/35"
+                            "relative z-10 inline-grid transition-colors duration-80",
+                            isActive ? "text-foreground" : "text-muted-foreground"
                         )}>
-                            {findProvider(id)?.label}
+                            <span
+                                className="col-start-1 row-start-1 transition-[font-variation-settings] duration-80"
+                                style={{ fontVariationSettings: isActive ? fontWeights.semibold : fontWeights.normal }}
+                            >
+                                {findProvider(id)?.label}
+                            </span>
+                            <span aria-hidden="true" className="invisible col-start-1 row-start-1" style={{ fontVariationSettings: fontWeights.semibold }}>
+                                {findProvider(id)?.label}
+                            </span>
                         </span>
                     </button>
                 );

@@ -23,6 +23,7 @@ interface StepperProps {
     nextButtonText?: string;
     completeButtonText?: string;
     disableStepIndicators?: boolean;
+    hideStepCount?: boolean;
     renderStepIndicator?: (props: {
         step: number;
         currentStep: number;
@@ -60,6 +61,7 @@ export default function Stepper({
     backButtonText,
     nextButtonText,
     disableStepIndicators = false,
+    hideStepCount = false,
     renderStepIndicator,
 }: StepperProps) {
     const { translations, t } = useTranslation("common");
@@ -164,10 +166,10 @@ export default function Stepper({
                 {/* Divider → step strip → divider */}
                 <div className="border-t border-border" />
                 <p data-step-strip="" className={`${typeClass("caption")} shrink-0 px-8 py-3 text-center text-muted-foreground`}>
-                    {stepOfLabel}
+                    {!hideStepCount && stepOfLabel}
                     {stepTitle && (
                         <>
-                            <span aria-hidden="true"> · </span>
+                            {!hideStepCount && <span aria-hidden="true"> · </span>}
                             <span className="text-brand" style={{ fontVariationSettings: fontWeights.semibold }}>{stepTitle}</span>
                         </>
                     )}

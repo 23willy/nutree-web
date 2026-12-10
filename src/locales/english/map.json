@@ -6,6 +6,8 @@
       "done": "Done",
       "radius": "Radius",
       "cityCenter": "city center",
+      "atCityCenter": "{city} city center · {radius} km",
+      "atOwnSpot": "Your spot in {city} · {radius} km",
       "webglUnavailable": "Interactive map unavailable — drag the slider to set your search radius."
     },
     "webglError": "Map unavailable (WebGL not supported)",

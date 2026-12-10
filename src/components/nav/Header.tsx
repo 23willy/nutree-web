@@ -8,7 +8,7 @@ import { MobileNav } from "@/components/nav/MobileNav";
 import ShinyText from "@/components/effects/ShinyText";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { LANGUAGE_OPTIONS, useSettingsStore } from "@/features/settings/stores/SettingsStore";
-import { useRoutePathname, useTranslation } from "@/features/settings/hooks/useTranslation";
+import { useLocale, useRoutePathname, useTranslation } from "@/features/settings/hooks/useTranslation";
 import { isLanguagePreference } from "@/locales/registry";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { LogOut, Settings, UserRound } from "lucide-react";
@@ -175,10 +175,12 @@ function LanguageSelect() {
     const selectedLanguage = useSettingsStore((state) => state.selectedLanguage);
     const setSelectedLanguage = useSettingsStore((state) => state.setSelectedLanguage);
     const { translations } = useTranslation("settings");
+    const locale = useLocale();
+    const shownLanguage = selectedLanguage === "Default" ? locale : selectedLanguage;
 
     return (
         <Select
-            value={selectedLanguage}
+            value={shownLanguage}
             onValueChange={(value) => { if (isLanguagePreference(value)) setSelectedLanguage(value); }}
             size="compact"
         >

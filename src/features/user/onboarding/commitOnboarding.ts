@@ -5,16 +5,18 @@ import { useOnboardingStore, type OnboardingData } from "@/features/user/stores/
 import { useSettingsStore } from "@/features/settings/stores/SettingsStore";
 import { DEFAULT_CITY } from "@/features/map/types/city";
 
-type CommitResult = { ok: true } | { ok: false; error: string };
+type CommitError = "noCity" | "keyWithoutProvider" | "providerWithoutKey";
+
+type CommitResult = { ok: true } | { ok: false; error: CommitError };
 
 function validate(snapshot: OnboardingData): CommitResult {
     const { selectedCity, apiKey, llmProvider } = snapshot;
 
-    if (!selectedCity) return { ok: false, error: "No city selected." };
+    if (!selectedCity) return { ok: false, error: "noCity" };
 
-    if (apiKey && !llmProvider) return { ok: false, error: "API key provided but no provider selected." };
+    if (apiKey && !llmProvider) return { ok: false, error: "keyWithoutProvider" };
 
-    if (llmProvider && !apiKey) return { ok: false, error: "Provider selected but no API key provided." };
+    if (llmProvider && !apiKey) return { ok: false, error: "providerWithoutKey" };
 
     return { ok: true };
 }
@@ -40,7 +42,6 @@ export function commitOnboarding(snapshot: OnboardingData): CommitResult {
         useAPIKeyStore.getState().setAPIKey(llmProvider, apiKey);
     }
 
-    useUserStore.getState().setOnboardingComplete(true);
     useOnboardingStore.getState().reset();
 
     return { ok: true };
@@ -61,7 +62,7 @@ export function saveProfile(snapshot: OnboardingData): void {
 
 // fills the onboarding store with the saved profile and map preferences, so the step forms open on the current values when reused for editing.
 export function loadProfileDraft(): void {
-    const { setProfile: _setProfile, resetProfile: _resetProfile, setOnboardingComplete: _setOnboardingComplete, ...profile } = useUserStore.getState();
+    const { setProfile: _setProfile, resetProfile: _resetProfile, ...profile } = useUserStore.getState();
     const map = useMapStore.getState();
 
     useOnboardingStore.getState().set({

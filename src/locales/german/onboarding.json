@@ -2,7 +2,13 @@
   "onboarding": {
     "previousStepButtonLabel": "Zurück",
     "nextStepButtonLabel": "Weiter",
-    "completedLabel": "Perfekt!",
+    "completedHint": "Wir richten alles ein…",
+    "setupFailed": "Einrichtung konnte nicht abgeschlossen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "commitErrors": {
+      "noCity": "Keine Stadt ausgewählt.",
+      "keyWithoutProvider": "API-Key angegeben, aber kein Anbieter ausgewählt.",
+      "providerWithoutKey": "Anbieter ausgewählt, aber kein API-Key angegeben."
+    },
     "steps": {
       "1": "Über dich",
       "2": "Körpermaße",
@@ -161,6 +167,7 @@
       "weeklyBudget": {
         "label": "Wöchentliches Lebensmittelbudget",
         "placeholder": "Geschätztes Wochenbudget...",
+        "errorRequired": "Bitte gib dein Wochenbudget ein.",
         "errorMin": "Bitte gib ein Budget von mindestens 10 € ein.",
         "errorMax": "Bitte gib ein Budget von höchstens 10.000 € ein."
       }
@@ -188,7 +195,7 @@
         "rejected": "Key konnte nicht geprüft werden: Der Anbieter hat ihn nicht akzeptiert. Prüfe, ob er korrekt und aktiv ist, oder leere das Feld zum Überspringen."
       },
       "guide": {
-        "title": "Noch keinen Key? Hol dir in 2 Minuten einen kostenlosen:",
+        "title": "Noch keinen Key? Hol dir in einer Minute einen kostenlosen:",
         "providers": {
           "googleGemini": {
             "steps": [
@@ -210,6 +217,7 @@
       }
     },
     "storageChoice": {
+      "stepTitle": "Alle Eingaben vollständig",
       "title": "Wo sollen deine Daten gespeichert werden?",
       "description": "Du kannst deine Auswahl jederzeit in den Einstellungen anpassen.",
       "grantsPermissionFor": "Erteilt die Berechtigung für",

@@ -10,6 +10,8 @@ interface Props {
     onChange: (value: number | undefined) => void;
     onBlur?: () => void;
     units: readonly [UnitId, ...UnitId[]];
+    initialUnit?: UnitId;
+    onUnitChange?: (unit: UnitId) => void;
     labels?: Partial<Record<UnitId, string>>;
     unitAriaLabel?: string;
     placeholder?: string;
@@ -37,10 +39,10 @@ function parseDraft(draft: string[], unit: UnitId): number | undefined {
     return unit === "ftin" ? numbers[0] * 12 + numbers[1] : numbers[0];
 }
 
-export function UnitInput({ id, value, onChange, onBlur, units, labels, unitAriaLabel, placeholder, invalid }: Props) {
+export function UnitInput({ id, value, onChange, onBlur, units, initialUnit, onUnitChange, labels, unitAriaLabel, placeholder, invalid }: Props) {
     const base = units[0];
-    const [unit, setUnit] = useState<UnitId>(base);
-    const [draft, setDraft] = useState(() => toDraft(value, base));
+    const [unit, setUnit] = useState<UnitId>(initialUnit ?? base);
+    const [draft, setDraft] = useState(() => toDraft(value, unit));
 
     const labelOf = (u: UnitId) => labels?.[u] ?? UNITS[u].label;
 
@@ -58,6 +60,7 @@ export function UnitInput({ id, value, onChange, onBlur, units, labels, unitAria
 
         setUnit(nextUnit);
         setDraft(toDraft(value, nextUnit));
+        onUnitChange?.(nextUnit);
     };
 
     const inputProps = {

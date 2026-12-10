@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, ViewTransition } from "react";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Copy, FolderInput, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -132,9 +132,11 @@ function DeskGreeting({ name }: { name: string }) {
 
     return (
         <div className="mb-2 flex h-[54px] flex-col items-center gap-1 text-center">
-            <h1 className={typeClass("display")} style={{ fontVariationSettings: fontWeights.semibold }}>
-                {greeting}
-            </h1>
+            <ViewTransition name="desk-greeting" share="desk-greeting" default="none">
+                <h1 className={typeClass("display")} style={{ fontVariationSettings: fontWeights.semibold }}>
+                    {greeting}
+                </h1>
+            </ViewTransition>
             <p className="font-mono text-xs tracking-[.03em] text-muted-foreground">{date}</p>
         </div>
     );

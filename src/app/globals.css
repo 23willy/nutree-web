@@ -856,6 +856,36 @@
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
+/* ── onboarding hand-off ── */
+::view-transition-group(.desk-greeting) {
+  animation-duration: 450ms;
+}
+::view-transition-image-pair(.desk-greeting) {
+  animation-name: via-blur;
+}
+::view-transition-group(.onboarding-exit) {
+  animation-duration: 350ms;
+}
+:root:active-view-transition-type(onboarding-handoff)::view-transition-new(root) {
+  animation: 300ms ease-out 300ms both handoff-fade-in;
+}
+@keyframes handoff-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.desk-greeting),
+  ::view-transition-group(.onboarding-exit) {
+    animation-duration: 0s;
+  }
+}
+
 /* ── toasts: sonner slides on the motion springs, plain fade with reduced motion ── */
 [data-sonner-toaster] [data-sonner-toast] {
   transition: transform var(--toast-enter), opacity var(--toast-enter), height var(--toast-enter), box-shadow 200ms;

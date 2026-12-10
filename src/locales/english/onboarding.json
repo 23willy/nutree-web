@@ -2,13 +2,19 @@
   "onboarding": {
     "previousStepButtonLabel": "Back",
     "nextStepButtonLabel": "Continue",
-    "completedLabel": "All done!",
+    "completedHint": "Getting you started…",
+    "setupFailed": "Couldn't finish setting up. Check your connection and try again.",
+    "commitErrors": {
+      "noCity": "No city selected.",
+      "keyWithoutProvider": "API key provided but no provider selected.",
+      "providerWithoutKey": "Provider selected but no API key provided."
+    },
     "steps": {
-      "1": "About You",
-      "2": "Body Measurements",
-      "3": "Goals & Taste",
+      "1": "About you",
+      "2": "Body measurements",
+      "3": "Goals & taste",
       "4": "Shopping",
-      "5": "AI Settings"
+      "5": "AI settings"
     },
     "step1About": {
       "name": {
@@ -55,7 +61,7 @@
       },
       "activityLevel": {
         "title": "Activity",
-        "label": "Activity Level",
+        "label": "Activity level",
         "error": "Please select your activity level.",
         "options": {
           "sedentary": "Sedentary",
@@ -73,7 +79,7 @@
         }
       },
       "weightGoal": {
-        "label": "Weight Goal",
+        "label": "Weight goal",
         "options": {
           "lose": "Lose weight",
           "maintain": "Maintain weight",
@@ -161,16 +167,17 @@
       "weeklyBudget": {
         "label": "Weekly grocery budget",
         "placeholder": "Estimated weekly budget...",
+        "errorRequired": "Please enter your weekly budget.",
         "errorMin": "Please enter a budget of at least €10.",
         "errorMax": "Please enter a budget of at most €10,000."
       }
     },
     "step5LLM": {
-      "title": "Add an API Key",
+      "title": "Add an API key",
       "description": "Optionally connect an AI provider. We support {providers}.",
       "input": {
         "placeholder": "Enter your key here...",
-        "label": "API Key Input",
+        "label": "API key input",
         "show": "Show key",
         "hide": "Hide key"
       },
@@ -188,7 +195,7 @@
         "rejected": "Couldn't validate this key: the provider didn't accept it. Check that it's correct and active, or clear the field to skip."
       },
       "guide": {
-        "title": "No key yet? Get a free one in 2 minutes:",
+        "title": "No key yet? Get a free one in a minute:",
         "providers": {
           "googleGemini": {
             "steps": [
@@ -210,6 +217,7 @@
       }
     },
     "storageChoice": {
+      "stepTitle": "All entries complete",
       "title": "Where should your data be stored?",
       "description": "You can change this anytime in the settings.",
       "grantsPermissionFor": "Grants permission for",

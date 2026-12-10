@@ -55,7 +55,7 @@ function RadiusSlider({ value, onChange, label }: { value: number; onChange: (r:
 export function LocationPicker({ city, initialCoords, initialRadius, onLocationChange, className }: LocationPickerProps) {
     const activeCity = city ?? DEFAULT_CITY
 
-    const { translations } = useTranslation("map")
+    const { translations, t } = useTranslation("map")
     const lp = translations.map?.locationPicker
 
     const [webglSupported] = useState(() => isWebGLAvailable())
@@ -67,6 +67,11 @@ export function LocationPicker({ city, initialCoords, initialRadius, onLocationC
 
     // a spot dragged in another city no longer applies once the city changes
     const markerCoords = picked?.cityId === activeCity.id ? picked.coords : activeCity.center
+
+    const atCityCenter = markerCoords[0] === activeCity.center[0] && markerCoords[1] === activeCity.center[1]
+    const locationLine = atCityCenter
+        ? t("map.locationPicker.atCityCenter", { city: activeCity.label, radius: fmtRadius(radius) })
+        : t("map.locationPicker.atOwnSpot", { city: activeCity.label, radius: fmtRadius(radius) })
 
     const handleRadiusChange = (r: number) => {
         setRadius(r)
@@ -111,7 +116,7 @@ export function LocationPicker({ city, initialCoords, initialRadius, onLocationC
                     <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-sm text-foreground">{lp?.setLocation}</span>
                         <span className="truncate text-xs text-muted-foreground">
-                            {markerCoords[1].toFixed(4)}° N, {markerCoords[0].toFixed(4)}° E · {fmtRadius(radius)} km
+                            {locationLine}
                         </span>
                     </span>
                     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />

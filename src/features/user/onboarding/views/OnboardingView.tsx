@@ -1,7 +1,8 @@
 "use client";
 
-import {useRef, useState} from "react";
-import {motion, AnimatePresence} from "motion/react";
+import {addTransitionType, startTransition, useRef, useState, ViewTransition} from "react";
+import {motion} from "motion/react";
+import {unstable_rethrow} from "next/navigation";
 
 import Stepper, {Step} from "@/components/Stepper";
 import Step1About from "@/features/user/onboarding/components/Step1About";
@@ -13,22 +14,27 @@ import Step5LLM, {KeyStatus} from "@/features/user/onboarding/components/Step5LL
 import {useTranslation} from "@/features/settings/hooks/useTranslation";
 import {useNotification} from "@/hooks/useNotification";
 import {commitOnboarding} from "@/features/user/onboarding/commitOnboarding";
-import GradientText from "@/components/effects/GradientText";
 import {useAccount} from "@/features/auth/hooks/useAccount";
 import {nextPath} from "@/features/auth/auth.constants";
 import {useSettingsStore} from "@/features/settings/stores/SettingsStore";
 import StorageChoiceView from "@/features/user/onboarding/views/StorageChoiceView";
 import {Header} from "@/components/nav/Header";
+import {typeClass} from "@/lib/type-scale";
+import {fontWeights} from "@/lib/font-weight";
+import {spring} from "@/lib/springs";
 
 // light uses a pale green so the glow tints the paper instead of greying it; dark lets the brand mint glow
 const GLOW_LIGHT = "radial-gradient(60% 55% at 50% 45%, color-mix(in oklab, var(--green-100) 55%, transparent), transparent 75%)";
 const GLOW_DARK = "radial-gradient(60% 55% at 50% 45%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 75%)";
+const HANDOFF_MS = 800;
+const INFINITY_PATH = "M 12 12 C 14 8.5 19 8.5 19 12 C 19 15.5 14 15.5 12 12 C 10 8.5 5 8.5 5 12 C 5 15.5 10 15.5 12 12 Z";
 
 interface Props {
     accountName: string
+    completeOnboarding: (target: string) => Promise<void>
 }
 
-export default function OnboardingView({ accountName }: Props) {
+export default function OnboardingView({ accountName, completeOnboarding }: Props) {
     const { translations } = useTranslation("onboarding");
     const steps = translations.onboarding?.steps;
     const validateRef = useRef<(() => Promise<boolean>) | null>(null);
@@ -72,7 +78,7 @@ export default function OnboardingView({ accountName }: Props) {
 
         const result = commitOnboarding(useOnboardingStore.getState());
         if (!result.ok) {
-            errorNotification(result.error);
+            errorNotification(translations.onboarding?.commitErrors?.[result.error]);
             return;
         }
 
@@ -81,37 +87,26 @@ export default function OnboardingView({ accountName }: Props) {
         }
 
         setCompleting(true);
-        setTimeout(() => { window.location.href = nextPath("/dashboard"); }, 2200);
+        setTimeout(() => {
+            startTransition(async () => {
+                addTransitionType("onboarding-handoff");
+                try {
+                    await completeOnboarding(nextPath("/dashboard"));
+                } catch (error) {
+                    unstable_rethrow(error);
+                    setCompleting(false);
+                    errorNotification(translations.onboarding?.setupFailed);
+                }
+            });
+        }, HANDOFF_MS);
     }
 
     return (
         <div className="relative flex h-dvh flex-col bg-background">
             <Header focus />
-            <AnimatePresence>
-                {completing && (
-                    <motion.div
-                        key="loading"
-                        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black gap-6"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.4 }}
-                    >
-                        <motion.div
-                            className="w-12 h-12 rounded-full border-2 border-transparent border-t-[#16DB65]"
-                            animate={{ rotate: 360 }}
-                            transition={{ repeat: Infinity, duration: 0.9, ease: "linear" }}
-                        />
-                        <GradientText className="text-3xl font-semibold">
-                            {translations.onboarding.completedLabel}
-                        </GradientText>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
             <div className="relative min-h-0 flex-1">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 dark:hidden" style={{ background: GLOW_LIGHT }} />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden dark:block" style={{ background: GLOW_DARK }} />
-            {!completing && (
                 <Stepper
                     initialStep={1}
                     onBeforeNext={handleBeforeNext}
@@ -120,6 +115,7 @@ export default function OnboardingView({ accountName }: Props) {
                     completeButtonText={finalButtonText}
                     backButtonText={translations.onboarding?.previousStepButtonLabel}
                     backButtonProps={showStorageChoice ? { onClick: () => setShowStorageChoice(false) } : undefined}
+                    hideStepCount={showStorageChoice}
                 >
                     <Step title={steps?.["1"]}>
                         <Step1About validateRef={validateRef} accountName={accountName}></Step1About>
@@ -133,14 +129,54 @@ export default function OnboardingView({ accountName }: Props) {
                     <Step title={steps?.["4"]}>
                         <Step4City validateRef={validateRef}></Step4City>
                     </Step>
-                    <Step title={showStorageChoice ? undefined : steps?.["5"]}>
+                    <Step title={showStorageChoice ? translations.onboarding?.storageChoice?.stepTitle : steps?.["5"]}>
                         {showStorageChoice
                         ? <StorageChoiceView></StorageChoiceView>
                             : <Step5LLM validateRef={validateRef} onStatusChange={setKeyStatus}></Step5LLM>
                         }
                     </Step>
                 </Stepper>
-            )}
+
+                {completing && (
+                    <ViewTransition exit="onboarding-exit" default="none">
+                        <motion.div
+                            className="absolute inset-0 z-10 flex items-center justify-center bg-background"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={spring.slow}
+                        >
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-0 dark:hidden" style={{ background: GLOW_LIGHT }}></div>
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden dark:block" style={{ background: GLOW_DARK }}></div>
+                            <motion.div
+                                className="relative flex flex-col items-center gap-6 text-center"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ ...spring.slow, delay: 0.2 }}
+                            >
+                                <svg aria-hidden="true" className="size-9 text-muted-foreground" viewBox="0 0 24 24" fill="none">
+                                    <motion.path
+                                        d={INFINITY_PATH}
+                                        stroke="currentColor"
+                                        strokeWidth="1.125"
+                                        strokeLinecap="round"
+                                        pathLength="100"
+                                        initial={{ strokeDashoffset: 0, strokeDasharray: "15 85" }}
+                                        animate={{ strokeDashoffset: -100, strokeDasharray: ["15 85", "40 60", "15 85"] }}
+                                        transition={{
+                                            strokeDashoffset: { repeat: Infinity, duration: 1.5, ease: "easeInOut" },
+                                            strokeDasharray: { repeat: Infinity, duration: 3, ease: "easeInOut" },
+                                        }}
+                                    ></motion.path>
+                                </svg>
+                                <ViewTransition name="desk-greeting" share="desk-greeting" default="none">
+                                    <h2 role="status" className={typeClass("display") + " shimmer-text"} style={{ fontVariationSettings: fontWeights.semibold }}>
+                                        {translations.onboarding?.completedHint}
+                                    </h2>
+                                </ViewTransition>
+                            </motion.div>
+                        </motion.div>
+                    </ViewTransition>
+                )}
             </div>
         </div>
     )

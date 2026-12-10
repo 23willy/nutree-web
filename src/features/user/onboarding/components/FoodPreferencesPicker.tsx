@@ -153,7 +153,7 @@ export function FoodPreferencesPicker({ value, onChange, diet, labels }: Props) 
                     : <span className="text-muted-foreground opacity-60">{labels?.invalid}</span>}
             >
                 <ComboboxInput placeholder={labels?.addPlaceholder} />
-                <ComboboxContent>
+                <ComboboxContent className="max-h-[min(202px,var(--radix-popover-content-available-height))]">
                     <ComboboxEmpty className="[&:not(:empty)]:py-2">{labels?.noMatch}</ComboboxEmpty>
                     <ComboboxList>
                         {(item) => {
@@ -164,8 +164,8 @@ export function FoodPreferencesPicker({ value, onChange, diet, labels }: Props) 
                                     key={item.value}
                                     value={item.value}
                                     className={done?.leaving
-                                        ? "h-0 overflow-hidden opacity-0 transition-[color,height,opacity] duration-160 motion-reduce:transition-[color,opacity]"
-                                        : undefined}
+                                        ? "[&>span:last-child]:hidden h-0 overflow-hidden opacity-0 transition-[color,height,opacity] duration-160 motion-reduce:transition-[color,opacity]"
+                                        : "[&>span:last-child]:hidden"}
                                     onClick={(e) => {
                                         const level = (e.target as Element).closest("[data-level]")?.getAttribute("data-level");
                                         if (done || (level !== "love" && level !== "ratherNot")) e.preventDefault();
@@ -175,7 +175,7 @@ export function FoodPreferencesPicker({ value, onChange, diet, labels }: Props) 
                                     <span className="grid w-full">
                                         <span aria-hidden={!!done} className={`col-start-1 row-start-1 flex items-center justify-between gap-2 transition-opacity duration-80 ${done ? "pointer-events-none opacity-0" : ""}`}>
                                             <span className="truncate">{item.label}</span>
-                                            <span className="flex gap-0.5">
+                                            <span className="-mr-1.5 flex gap-0.5">
                                                 <span data-level="love" title={labels?.levels.love} className="-my-1.5 p-1.5 rounded-md text-muted-foreground hover:text-primary">
                                                     <LikeIcon size={14} />
                                                 </span>

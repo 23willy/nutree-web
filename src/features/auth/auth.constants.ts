@@ -18,7 +18,7 @@ export function nextPath(fallback: string): string {
 }
 
 export const ONBOARDING_COOKIE = "onboarding_complete";
-const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+export const ONBOARDING_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export function setOnboardingCompleteCookie(value: boolean): void {
     if (typeof document === "undefined") return;

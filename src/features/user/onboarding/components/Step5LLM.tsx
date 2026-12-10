@@ -8,13 +8,16 @@ import { FieldError } from "@/components/ui/field";
 
 import { detectProvider } from "@/features/llm/utils/detectProvider";
 import { validateApiKey } from "@/features/llm/utils/validateApiKey";
-import { findProvider, PROVIDER_NAMES } from "@/features/llm/llmClient";
+import { findProvider, PROVIDER_NAMES, PROVIDERS } from "@/features/llm/llmClient";
 import {IconSwap} from "@/components/IconSwap";
 import {Check, ExternalLink, Eye, EyeOff} from "lucide-react";
-import {useTranslation} from "@/features/settings/hooks/useTranslation";
+import {useLocale, useTranslation} from "@/features/settings/hooks/useTranslation";
+import {LOCALE_META} from "@/locales/registry";
 import {useOnboardingStore} from "@/features/user/stores/OnboardingStore";
 import {ProviderPill} from "@/features/faq/components/FAQSection";
 import {type LLMProvider} from "@/features/llm/types/providers";
+import {typeClass} from "@/lib/type-scale";
+import {fontWeights} from "@/lib/font-weight";
 
 export type KeyStatus = "empty" | "unvalidated" | "checking" | "validated" | "invalid";
 
@@ -39,6 +42,8 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
 
     const { translations, t: tr } = useTranslation("onboarding");
     const t = translations.onboarding?.step5LLM;
+    const locale = useLocale();
+    const providerList = new Intl.ListFormat(LOCALE_META[locale].tag, { type: "conjunction" }).format(PROVIDERS.map((provider) => provider.label));
 
     const [newAPIKey, setNewAPIKey] = useState(() => useOnboardingStore.getState().apiKey ?? "");
     const [showAPIKey, setShowAPIKey] = useState(false);
@@ -99,8 +104,8 @@ export default function Step5LLM({ validateRef, onStatusChange }: Props) {
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-                <h2 className="text-lg font-semibold">{t?.title}</h2>
-                <p className="text-sm text-muted-foreground">{tr("onboarding.step5LLM.description", { providers: PROVIDER_NAMES })}</p>
+                <h2 className={typeClass("title")} style={{ fontVariationSettings: fontWeights.semibold }}>{t?.title}</h2>
+                <p className="text-sm text-muted-foreground">{tr("onboarding.step5LLM.description", { providers: providerList })}</p>
             </div>
 
             <div className="flex flex-col gap-2">

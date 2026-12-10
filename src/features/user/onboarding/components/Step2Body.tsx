@@ -2,13 +2,18 @@
 
 import {z} from "zod";
 import {ACTIVITY_LEVELS, ActivityLevel, WEIGHT_GOALS, WeightGoal} from "@/features/user/stores/UserStore";
-import {MutableRefObject, useEffect} from "react";
+import {MutableRefObject, useEffect, useRef, useState} from "react";
+import {createPortal} from "react-dom";
 import {useOnboardingStore} from "@/features/user/stores/OnboardingStore";
 import {useZodForm} from "@/hooks/useZodForm";
 import {Field, FieldError, FieldLabel} from "@/components/ui/field";
 import {useTranslation} from "@/features/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
-import {Slider} from "@/components/ui/slider";
+import {Slider, type SliderProps} from "@/components/ui/slider";
+import {useShape} from "@/lib/shape-context";
+import {spring} from "@/lib/springs";
+import {typeClass} from "@/lib/type-scale";
+import {fontWeights} from "@/lib/font-weight";
 import {Controller} from "react-hook-form";
 import {UnitInput} from "@/components/UnitInput";
 import {motion} from "motion/react";
@@ -50,12 +55,61 @@ function SliderHint<T extends string>({ icons, value, text }: { icons: Record<T,
     )
 }
 
+type Bubble = { x: number, y: number, text: string }
+
+// a slider whose hover bubble is drawn on the page, so the card edge never cuts it off
+export function BubbleSlider(props: SliderProps) {
+    const shape = useShape();
+    const rowRef = useRef<HTMLDivElement>(null);
+    const [bubble, setBubble] = useState<Bubble | null>(null);
+
+    const min = props.min ?? 0;
+    const max = props.max ?? 100;
+    const step = props.step ?? 1;
+
+    function valueAt(clientX: number, box: DOMRect) {
+        const share = Math.min(Math.max((clientX - box.left) / box.width, 0), 1);
+        return Math.round(share * (max - min) / step) * step + min;
+    }
+
+    function showBubble(event: React.PointerEvent) {
+        const row = rowRef.current;
+        if (!row || event.buttons !== 0) {
+            setBubble(null);
+            return;
+        }
+        const box = row.getBoundingClientRect();
+        const value = valueAt(event.clientX, box);
+        const x = box.left + (value - min) / (max - min) * box.width;
+        const text = props.formatValue ? props.formatValue(value) : String(value);
+        setBubble({ x: x, y: box.top, text: text });
+    }
+
+    return (
+        <div ref={rowRef} className="[&_.z-20]:hidden" onPointerMove={showBubble} onPointerLeave={() => setBubble(null)} onPointerDown={() => setBubble(null)}>
+            <Slider {...props}></Slider>
+            {bubble && createPortal(
+                <motion.span
+                    className={typeClass("caption") + " pointer-events-none fixed z-50 -translate-x-1/2 whitespace-nowrap bg-foreground px-2 py-1 tabular-nums text-background " + shape.bg}
+                    style={{ left: bubble.x, top: bubble.y - 30, fontVariationSettings: fontWeights.normal }}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={spring.fast}
+                >
+                    {bubble.text}
+                </motion.span>,
+                document.body
+            )}
+        </div>
+    );
+}
+
 interface Props {
     validateRef: MutableRefObject<(() => Promise<boolean>) | null>
 }
 
 export default function Step2Body({validateRef}: Props) {
-    const { weight, height, activityLevel, selectedWeightGoal } = useOnboardingStore();
+    const { weight, height, heightUnit, weightUnit, activityLevel, selectedWeightGoal } = useOnboardingStore();
     const set = useOnboardingStore((state) => state.set);
 
     const { translations } = useTranslation("onboarding");
@@ -93,6 +147,8 @@ export default function Step2Body({validateRef}: Props) {
                                 <UnitInput
                                     id="height"
                                     units={["cm", "ftin"]}
+                                    initialUnit={heightUnit}
+                                    onUnitChange={(unit) => set({ heightUnit: unit })}
                                     value={field.value}
                                     onChange={field.onChange}
                                     onBlur={field.onBlur}
@@ -122,6 +178,8 @@ export default function Step2Body({validateRef}: Props) {
                                 <UnitInput
                                     id="weight"
                                     units={["kg", "lb"]}
+                                    initialUnit={weightUnit}
+                                    onUnitChange={(unit) => set({ weightUnit: unit })}
                                     value={field.value}
                                     onChange={field.onChange}
                                     onBlur={field.onBlur}
@@ -139,7 +197,7 @@ export default function Step2Body({validateRef}: Props) {
                                 } as Record<string, string | undefined>)[form.formState.errors.weight.message ?? ''] ?? form.formState.errors.weight.message
                             }
                         ]} />
-                        <Slider
+                        <BubbleSlider
                             label={t?.weightGoal.label}
                             min={0}
                             max={WEIGHT_GOALS.length - 1}
@@ -147,7 +205,7 @@ export default function Step2Body({validateRef}: Props) {
                             value={WEIGHT_GOALS.indexOf(weightGoalValue)}
                             onChange={(i) => form.setValue("selectedWeightGoal", WEIGHT_GOALS[i as number], { shouldValidate: true })}
                             formatValue={(i) => t?.weightGoal.options[WEIGHT_GOALS[i]] ?? ""}
-                            className="h-9"
+                            className="h-9 [--background:var(--card)]"
                         />
                         <SliderHint icons={WEIGHT_GOAL_ICONS} value={weightGoalValue} text={t?.weightGoal.descriptions[weightGoalValue]} />
                     </Field>
@@ -155,7 +213,7 @@ export default function Step2Body({validateRef}: Props) {
                 <div className="flex flex-col gap-2">
                     <Field>
                         <FieldLabel>{t?.activityLevel.title}</FieldLabel>
-                        <Slider
+                        <BubbleSlider
                             label={t?.activityLevel.label}
                             min={0}
                             max={ACTIVITY_LEVELS.length - 1}
@@ -163,7 +221,7 @@ export default function Step2Body({validateRef}: Props) {
                             value={ACTIVITY_LEVELS.indexOf(activityLevelValue)}
                             onChange={(i) => form.setValue("activityLevel", ACTIVITY_LEVELS[i as number], { shouldValidate: true })}
                             formatValue={(i) => t?.activityLevel.options[ACTIVITY_LEVELS[i]] ?? ""}
-                            className="h-9"
+                            className="h-9 [--background:var(--card)]"
                         />
                         <SliderHint icons={ACTIVITY_ICONS} value={activityLevelValue} text={t?.activityLevel.descriptions[activityLevelValue]} />
                     </Field>

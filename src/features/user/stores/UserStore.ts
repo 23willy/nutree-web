@@ -2,8 +2,8 @@ import {create} from "zustand";
 import {createJSONStorage, persist} from "zustand/middleware";
 import {createConditionalStorage} from "@/lib/createMemoryStorage";
 import {useSettingsStore} from "@/features/settings/stores/SettingsStore";
-import {setOnboardingCompleteCookie} from "@/features/auth/auth.constants";
 import {STORAGE_KEYS} from "@/lib/storageKeys";
+import {UnitId} from "@/lib/units";
 
 export type UserGender = "male" | "female" | "other";
 
@@ -37,6 +37,8 @@ export interface UserProfile {
     // Health Information / Your Body
     weight: number | null,
     height: number | null,
+    heightUnit: UnitId,
+    weightUnit: UnitId,
     activityLevel: ActivityLevel | null,
 
     // Nutrition Goals and Preferences / Your Goals and Preferences
@@ -51,7 +53,6 @@ export interface UserProfile {
 interface UserActions {
     setProfile: (profile: Partial<UserProfile>) => void;
     resetProfile: () => void;
-    setOnboardingComplete: (value: boolean) => void;
 }
 
 export interface UserStoreState extends UserProfile, UserActions {}
@@ -63,6 +64,8 @@ const initialState: UserProfile = {
 
     weight: null,
     height: null,
+    heightUnit: "cm",
+    weightUnit: "kg",
     activityLevel: null,
 
     selectedWeightGoal: null,
@@ -82,7 +85,6 @@ export const useUserStore = create<UserStoreState>()(
             ...initialState,
             setProfile: (profile) => set((state) => ({...state, ...profile})),
             resetProfile: () => set({...initialState}),
-            setOnboardingComplete: (value) => setOnboardingCompleteCookie(value),
         }),
         {
             name: STORAGE_KEYS.user,

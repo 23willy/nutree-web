@@ -16,7 +16,7 @@ const s = onboardingJson.onboarding.step1About;
 
 const stepSchema = z.object({
     name: changeNameSchema.shape.name,
-    age: z.coerce.number().min(1, s.age.errorRequired).min(16, s.age.errorMin).max(140, s.age.errorMax),
+    age: z.coerce.number({ error: s.age.errorRequired }).min(1, s.age.errorRequired).int(s.age.errorMax).min(16, s.age.errorMin).max(140, s.age.errorMax),
     gender: z.enum(["male", "female", "other"] as const, { message: s.gender.error })
 })
 
@@ -78,9 +78,8 @@ export default function Step1About({ validateRef, accountName }: Props) {
                         <FieldLabel htmlFor="age">{t?.age.label}</FieldLabel>
                         <Input
                             id="age"
-                            type="number"
-                            min={16}
-                            max={140}
+                            type="text"
+                            inputMode="numeric"
                             placeholder={t?.age.placeholder}
                             aria-invalid={!!form.formState.errors.age}
                             {...form.register("age")}

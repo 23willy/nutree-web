@@ -36,6 +36,12 @@ export const UNITS = {
         toBase: (inches) => inches * CM_PER_INCH,
         fromBase: (cm) => cm / CM_PER_INCH,
     },
+    eur: {
+        label: "€",
+        decimals: 2,
+        toBase: same,
+        fromBase: same
+    },
     years: {
         label: "years",
         decimals: 0,

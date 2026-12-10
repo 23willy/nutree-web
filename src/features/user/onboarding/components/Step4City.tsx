@@ -11,8 +11,9 @@ import {useTranslation} from "@/features/settings/hooks/useTranslation";
 import onboardingJson from "@/locales/english/onboarding.json";
 import {LocationPicker} from "@/features/map/components/LocationPicker";
 import {ChoiceRow} from "@/components/ChoiceRow";
-import {Slider} from "@/components/ui/slider";
-import {Input} from "@/components/ui/input";
+import {BubbleSlider} from "@/features/user/onboarding/components/Step2Body";
+import {UnitInput} from "@/components/UnitInput";
+import {Controller} from "react-hook-form";
 import {MAX_SERVINGS} from "@/features/user/stores/UserStore";
 
 const s = onboardingJson.onboarding.step4City;
@@ -27,7 +28,7 @@ const stepSchema = z.object({
     cityId: z.enum(cityIds, { message: s.city.error }),
     preferredSupermarketChains: z.array(z.enum(brandIds)),
     servings: z.number().int().min(1).max(MAX_SERVINGS),
-    weeklyBudget: z.coerce.number().min(10, s.weeklyBudget.errorMin).max(10000, s.weeklyBudget.errorMax),
+    weeklyBudget: z.coerce.number({ error: s.weeklyBudget.errorRequired }).min(1, s.weeklyBudget.errorRequired).min(10, s.weeklyBudget.errorMin).max(10000, s.weeklyBudget.errorMax),
 });
 
 interface Props {
@@ -98,7 +99,7 @@ export default function Step4City({validateRef}: Props) {
 
             <Field>
                 <FieldLabel>{t?.servings.title}</FieldLabel>
-                <Slider
+                <BubbleSlider
                     label={t?.servings.label}
                     min={1}
                     max={MAX_SERVINGS}
@@ -106,24 +107,31 @@ export default function Step4City({validateRef}: Props) {
                     value={form.watch("servings")}
                     onChange={(v) => form.setValue("servings", v as number, { shouldValidate: true })}
                     formatValue={(v) => v === MAX_SERVINGS ? `${v}+` : String(v)}
-                    className="h-9"
+                    className="h-9 [--background:var(--card)]"
                 />
             </Field>
 
             <Field>
                 <FieldLabel htmlFor="weeklyBudget">{t?.weeklyBudget.label}</FieldLabel>
-                <Input
-                    id="weeklyBudget"
-                    type="number"
-                    min={10}
-                    max={10000}
-                    placeholder={t?.weeklyBudget.placeholder}
-                    aria-invalid={!!form.formState.errors.weeklyBudget}
-                    {...form.register("weeklyBudget")}
-                />
+                <Controller
+                    control={form.control}
+                    name="weeklyBudget"
+                    render={({ field, fieldState }) => (
+                        <UnitInput
+                            id="weeklyBudget"
+                            units={["eur"]}
+                            value={field.value}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            placeholder={t?.weeklyBudget.placeholder}
+                            invalid={fieldState.invalid}
+                        ></UnitInput>
+                    )}
+                ></Controller>
                 <FieldError errors={[
                     form.formState.errors.weeklyBudget && {
                         message: ({
+                            [s.weeklyBudget.errorRequired]: t?.weeklyBudget.errorRequired,
                             [s.weeklyBudget.errorMin]: t?.weeklyBudget.errorMin,
                             [s.weeklyBudget.errorMax]: t?.weeklyBudget.errorMax,
                         } as Record<string, string | undefined>)[form.formState.errors.weeklyBudget.message ?? ''] ?? form.formState.errors.weeklyBudget.message
