@@ -5,6 +5,7 @@ import type { LLMProvider } from "@/features/llm/types/providers";
 import React from "react";
 import {create} from "zustand";
 import { STORAGE_KEYS } from "@/lib/storageKeys";
+import { createMemoryStorage } from "@/lib/createMemoryStorage";
 
 interface APIKeyStoreState {
     apiKeys: Partial<Record<LLMProvider, string>>;
@@ -15,30 +16,10 @@ interface APIKeyStoreState {
 }
 
 function isLocalStorageAllowed() {
-    if (useSettingsStore.getState().allowLocalStorage) {
-        return true;
-    }
-
-    if (typeof window === "undefined") {
-        return false;
-    }
-
-    try {
-        const raw = localStorage.getItem(STORAGE_KEYS.settings);
-
-        if (!raw) {
-            return false;
-        }
-
-        const parsed = JSON.parse(raw);
-        return parsed?.state?.allowLocalStorage === true;
-    } catch (error) {
-        console.warn("[APIKeyStore] Failed to read localStorage permission state:", error);
-        return false;
-    }
+    return typeof window !== "undefined" && useSettingsStore.getState().allowLocalStorage;
 }
 
-const memoryStorage = new Map<string, string>;
+const memoryStorage = createMemoryStorage();
 
 export const useAPIKeyStore = create<APIKeyStoreState>()(
     persist(
@@ -70,21 +51,21 @@ export const useAPIKeyStore = create<APIKeyStoreState>()(
             storage: createJSONStorage(() => ({
                 getItem: (key) => {
                     if (!isLocalStorageAllowed()) {
-                        return memoryStorage.get(key) ?? null;
+                        return memoryStorage.getItem(key);
                     }
 
                     return localStorage.getItem(key);
                 },
                 setItem: (key, value) => {
                     if (!isLocalStorageAllowed()) {
-                        memoryStorage.set(key, value);
+                        memoryStorage.setItem(key, value);
                         return;
                     }
 
                     localStorage.setItem(key, value);
                 },
                 removeItem: (key) => {
-                    memoryStorage.delete(key);
+                    memoryStorage.removeItem(key);
                     localStorage.removeItem(key);
                 },
             })),

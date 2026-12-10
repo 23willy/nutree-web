@@ -47,15 +47,21 @@ export default function OnboardingView({ accountName, completeOnboarding }: Prop
     const { updateName } = useAccount();
 
     const s5 = translations.onboarding?.step5LLM;
-    const finalButtonText = showStorageChoice
-        ? undefined
-        : keyStatus === "checking"
-            ? s5?.validatingButton
-            : keyStatus === "unvalidated" || keyStatus === "invalid"
-                ? s5?.validateButton
-                : !allowLocalStorage
-                    ? translations.onboarding?.nextStepButtonLabel
-                    : s5?.continueButton;
+    const finalButtonText = () => {
+        if (showStorageChoice) {
+            return undefined;
+        }
+        if (keyStatus === "checking") {
+            return s5?.validatingButton;
+        }
+        if (keyStatus === "unvalidated" || keyStatus === "invalid") {
+            return s5?.validateButton;
+        }
+        if (!allowLocalStorage) {
+            return translations.onboarding?.nextStepButtonLabel;
+        }
+        return s5?.continueButton;
+    }
 
     const handleBeforeNext = async (goNext: () => void) => {
         if (!validateRef.current) { goNext(); return }
@@ -112,7 +118,7 @@ export default function OnboardingView({ accountName, completeOnboarding }: Prop
                     onBeforeNext={handleBeforeNext}
                     onFinalStepCompleted={handleComplete}
                     nextButtonText={translations.onboarding?.nextStepButtonLabel}
-                    completeButtonText={finalButtonText}
+                    completeButtonText={finalButtonText()}
                     backButtonText={translations.onboarding?.previousStepButtonLabel}
                     backButtonProps={showStorageChoice ? { onClick: () => setShowStorageChoice(false) } : undefined}
                     hideStepCount={showStorageChoice}
