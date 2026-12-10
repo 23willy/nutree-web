@@ -13,7 +13,6 @@ import { useContentPages, type ContentSection as ContentSectionData, type Conten
 import { NextPageRunway, RUNWAY_BAR_HEIGHT } from "@/features/content/components/NextPageRunway";
 import { SimpleFooter } from "@/components/nav/Footer";
 
-// module-level so react-markdown keeps stable component identities; links leave the app in a new tab.
 const markdownComponents: Components = {
     a: ({ href, children }) => {
         const external = href?.startsWith("http");
@@ -25,7 +24,6 @@ const markdownComponents: Components = {
     }
 };
 
-// matches scroll-mt-20: where a section stops when jumped to, and where the last one holds during the runway.
 const SECTION_SCROLL_MARGIN = 80;
 
 const remarkPlugins = [remarkGfm];
@@ -55,7 +53,6 @@ function ContentSection({ section, className, ref }: { section: ContentSectionDa
     );
 }
 
-// one content page inside the content shell, fading in on every page switch: ff .typeset prose at reading width (headings in foreground, body muted, a single newline in the json is a line break for addresses), the last section at least a viewport minus its scroll margin tall so every section can scroll up to the header however short the page, then the runway to the next page in the group (its line pinned to the screen's bottom, the last section holding still above it while it fills) or, on the group's last page, the slim footer, the sidebar trigger above the title on phones or while the sidebar is collapsed.
 export default function ContentPageView({ source, nextSource }: { source: ContentSource; nextSource?: ContentSource }) {
     const sources = useMemo(() => (nextSource ? [source, nextSource] : [source]), [source, nextSource]);
     const [page, next] = useContentPages(sources);
@@ -68,12 +65,12 @@ export default function ContentPageView({ source, nextSource }: { source: Conten
     const last = page.sections[page.sections.length - 1];
     const lastRef = useRef<HTMLElement>(null);
 
-    // a page switch starts at the top: next only scrolls when the new page's top is out of view, which it isn't after the runway. a #section link keeps its spot.
+    // page switch starts at the top, a #section link keeps its spot
     useLayoutEffect(() => {
         if (!window.location.hash) window.scrollTo(0, 0);
     }, []);
 
-    // the last section holds still while the runway fills: at the scroll margin when it is short, or once its end clears the pinned line when it is long
+    // keeps the last section in place while the runway fills
     useEffect(() => {
         const el = lastRef.current;
         if (!el || !next) return;
