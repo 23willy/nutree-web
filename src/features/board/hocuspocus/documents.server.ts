@@ -13,10 +13,18 @@ function documentRowId(boardId: string): string {
 
 }
 
+function documentsTable(): string {
+    if (!DOCUMENTS_TABLE) {
+        throw new Error("APPWRITE_BOARD_DOCUMENTS_TABLE_ID is not set");
+    }
+
+    return DOCUMENTS_TABLE;
+}
+
 export async function createDocument(boardId: string): Promise<void> {
     await createServerTablesDB().createRow({
         databaseId: DATABASE_ID,
-        tableId: DOCUMENTS_TABLE,
+        tableId: documentsTable(),
         rowId: documentRowId(boardId),
         data: { state: null }
     });
@@ -28,7 +36,7 @@ export async function deleteDocument(boardId: string): Promise<void> {
     try {
         await createServerTablesDB().deleteRow({
             databaseId: DATABASE_ID,
-            tableId: DOCUMENTS_TABLE,
+            tableId: documentsTable(),
             rowId: documentRowId(boardId)
         });
 

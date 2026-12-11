@@ -28,6 +28,10 @@
   "nextPage": {
     "label": "Next"
   },
+  "registerNotice": {
+    "terms": "By creating an account, you agree to the",
+    "privacy": "How we handle your data:"
+  },
   "footer": {
     "legal": {
       "imprint": "Imprint",

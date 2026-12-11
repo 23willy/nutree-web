@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { buildContentGroups, readContentFolder } from "@/features/content/content.server";
 
-// checks the content folder, then copies every file into its export folder named by its bucket file id
+// checks the content folder, then copies every file into its export folder under its bucket file name
 async function exportContent(folder: string): Promise<void> {
     const dir = resolve(folder);
     const files = await readContentFolder(dir);

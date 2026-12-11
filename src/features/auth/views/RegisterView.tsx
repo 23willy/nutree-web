@@ -18,6 +18,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 export default function RegisterView() {
     const { register } = useAuth();
     const { rt } = useTranslation("feedback");
+    const { translations: common } = useTranslation("common");
     const [serverError, setServerError] = useState<string | null>(null);
 
     const form = useForm<RegisterValues>({
@@ -111,6 +112,13 @@ export default function RegisterView() {
                             <Link href="/login" className="font-medium underline">
                                 Sign in
                             </Link>
+                        </p>
+
+                        <p className="text-center text-xs text-muted-foreground">
+                            {common.registerNotice?.terms}{" "}
+                            <Link href="/terms-of-service" className="underline">{common.footer?.legal?.["terms-of-service"]}</Link>.{" "}
+                            {common.registerNotice?.privacy}{" "}
+                            <Link href="/privacy" className="underline">{common.footer?.legal?.privacy}</Link>.
                         </p>
                     </div>
                 </form>

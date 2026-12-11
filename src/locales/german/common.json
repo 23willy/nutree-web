@@ -28,6 +28,10 @@
   "nextPage": {
     "label": "Weiter"
   },
+  "registerNotice": {
+    "terms": "Mit deiner Registrierung akzeptierst du die",
+    "privacy": "Wie wir deine Daten verarbeiten:"
+  },
   "footer": {
     "legal": {
       "imprint": "Impressum",

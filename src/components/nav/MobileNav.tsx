@@ -40,7 +40,7 @@ export function MobileNav({ current, loading, logout }: NavAuth) {
 			</Button>
 			{open && (
 				<Portal className="top-14" id="mobile-menu">
-					<PortalBackdrop />
+					<PortalBackdrop className="top-14"></PortalBackdrop>
 					<div
 						className={cn(
 							"data-[slot=open]:zoom-in-97 ease-out data-[slot=open]:animate-in",

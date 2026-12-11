@@ -10,7 +10,7 @@ const serverEnvSchema = z.object({
     APPWRITE_BOARDS_TABLE_ID: z.string().min(1),
     APPWRITE_BOARD_MEMBERS_TABLE_ID: z.string().min(1),
     APPWRITE_BOARD_INVITES_TABLE_ID: z.string().min(1),
-    APPWRITE_BOARD_DOCUMENTS_TABLE_ID: z.string().min(1),
+    APPWRITE_BOARD_DOCUMENTS_TABLE_ID: isHocuspocus ? z.string().min(1) : z.string().optional(),
     COLLABORATION_URL: isHocuspocus ? z.url() : z.url().optional(),
     COLLABORATION_INTERNAL_SECRET: isHocuspocus ? z.string().min(1) : z.string().optional(),
     LIVEBLOCKS_SECRET_KEY: isHocuspocus ? z.string().optional() : z.string().min(1).startsWith("sk_"),
