@@ -19,8 +19,7 @@
       "body": [
         "Am schnellsten erreichst du uns per E-Mail. Wir antworten in der Regel innerhalb von zwei Werktagen.",
         [
-          "E-Mail: [{email}](mailto:{email})",
-          "Telefon: {phone}"
+          "E-Mail: [{email}](mailto:{email})"
         ]
       ]
     },

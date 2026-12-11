@@ -111,6 +111,9 @@ export const useSettingsStore = create<SettingsStoreState>()(
                         window.localStorage?.removeItem(STORAGE_KEYS.apiKeys);
                         window.localStorage?.removeItem(STORAGE_KEYS.user);
                         window.localStorage?.removeItem(STORAGE_KEYS.map);
+                        window.localStorage?.removeItem(STORAGE_KEYS.chat);
+                        window.localStorage?.removeItem(STORAGE_KEYS.recipes);
+                        window.localStorage?.removeItem(STORAGE_KEYS.modelStats);
                         setOnboardingCompleteCookie(false);
                     } catch (error) {
                         console.warn("[SettingsStore] Failed to remove localStorage keys on opt-out:", error);

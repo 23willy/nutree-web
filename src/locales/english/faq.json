@@ -60,15 +60,15 @@
       },
       "what-data-is-stored": {
         "question": "What data does nutree store?",
-        "answer": "With 'Essential only', nutree stores only your preferences (theme, language, city) locally in your browser. With full consent, it additionally syncs your profile and saved data to our servers."
+        "answer": "nutree stores your data locally in your browser. With server sync turned on, your profile is also saved on our servers."
       },
       "can-i-delete-data": {
         "question": "Can I delete my data?",
-        "answer": "Yes. In settings, you can revoke storage consent at any time, which immediately clears all locally stored data. To delete your account and server-side data, contact us directly."
+        "answer": "Yes. In settings, you can turn off local storage at any time, which immediately clears your locally stored data. To delete your account and server-side data, contact us directly."
       },
       "are-cookies-used": {
         "question": "Are cookies used?",
-        "answer": "We use a strictly necessary session cookie to keep you logged in. Optional analytics or tracking cookies are only active with your explicit consent, which you grant via the cookie banner or the settings view."
+        "answer": "We only use strictly necessary cookies."
       },
       "where-is-data-stored": {
         "question": "Where is my data stored?",

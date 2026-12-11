@@ -60,15 +60,15 @@
       },
       "what-data-is-stored": {
         "question": "Welche Daten werden gespeichert?",
-        "answer": "Mit 'Nur Essenzielle' speichert nutree ausschließlich deine Einstellungen und Zustände der Anwendung lokal in deinem Browser. Zudem werden dein Vor- und Nachname, deine E-Mail-Adresse und eine Account-ID gespeichert."
+        "answer": "nutree speichert deine Daten lokal in deinem Browser. Mit eingeschalteter Server-Synchronisierung wird dein Profil zusätzlich auf unseren Servern gespeichert."
       },
       "can-i-delete-data": {
         "question": "Kann ich meine Daten löschen?",
-        "answer": "Ja. In den Einstellungen kannst du die Speichereinwilligung jederzeit widerrufen, was alle lokal gespeicherten Daten sofort löscht. Um deinen Account und serverseitige Daten zu löschen, kontaktiere uns direkt."
+        "answer": "Ja. In den Einstellungen kannst du den lokalen Speicher jederzeit ausschalten, was deine lokal gespeicherten Daten sofort löscht. Um deinen Account und serverseitige Daten zu löschen, kontaktiere uns direkt."
       },
       "are-cookies-used": {
         "question": "Werden Cookies verwendet?",
-        "answer": "Wir verwenden einen technisch notwendigen Session-Cookie, um dich eingeloggt zu halten. Optionale Analyse- oder Tracking-Cookies sind nur mit deiner ausdrücklichen Einwilligung aktiv, die du über das Cookie-Banner erteilst."
+        "answer": "Wir verwenden nur technisch notwendige Cookies."
       },
       "where-is-data-stored": {
         "question": "Wo werden meine Daten gespeichert?",

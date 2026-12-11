@@ -19,8 +19,7 @@
       "body": [
         "The fastest way to reach us is by email. We usually reply within two working days.",
         [
-          "Email: [{email}](mailto:{email})",
-          "Phone: {phone}"
+          "Email: [{email}](mailto:{email})"
         ]
       ]
     },
