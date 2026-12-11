@@ -122,6 +122,7 @@ export default function OnboardingView({ accountName, completeOnboarding }: Prop
                     backButtonText={translations.onboarding?.previousStepButtonLabel}
                     backButtonProps={showStorageChoice ? { onClick: () => setShowStorageChoice(false) } : undefined}
                     hideStepCount={showStorageChoice}
+                    contentClassName="[--background:var(--card)]"
                 >
                     <Step title={steps?.["1"]}>
                         <Step1About validateRef={validateRef} accountName={accountName}></Step1About>

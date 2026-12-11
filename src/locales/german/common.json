@@ -47,13 +47,16 @@
       "imprint": "Impressum",
       "privacy": "Datenschutz",
       "terms-of-service": "Nutzungsbedingungen"
-    }
+    },
+    "contact": "Kontakt"
   },
   "userMenu": {
-    "profile": "Profil",
+    "profile": "Dein Profil",
     "settings": "Einstellungen",
-    "help": "Hilfe nötig?",
     "logout": "Abmelden",
-    "fallbackName": "Nutzer"
+    "fallbackName": "Nutzer",
+    "yourData": "Deine Daten",
+    "menu": "Kontomenü",
+    "navigation": "Navigationsmenü"
   }
 }

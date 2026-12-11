@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useScroll } from "@/hooks/useScroll";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,9 @@ import { LANGUAGE_OPTIONS, useSettingsStore } from "@/features/settings/stores/S
 import { useLocale, useRoutePathname, useTranslation } from "@/features/settings/hooks/useTranslation";
 import { isLanguagePreference } from "@/locales/registry";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import { LogOut, Settings, UserRound } from "lucide-react";
+import { Database, LogOut, Settings, UserRound } from "lucide-react";
+import { DropdownContent, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
+import { MenuItem } from "@/components/ui/menu-item";
 import { getInitials, getStaggerDelay } from "@/components/nav/Header.utils";
 
 export const navLinks = [
@@ -23,6 +26,7 @@ export const navLinks = [
 ];
 
 const SHINE_SPEED = 0.5;
+const MENU_ROW = "h-8 gap-2 px-2 [&_span]:text-sm";
 const STAGGER = 0.15;
 
 interface NavLinkProps {
@@ -100,21 +104,20 @@ function NavLinks() {
 
 export type NavAuth = Pick<ReturnType<typeof useAuth>, "current" | "loading" | "logout">;
 
+function currentMenuRow(pathname: string) {
+    if (pathname === "/your-profile") return 1;
+    if (pathname === "/your-data") return 2;
+    return undefined;
+}
+
 function UserMenu({ current, loading, logout }: NavAuth) {
     const { setSettingsDialogOpened } = useSettingsStore();
     const { translations } = useTranslation("common");
     const tm = translations.userMenu;
+    const { translations: boards } = useTranslation("boards");
 
     const pathname = useRoutePathname();
-    const [open, setOpen] = useState(false);
-    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const cancelClose = () => {
-        if (closeTimer.current) clearTimeout(closeTimer.current);
-    };
-    const scheduleClose = () => {
-        closeTimer.current = setTimeout(() => setOpen(false), 120);
-    };
+    const router = useRouter();
 
     if (loading) return <div className="size-7" />;
 
@@ -123,7 +126,7 @@ function UserMenu({ current, loading, logout }: NavAuth) {
         return (
             <Button size="sm" variant="outline" asChild>
                 <Link href={onLoginPage ? "/register" : "/login"}>
-                    {onLoginPage ? "Sign up" : "Sign in"}
+                    {onLoginPage ? boards.invitePage?.register : boards.invitePage?.login}
                 </Link>
             </Button>
         );
@@ -132,41 +135,29 @@ function UserMenu({ current, loading, logout }: NavAuth) {
     const initials = getInitials(current.name, current.email);
 
     return (
-        <div className="relative">
-            <button
-                onMouseEnter={() => { cancelClose(); setOpen(true); }}
-                onMouseLeave={scheduleClose}
-                className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-medium text-foreground/80 hover:bg-foreground/15 transition-colors outline-none"
-            >
-                {initials}
-            </button>
-            <div
-                onMouseEnter={cancelClose}
-                onMouseLeave={scheduleClose}
-                className={cn(
-                    "transition-opacity duration-150 absolute top-full right-0 mt-2.5 z-50 w-52 rounded-md border border-border/60 bg-background p-1",
-                    open ? "opacity-100 pointer-events-auto visible" : "opacity-0 pointer-events-none invisible"
-                )}
-            >
-                <div className="mb-1 border-b border-border/60 px-2 py-2">
+        <DropdownMenu size="compact">
+            <DropdownTrigger
+                openOnHover
+                closeDelay={120}
+                render={
+                    <button aria-label={tm?.menu} className="flex size-7 items-center justify-center rounded-full bg-foreground/10 text-xs font-medium text-foreground/80 outline-none transition-colors hover:bg-foreground/15 data-[state=open]:bg-foreground/15 focus-visible:ring-2 focus-visible:ring-focus-ring">
+                        {initials}
+                    </button>
+                }
+            ></DropdownTrigger>
+            <DropdownContent align="end" sideOffset={10} checkedIndex={currentMenuRow(pathname)} className="w-52 rounded-md border border-border/60 !bg-background/65 !shadow-none backdrop-blur-xl">
+                <div className="px-2 py-2">
                     <p className="truncate text-sm font-medium text-foreground/90">{current.name || tm?.fallbackName}</p>
                     <p className="truncate text-xs text-foreground/40">{current.email}</p>
                 </div>
-                <Link href="/your-profile" className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
-                    <UserRound className="size-3.5" />
-                    {tm?.profile}
-                </Link>
-                <button onClick={() => setSettingsDialogOpened()} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground/90">
-                    <Settings className="size-3.5" />
-                    {tm?.settings}
-                </button>
-                <div className="-mx-1 my-1 h-px bg-border/60" />
-                <button onClick={logout} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive">
-                    <LogOut className="size-3.5" />
-                    {tm?.logout}
-                </button>
-            </div>
-        </div>
+                <DropdownSeparator></DropdownSeparator>
+                <MenuItem index={0} icon={Settings} label={tm?.settings ?? ""} onSelect={() => setSettingsDialogOpened()} className={MENU_ROW}></MenuItem>
+                <MenuItem index={1} icon={UserRound} label={tm?.profile ?? ""} onSelect={() => router.push("/your-profile")} className={MENU_ROW}></MenuItem>
+                <MenuItem index={2} icon={Database} label={tm?.yourData ?? ""} onSelect={() => router.push("/your-data")} className={MENU_ROW}></MenuItem>
+                <DropdownSeparator></DropdownSeparator>
+                <MenuItem index={3} icon={LogOut} label={tm?.logout ?? ""} onSelect={logout} className={MENU_ROW + " data-[highlighted]:[&_span]:!text-destructive data-[highlighted]:[&_svg]:!text-destructive"}></MenuItem>
+            </DropdownContent>
+        </DropdownMenu>
     );
 }
 

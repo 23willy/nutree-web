@@ -7,11 +7,15 @@ import { type NavAuth, navLinks} from "@/components/nav/Header";
 import { XIcon, MenuIcon } from "lucide-react";
 import {useSettingsStore} from "@/features/settings/stores/SettingsStore";
 import {useIsMobile} from "@/hooks/useMobile";
+import { useTranslation } from "@/features/settings/hooks/useTranslation";
 
 export function MobileNav({ current, loading, logout }: NavAuth) {
 	const [open, setOpen] = React.useState(false);
 
 	const { setSettingsDialogOpened } = useSettingsStore();
+	const { translations } = useTranslation("common");
+	const { translations: boards } = useTranslation("boards");
+	const tm = translations.userMenu;
 
 	const close = () => setOpen(false);
 
@@ -26,7 +30,7 @@ export function MobileNav({ current, loading, logout }: NavAuth) {
 			<Button
 				aria-controls="mobile-menu"
 				aria-expanded={open}
-				aria-label="Toggle menu"
+				aria-label={tm?.navigation}
 				className="md:hidden"
 				onClick={() => setOpen(!open)}
 				size="icon"
@@ -65,23 +69,29 @@ export function MobileNav({ current, loading, logout }: NavAuth) {
 								{current ? (
 									<>
 										<div className="mb-2 px-1">
-											<p className="truncate text-sm font-medium text-foreground/90">{current.name || "User"}</p>
+											<p className="truncate text-sm font-medium text-foreground/90">{current.name || tm?.fallbackName}</p>
 											<p className="truncate text-xs text-foreground/40">{current.email}</p>
 										</div>
 										<Button className="w-full" variant="outline" onClick={() => { close(); setSettingsDialogOpened(); }}>
-											Settings
+											{tm?.settings}
+										</Button>
+										<Button asChild className="w-full" variant="outline" onClick={close}>
+											<Link href="/your-profile">{tm?.profile}</Link>
+										</Button>
+										<Button asChild className="w-full" variant="outline" onClick={close}>
+											<Link href="/your-data">{tm?.yourData}</Link>
 										</Button>
 										<Button className="w-full" variant="destructive" onClick={() => { close(); void logout(); }}>
-											Log out
+											{tm?.logout}
 										</Button>
 									</>
 								) : (
 									<>
 										<Button asChild className="w-full" variant="outline" onClick={close}>
-											<Link href="/login">Sign in</Link>
+											<Link href="/login">{boards.invitePage?.login}</Link>
 										</Button>
 										<Button asChild className="w-full" onClick={close}>
-											<Link href="/register">Get started</Link>
+											<Link href="/register">{boards.invitePage?.register}</Link>
 										</Button>
 									</>
 								)}

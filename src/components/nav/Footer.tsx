@@ -218,6 +218,7 @@ export function LegalLinks({ className }: { className?: string }) {
             {LEGAL_SLUGS.map((slug, index) => (
                 <LegalLink key={slug} index={index} registerItem={hover.registerItem} label={labels[slug] ?? ""} href={`/${slug}`} />
             ))}
+            <LegalLink index={LEGAL_SLUGS.length} registerItem={hover.registerItem} label={translations.footer?.contact ?? ""} href="/contact"></LegalLink>
         </div>
     );
 }

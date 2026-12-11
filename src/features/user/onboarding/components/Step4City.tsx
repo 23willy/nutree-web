@@ -107,7 +107,7 @@ export default function Step4City({validateRef}: Props) {
                     value={form.watch("servings")}
                     onChange={(v) => form.setValue("servings", v as number, { shouldValidate: true })}
                     formatValue={(v) => v === MAX_SERVINGS ? `${v}+` : String(v)}
-                    className="h-9 [--background:var(--card)]"
+                    className="h-9"
                 />
             </Field>
 

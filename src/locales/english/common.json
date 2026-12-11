@@ -47,13 +47,16 @@
       "imprint": "Imprint",
       "privacy": "Privacy Policy",
       "terms-of-service": "Terms of Service"
-    }
+    },
+    "contact": "Contact"
   },
   "userMenu": {
-    "profile": "Profile",
+    "profile": "Your profile",
     "settings": "Settings",
-    "help": "Need help?",
     "logout": "Log out",
-    "fallbackName": "User"
+    "fallbackName": "User",
+    "yourData": "Your data",
+    "menu": "Account menu",
+    "navigation": "Navigation menu"
   }
 }

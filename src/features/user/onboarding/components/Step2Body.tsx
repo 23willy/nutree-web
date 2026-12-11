@@ -205,7 +205,7 @@ export default function Step2Body({validateRef}: Props) {
                             value={WEIGHT_GOALS.indexOf(weightGoalValue)}
                             onChange={(i) => form.setValue("selectedWeightGoal", WEIGHT_GOALS[i as number], { shouldValidate: true })}
                             formatValue={(i) => t?.weightGoal.options[WEIGHT_GOALS[i]] ?? ""}
-                            className="h-9 [--background:var(--card)]"
+                            className="h-9"
                         />
                         <SliderHint icons={WEIGHT_GOAL_ICONS} value={weightGoalValue} text={t?.weightGoal.descriptions[weightGoalValue]} />
                     </Field>
@@ -221,7 +221,7 @@ export default function Step2Body({validateRef}: Props) {
                             value={ACTIVITY_LEVELS.indexOf(activityLevelValue)}
                             onChange={(i) => form.setValue("activityLevel", ACTIVITY_LEVELS[i as number], { shouldValidate: true })}
                             formatValue={(i) => t?.activityLevel.options[ACTIVITY_LEVELS[i]] ?? ""}
-                            className="h-9 [--background:var(--card)]"
+                            className="h-9"
                         />
                         <SliderHint icons={ACTIVITY_ICONS} value={activityLevelValue} text={t?.activityLevel.descriptions[activityLevelValue]} />
                     </Field>
