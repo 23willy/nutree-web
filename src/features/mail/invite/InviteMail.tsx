@@ -13,7 +13,7 @@ const colors = {
     green600: "#2D6A4F"
 }
 
-const styles = {
+export const styles = {
     body: { backgroundColor: colors.background, color: colors.foreground, fontFamily: "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif", margin: "0" },
     container: { maxWidth: "480px", padding: "32px 16px" },
     wordmark: { color: colors.green600, fontSize: "20px", fontWeight: "700", margin: "0 0 16px" },

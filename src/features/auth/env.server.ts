@@ -16,6 +16,7 @@ const serverEnvSchema = z.object({
     LIVEBLOCKS_SECRET_KEY: isHocuspocus ? z.string().optional() : z.string().min(1).startsWith("sk_"),
     AHASEND_API_KEY: z.string().startsWith("aha-sk-").optional(),
     AHASEND_ACCOUNT_ID: z.uuid().optional(),
+    CONTACT_EMAIL: z.email().optional(),
     APP_URL: z.url(),
     CONTENT_SOURCE: z.enum(["local", "bucket"]),
     APPWRITE_CONTENT_BUCKET_ID: isBucketContent ? z.string().min(1) : z.string().optional()
@@ -34,6 +35,7 @@ const parsed = serverEnvSchema.safeParse({
     LIVEBLOCKS_SECRET_KEY: process.env.LIVEBLOCKS_SECRET_KEY,
     AHASEND_API_KEY: process.env.AHASEND_API_KEY,
     AHASEND_ACCOUNT_ID: process.env.AHASEND_ACCOUNT_ID,
+    CONTACT_EMAIL: process.env.CONTACT_EMAIL,
     APP_URL: process.env.APP_URL,
     CONTENT_SOURCE: process.env.CONTENT_SOURCE,
     APPWRITE_CONTENT_BUCKET_ID: process.env.APPWRITE_CONTENT_BUCKET_ID

@@ -5,6 +5,7 @@ export type Mail = {
     subject: string;
     text: string;
     html: string;
+    replyTo?: string;
 }
 
 type MessageResult = {
@@ -28,6 +29,7 @@ function messageBody(mail: Mail) {
         subject: mail.subject,
         html_content: mail.html,
         text_content: mail.text,
+        reply_to: mail.replyTo ? { email: mail.replyTo } : undefined,
         sandbox: process.env.NODE_ENV !== "production",
     }
 }

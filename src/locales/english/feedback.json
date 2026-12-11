@@ -14,6 +14,11 @@
     "password_recently_used": "You used this password recently. Please choose a different one.",
     "invalid_input": "Invalid input. Please check your entries and try again."
   },
+  "contact": {
+    "message_short": "Please write at least 10 characters.",
+    "message_long": "Your message can be at most 2000 characters.",
+    "unavailable": "The message couldn't be sent. Please try again later."
+  },
   "board": {
     "notFound": "This board doesn't exist or you don't have access to it.",
     "forbidden": "You don't have permission to do that on this board.",

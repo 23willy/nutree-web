@@ -14,6 +14,11 @@
     "password_recently_used": "Du hast dieses Passwort kürzlich verwendet. Bitte wähle ein anderes.",
     "invalid_input": "Ungültige Eingabe. Bitte überprüfe deine Angaben und versuche es erneut."
   },
+  "contact": {
+    "message_short": "Bitte schreib mindestens 10 Zeichen.",
+    "message_long": "Deine Nachricht darf höchstens 2000 Zeichen lang sein.",
+    "unavailable": "Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut."
+  },
   "board": {
     "notFound": "Dieses Board existiert nicht oder du hast keinen Zugriff darauf.",
     "forbidden": "Du bist nicht berechtigt, dies auf diesem Board zu tun.",

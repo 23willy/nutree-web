@@ -235,7 +235,7 @@ export default function BoardFolders() {
                                         onChange={e => setNewDescription(e.target.value)}
                                         maxLength={500}
                                         disabled={isCreating}
-                                        className="min-h-0 flex-1 resize-none border-0 rounded-none bg-transparent p-0 text-sm leading-relaxed text-foreground shadow-none focus-visible:ring-0"
+                                        className="min-h-0 flex-1 resize-none rounded-none bg-transparent p-0 text-sm leading-relaxed text-foreground ring-0 hover:bg-transparent focus:bg-transparent"
                                     />
                                 </div>
 

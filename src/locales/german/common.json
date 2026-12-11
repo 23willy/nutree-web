@@ -32,6 +32,16 @@
     "terms": "Mit deiner Registrierung akzeptierst du die",
     "privacy": "Wie wir deine Daten verarbeiten:"
   },
+  "contact": {
+    "title": "Kontakt",
+    "subtitle": "Fragen, Feedback oder ein Problem? Schreib uns, wir antworten per E-Mail.",
+    "email": "Deine E-Mail",
+    "message": "Nachricht",
+    "send": "Nachricht senden",
+    "sending": "Wird gesendet...",
+    "sentTitle": "Nachricht gesendet",
+    "sentText": "Danke! Wir antworten dir per E-Mail."
+  },
   "footer": {
     "legal": {
       "imprint": "Impressum",

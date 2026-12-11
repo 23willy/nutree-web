@@ -32,6 +32,16 @@
     "terms": "By creating an account, you agree to the",
     "privacy": "How we handle your data:"
   },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Questions, feedback or a problem? Write to us, we answer by email.",
+    "email": "Your email",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending...",
+    "sentTitle": "Message sent",
+    "sentText": "Thanks! We'll answer you by email."
+  },
   "footer": {
     "legal": {
       "imprint": "Imprint",
