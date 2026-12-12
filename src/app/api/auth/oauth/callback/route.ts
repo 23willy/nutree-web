@@ -6,6 +6,7 @@ import {
     AUTH_COOKIE_OPTIONS,
 } from "@/features/auth/appwrite.server";
 import {safeNext} from "@/features/auth/auth.constants";
+import { serverEnv } from "@/features/auth/env.server";
 
 // Appwrite redirects here after createOAuth2Token completes, with ?userId=...&secret=...
 export async function GET(request: NextRequest) {
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
     const secret = searchParams.get("secret");
 
     if (!userId || !secret) {
-        return NextResponse.redirect(new URL("/login", request.url));
+        return NextResponse.redirect(new URL("/login", serverEnv.APP_URL));
     }
 
     try {
@@ -22,11 +23,11 @@ export async function GET(request: NextRequest) {
         await createSessionAccount(session.secret).get(); // verify session is valid
 
         const next = safeNext(searchParams.get("next")) ?? "/dashboard";
-        const response = NextResponse.redirect(new URL(next, request.url));
+        const response = NextResponse.redirect(new URL(next, serverEnv.APP_URL));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
         return response;
     } catch (error) {
         console.error("[oauth/callback] Failed to create session:", error);
-        return NextResponse.redirect(new URL("/login", request.url));
+        return NextResponse.redirect(new URL("/login", serverEnv.APP_URL));
     }
 }
