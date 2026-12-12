@@ -77,7 +77,7 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
                     {/* Image — 1/3 */}
                     <div className="flex-1 relative overflow-hidden">
                         <Image
-                            src="https://cdn.pixabay.com/photo/2023/09/25/12/49/trees-8274904_1280.jpg"
+                            src="/atlas/images/trees-NatureNomad_on_pixabay.jpg"
                             alt=""
                             fill
                             sizes="33vw"

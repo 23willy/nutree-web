@@ -17,11 +17,6 @@ const nextConfig: NextConfig = {
     experimental: {
         agentUpgrade: "security",
     },
-    images: {
-        remotePatterns: [
-            { protocol: "https", hostname: "cdn.pixabay.com" },
-        ],
-    },
     async headers() {
         return [
             {

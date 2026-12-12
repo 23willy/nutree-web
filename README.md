@@ -99,4 +99,4 @@ Send as little data as possible to the server
 
 ## license
 
-All rights reserved. The code is public to read, but copying, modifying or distributing it without written consent is not permitted.
+All rights reserved. The code is public to read, but copying, modifying or distributing it without written consent is not permitted. Third-party rights remain unaffected.

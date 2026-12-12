@@ -52,7 +52,7 @@ function contentSecurityPolicy(nonce: string): string {
             "wss://api.liveblocks.io",
             collaborationSocketOrigin,
         ].filter(Boolean).join(" "),
-        "img-src 'self' data: blob: https://cdn.pixabay.com",
+        "img-src 'self' data: blob:",
         "worker-src 'self' blob:",
         "frame-src 'none'",
         "object-src 'none'",

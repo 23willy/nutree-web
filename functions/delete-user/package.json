@@ -1,0 +1,8 @@
+{
+  "name": "delete-user",
+  "type": "module",
+  "main": "src/main.js",
+  "dependencies": {
+    "node-appwrite": "^23.1.0"
+  }
+}
