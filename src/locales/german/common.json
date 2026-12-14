@@ -33,12 +33,14 @@
     "privacy": "Wie wir deine Daten verarbeiten:"
   },
   "legalUpdate": {
-    "title": "Änderungen",
-    "subtitle": "Bevor es weitergeht",
-    "terms": "Bitte lies und akzeptiere die aktualisierten",
-    "privacy": "Bitte beachte die Änderungen im",
+    "titleTerms": "Unsere Nutzungsbedingungen haben sich geändert",
+    "titlePrivacy": "Unsere Datenschutzerklärung hat sich geändert",
+    "text": "Sieh dir die Änderungen an und mach dann weiter, wo du aufgehört hast.",
+    "needsConsent": "Braucht dein OK",
+    "forInfo": "Zur Info",
     "accept": "Zustimmen und weiter",
-    "gotIt": "Verstanden"
+    "gotIt": "Verstanden",
+    "pending": "Wird gespeichert..."
   },
   "contact": {
     "title": "Kontakt",
