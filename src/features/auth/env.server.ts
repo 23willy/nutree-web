@@ -19,7 +19,8 @@ const serverEnvSchema = z.object({
     CONTACT_EMAIL: z.email().optional(),
     APP_URL: z.url(),
     CONTENT_SOURCE: z.enum(["local", "bucket"]),
-    APPWRITE_CONTENT_BUCKET_ID: isBucketContent ? z.string().min(1) : z.string().optional()
+    APPWRITE_CONTENT_BUCKET_ID: isBucketContent ? z.string().min(1) : z.string().optional(),
+    APPWRITE_WEBHOOK_SECRET: z.string().min(1)
 })
 
 const parsed = serverEnvSchema.safeParse({
@@ -38,7 +39,8 @@ const parsed = serverEnvSchema.safeParse({
     CONTACT_EMAIL: process.env.CONTACT_EMAIL,
     APP_URL: process.env.APP_URL,
     CONTENT_SOURCE: process.env.CONTENT_SOURCE,
-    APPWRITE_CONTENT_BUCKET_ID: process.env.APPWRITE_CONTENT_BUCKET_ID
+    APPWRITE_CONTENT_BUCKET_ID: process.env.APPWRITE_CONTENT_BUCKET_ID,
+    APPWRITE_WEBHOOK_SECRET: process.env.APPWRITE_WEBHOOK_SECRET
 })
 
 if (!parsed.success) {

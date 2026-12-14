@@ -146,6 +146,18 @@ export async function deleteInvite(inviteId: string): Promise<void> {
     });
 }
 
+export async function deleteInvitesOf(email: string, userId: string): Promise<void> {
+    const invites = await createServerTablesDB().listRows({
+        databaseId: DATABASE_ID,
+        tableId: INVITES_TABLE,
+        queries: [Query.or([Query.equal("email", email), Query.equal("invitedBy", userId)]), Query.limit(MAX_RECEIVED)]
+    });
+
+    for (const row of invites.rows) {
+        await deleteInvite(row.$id);
+    }
+}
+
 // joins invites with board title and inviter name
 export async function toReceivedInvites(invites: InviteRecord[]): Promise<ReceivedInvite[]> {
     if (invites.length === 0) {
