@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -15,11 +16,20 @@ import AuthCard from "@/features/auth/components/AuthCard";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
 import { SubmitButton } from "@/components/SubmitButton";
 
+function oauthError(error: string | null): string | null {
+    if (!error) {
+        return null;
+    }
+
+    return error.includes("\"user_blocked\"") ? "auth.user_blocked" : "auth.unknown";
+}
+
 export default function LoginView() {
     const { loginWithPassword } = useAuth();
     const { rt } = useTranslation("feedback");
     const { translations: common } = useTranslation("common");
-    const [serverError, setServerError] = useState<string | null>(null);
+    const searchParams = useSearchParams();
+    const [serverError, setServerError] = useState<string | null>(oauthError(searchParams.get("error")));
 
     const form = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),

@@ -12,7 +12,8 @@
     "wrong_password": "Your current password is incorrect.",
     "recovery_invalid": "This reset link is invalid or has expired. Please request a new one.",
     "password_recently_used": "You used this password recently. Please choose a different one.",
-    "invalid_input": "Invalid input. Please check your entries and try again."
+    "invalid_input": "Invalid input. Please check your entries and try again.",
+    "user_blocked": "This account has been blocked. If you think this is a mistake, contact us."
   },
   "contact": {
     "message_short": "Please write at least 10 characters.",

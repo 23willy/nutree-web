@@ -265,6 +265,7 @@ function OffersFeed({ activeBrands, searchQuery }: { activeBrands: string[]; sea
                     <span className="font-medium text-foreground/70">{offers.length}</span>
                     {` ${t("map.offers.label")}${activeLabel ? ` · ${activeLabel}` : ""}`}
                 </p>
+                <p className="text-xs text-foreground/40">{t("map.offers.exampleData")}</p>
             </div>
 
             <div className="flex-1 overflow-y-auto">

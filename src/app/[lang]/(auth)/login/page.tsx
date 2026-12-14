@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import LoginView from "@/features/auth/views/LoginView";
 
 import {Header} from "@/components/nav/Header";
@@ -9,7 +10,9 @@ export default function LoginPage() {
     return (
         <div>
             <Header />
-            <LoginView />
+            <Suspense fallback={null}>
+                <LoginView />
+            </Suspense>
             <Footer />
         </div>
     );

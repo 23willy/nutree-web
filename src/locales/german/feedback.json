@@ -12,7 +12,8 @@
     "wrong_password": "Dein aktuelles Passwort ist falsch.",
     "recovery_invalid": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
     "password_recently_used": "Du hast dieses Passwort kürzlich verwendet. Bitte wähle ein anderes.",
-    "invalid_input": "Ungültige Eingabe. Bitte überprüfe deine Angaben und versuche es erneut."
+    "invalid_input": "Ungültige Eingabe. Bitte überprüfe deine Angaben und versuche es erneut.",
+    "user_blocked": "Dieses Konto wurde gesperrt. Falls das ein Fehler ist, kontaktiere uns."
   },
   "contact": {
     "message_short": "Bitte schreib mindestens 10 Zeichen.",

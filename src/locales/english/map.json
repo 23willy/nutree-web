@@ -19,7 +19,8 @@
       "addedToBoard": "Added to “{board}”",
       "openBoard": "Open board →",
       "noBoards": "No boards found",
-      "addFailed": "Failed to add to board"
+      "addFailed": "Failed to add to board",
+      "exampleData": "Example data – not real offers from the stores."
     },
     "validity": {
       "expired": "Expired",

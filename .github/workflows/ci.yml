@@ -21,6 +21,7 @@ jobs:
       LIVEBLOCKS_SECRET_KEY: sk_ci
       APP_URL: http://localhost:3000
       CONTENT_SOURCE: local
+      APPWRITE_WEBHOOK_SECRET: ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

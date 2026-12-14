@@ -19,7 +19,8 @@
       "addedToBoard": "Zu „{board}“ hinzugefügt",
       "openBoard": "Board öffnen →",
       "noBoards": "Keine Boards gefunden",
-      "addFailed": "Fehler beim Hinzufügen"
+      "addFailed": "Fehler beim Hinzufügen",
+      "exampleData": "Beispieldaten – keine echten Angebote der Händler."
     },
     "validity": {
       "expired": "Abgelaufen",

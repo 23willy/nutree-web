@@ -37,6 +37,7 @@ export function appwriteErrorKey(error: AppwriteException): string {
         case "password_recently_used":      return "auth.password_recently_used";
         case "general_argument_invalid":    return "auth.invalid_input";
         case "general_rate_limit_exceeded": return "auth.rate_limit";
+        case "user_blocked":                return "auth.user_blocked";
         default:                            return "auth.unknown";
     }
 }

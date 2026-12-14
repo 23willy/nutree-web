@@ -53,6 +53,9 @@ function InviteMail({ locale, inviter, role, boardTitle, link }: InviteMailProps
                         <Link href={link} style={styles.link}>{link}</Link>
                     </Section>
                     <Text style={styles.footer}>{fill(texts.footer)} {texts.validity} {texts.ignore}</Text>
+                    <Text style={styles.footer}>
+                        <Link href={new URL("/privacy", link).toString()} style={styles.link}>{texts.privacy}</Link>
+                    </Text>
                 </Container>
             </Body>
         </Html>
