@@ -27,12 +27,24 @@ export function completeNutrition({ kcal, protein, carbs, fat }: Partial<ChatNut
     return { kcal, protein, carbs, fat };
 }
 
-// the reading view rounds nutrition, so the editor opens on the same numbers
-function roundedNutrition(nutrition: ChatNutrition | undefined): Partial<ChatNutrition> {
+// the reading view shows rounded totals for all servings, so the editor opens on the same numbers
+function roundedNutrition(nutrition: ChatNutrition | undefined, servings: number): Partial<ChatNutrition> {
     if (!nutrition) {
         return {};
     }
-    return { kcal: Math.round(nutrition.kcal), protein: Math.round(nutrition.protein), carbs: Math.round(nutrition.carbs), fat: Math.round(nutrition.fat) };
+    return {
+        kcal: Math.round(nutrition.kcal * servings),
+        protein: Math.round(nutrition.protein * servings),
+        carbs: Math.round(nutrition.carbs * servings),
+        fat: Math.round(nutrition.fat * servings)
+    };
+}
+
+function perServing(nutrition: ChatNutrition | undefined, servings: number): ChatNutrition | undefined {
+    if (!nutrition) {
+        return undefined;
+    }
+    return { kcal: nutrition.kcal / servings, protein: nutrition.protein / servings, carbs: nutrition.carbs / servings, fat: nutrition.fat / servings };
 }
 
 type NumberFieldProps = {
@@ -162,7 +174,7 @@ export function RecipeEditor({ recipe, isNew = false, onSave, onCancel }: Recipe
     const [minutes, setMinutes] = useState(recipe.minutes);
     const [ingredients, setIngredients] = useState(recipe.ingredients);
     const [steps, setSteps] = useState(recipe.steps?.length ? recipe.steps : [""]);
-    const [nutrition, setNutrition] = useState(roundedNutrition(recipe.nutrition));
+    const [nutrition, setNutrition] = useState(roundedNutrition(recipe.nutrition, recipe.servings));
 
     const draft = JSON.stringify({ name, servings, minutes, ingredients, steps, nutrition });
     const [opened] = useState(draft);
@@ -182,7 +194,7 @@ export function RecipeEditor({ recipe, isNew = false, onSave, onCancel }: Recipe
             minutes: minutes ? Math.round(minutes) : undefined,
             ingredients: filledIngredients,
             steps: steps.map((step) => step.trim()).filter((step) => step !== ""),
-            nutrition: completeNutrition(nutrition)
+            nutrition: perServing(completeNutrition(nutrition), servings)
         });
         return true;
     }
@@ -223,7 +235,7 @@ export function RecipeEditor({ recipe, isNew = false, onSave, onCancel }: Recipe
             <h2 className={sectionHeadingClass}>
                 {t("recipe.nutrition")}
                 <span className={cn(typeClass("caption"), "text-muted-foreground")} style={{ fontVariationSettings: fontWeights.normal }}>
-                    {t("recipe.estimated")}
+                    {t("recipe.estimatedFor", { count: servings })}
                 </span>
             </h2>
             <div className={nutritionGridClass}>

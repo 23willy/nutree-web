@@ -16,7 +16,7 @@ function scaleIngredients(ingredients: ChatIngredient[], factor: number): ChatIn
     return ingredients.map((ingredient) => ({ ...ingredient, amount: scaledAmount(ingredient.amount, factor) }));
 }
 
-function RecipeFacts({ recipe }: { recipe: Recipe }) {
+function RecipeFacts({ recipe, servings }: { recipe: Recipe; servings: number }) {
     const { t } = useTranslation("chat");
     const facts: string[] = [];
 
@@ -24,25 +24,31 @@ function RecipeFacts({ recipe }: { recipe: Recipe }) {
         facts.push(t("recipe.minutes", { count: recipe.minutes }));
     }
     if (recipe.nutrition) {
-        facts.push(t("recipe.kcal", { count: Math.round(recipe.nutrition.kcal) }));
+        facts.push(t("recipe.kcal", { count: Math.round(recipe.nutrition.kcal * servings) }));
     }
     return <span className={cn(typeClass("caption"), "text-muted-foreground")}>{facts.join(" · ")}</span>;
 }
 
 type NutritionValueProps = {
     name: string;
-    amount: number;
+    perServing: number;
+    servings: number;
     unit: string;
 };
 
-function NutritionValue({ name, amount, unit }: NutritionValueProps) {
+function NutritionValue({ name, perServing, servings, unit }: NutritionValueProps) {
     const { t } = useTranslation("chat");
+    const total = Math.round(perServing * servings);
+    const single = Math.round(perServing) + " " + unit;
 
     return (
         <span className="flex items-center gap-4">
             <span className="text-muted-foreground">{t("recipe." + name)}</span>
-            <span className="tabular-nums">{Math.round(amount)}</span>
+            <span className="tabular-nums">{total}</span>
             <span>{unit}</span>
+            {servings > 1 && (
+                <span className={cn(typeClass("caption"), "text-muted-foreground tabular-nums")}>{t("recipe.perServing", { amount: single })}</span>
+            )}
         </span>
     );
 }
@@ -66,15 +72,15 @@ export function SectionCount({ count }: { count: number }) {
 
 export const nutritionGridClass = cn(typeClass("body"), "not-typeset flex flex-wrap items-center gap-x-8 gap-y-2");
 
-function Nutrition({ nutrition }: { nutrition: ChatNutrition }) {
+function Nutrition({ nutrition, servings }: { nutrition: ChatNutrition; servings: number }) {
     const { t } = useTranslation("chat");
 
     return (
         <div className={nutritionGridClass}>
-            <NutritionValue name="energy" amount={nutrition.kcal} unit={t("recipe.kcalUnit")}></NutritionValue>
-            <NutritionValue name="protein" amount={nutrition.protein} unit={t("recipe.gramsUnit")}></NutritionValue>
-            <NutritionValue name="carbs" amount={nutrition.carbs} unit={t("recipe.gramsUnit")}></NutritionValue>
-            <NutritionValue name="fat" amount={nutrition.fat} unit={t("recipe.gramsUnit")}></NutritionValue>
+            <NutritionValue name="energy" perServing={nutrition.kcal} servings={servings} unit={t("recipe.kcalUnit")}></NutritionValue>
+            <NutritionValue name="protein" perServing={nutrition.protein} servings={servings} unit={t("recipe.gramsUnit")}></NutritionValue>
+            <NutritionValue name="carbs" perServing={nutrition.carbs} servings={servings} unit={t("recipe.gramsUnit")}></NutritionValue>
+            <NutritionValue name="fat" perServing={nutrition.fat} servings={servings} unit={t("recipe.gramsUnit")}></NutritionValue>
         </div>
     );
 }
@@ -134,7 +140,7 @@ export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () =
             <div className="not-typeset flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                     <ServingsStepper servings={servings} onChange={setServings}></ServingsStepper>
-                    <RecipeFacts recipe={recipe}></RecipeFacts>
+                    <RecipeFacts recipe={recipe} servings={servings}></RecipeFacts>
                 </div>
                 <TooltipGroup>
                     <div className="ml-auto flex items-center gap-3">
@@ -176,10 +182,10 @@ export function RecipeDetails({ recipe, onEdit }: { recipe: Recipe; onEdit: () =
                     <h2 className={sectionHeadingClass}>
                         {t("recipe.nutrition")}
                         <span className={cn(typeClass("caption"), "text-muted-foreground")} style={{ fontVariationSettings: fontWeights.normal }}>
-                            {t("recipe.estimated")}
+                            {t("recipe.estimatedFor", { count: servings })}
                         </span>
                     </h2>
-                    <Nutrition nutrition={recipe.nutrition}></Nutrition>
+                    <Nutrition nutrition={recipe.nutrition} servings={servings}></Nutrition>
                 </>
             )}
         </>
