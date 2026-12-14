@@ -18,6 +18,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 export default function LoginView() {
     const { loginWithPassword } = useAuth();
     const { rt } = useTranslation("feedback");
+    const { translations: common } = useTranslation("common");
     const [serverError, setServerError] = useState<string | null>(null);
 
     const form = useForm<LoginValues>({
@@ -106,6 +107,13 @@ export default function LoginView() {
                         </div>
 
                         <GoogleSignInButton />
+
+                        <p className="text-center text-xs text-muted-foreground">
+                            {common.registerNotice?.terms}{" "}
+                            <Link href="/terms-of-service" className="underline">{common.footer?.legal?.["terms-of-service"]}</Link>.{" "}
+                            {common.registerNotice?.privacy}{" "}
+                            <Link href="/privacy" className="underline">{common.footer?.legal?.privacy}</Link>.
+                        </p>
                     </div>
                 </form>
             </Form>

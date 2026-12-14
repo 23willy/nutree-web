@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES } from "@/features/auth/auth.constants";
+import { AUTH_COOKIE, ONBOARDING_COOKIE, PROTECTED_ROUTES, ONBOARDING_ROUTES, AUTH_ROUTES, LEGAL_COOKIE, LEGAL_VERSION } from "@/features/auth/auth.constants";
+import { AUTH_COOKIE_OPTIONS, createSessionAccount } from "@/features/auth/appwrite.server";
 import { LOCALE_META, preferredLanguage } from "@/locales/registry";
 import providers from "@/features/llm/providers.json";
 
@@ -69,7 +70,16 @@ function redirectWithNext(request: NextRequest, pathname: string, next: string):
     return NextResponse.redirect(url);
 }
 
-export function proxy(request: NextRequest) {
+async function acceptedLegalVersion(secret: string): Promise<string> {
+    try {
+        const user = await createSessionAccount(secret).get();
+        return user.prefs.legalVersion ?? "";
+    } catch {
+        return "";
+    }
+}
+
+export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     if (languageInPath(pathname)) {
@@ -80,6 +90,7 @@ export function proxy(request: NextRequest) {
 
     const session = request.cookies.get(AUTH_COOKIE);
     const onboardingComplete = request.cookies.get(ONBOARDING_COOKIE)?.value === "true";
+    const legalAccepted = request.cookies.get(LEGAL_COOKIE)?.value === LEGAL_VERSION;
 
     const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
     const isOnboardingRoute = ONBOARDING_ROUTES.some(route => pathname.startsWith(route));
@@ -111,6 +122,23 @@ export function proxy(request: NextRequest) {
     // logged in, onboarding not done, tries to access dashboard → onboarding
     if (isProtectedRoute && session && !onboardingComplete) {
         return redirectWithNext(request, "/onboarding", pathname + request.nextUrl.search);
+    }
+
+    // logged in, new terms not accepted yet → legal update
+    if (isProtectedRoute && session && !legalAccepted) {
+        const acceptedVersion = await acceptedLegalVersion(session.value);
+        let response = redirectWithNext(request, "/legal-update", pathname + request.nextUrl.search);
+
+        if (acceptedVersion === LEGAL_VERSION) {
+            response = NextResponse.redirect(request.nextUrl);
+        }
+        response.cookies.set(LEGAL_COOKIE, acceptedVersion, AUTH_COOKIE_OPTIONS);
+        return response;
+    }
+
+    // legal update page only for logged in users who still have to accept
+    if (pathname.startsWith("/legal-update") && (!session || legalAccepted)) {
+        return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 
     // logged in, tries to access auth route → dashboard or onboarding

@@ -32,6 +32,14 @@
     "terms": "By creating an account, you agree to the",
     "privacy": "How we handle your data:"
   },
+  "legalUpdate": {
+    "title": "Updates",
+    "subtitle": "Before you continue",
+    "terms": "Please read and accept the updated",
+    "privacy": "Please note our updated",
+    "accept": "Accept and continue",
+    "gotIt": "Got it"
+  },
   "contact": {
     "title": "Contact",
     "subtitle": "Questions, feedback or a problem? Write to us, we answer by email.",

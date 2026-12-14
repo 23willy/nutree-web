@@ -32,6 +32,14 @@
     "terms": "Mit deiner Registrierung akzeptierst du die",
     "privacy": "Wie wir deine Daten verarbeiten:"
   },
+  "legalUpdate": {
+    "title": "Änderungen",
+    "subtitle": "Bevor es weitergeht",
+    "terms": "Bitte lies und akzeptiere die aktualisierten",
+    "privacy": "Bitte beachte die Änderungen im",
+    "accept": "Zustimmen und weiter",
+    "gotIt": "Verstanden"
+  },
   "contact": {
     "title": "Kontakt",
     "subtitle": "Fragen, Feedback oder ein Problem? Schreib uns, wir antworten per E-Mail.",

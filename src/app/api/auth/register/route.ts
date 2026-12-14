@@ -14,7 +14,7 @@ import { registerSchema } from "@/features/auth/auth.schemas";
 import { toSessionUser } from "@/features/auth/session.server";
 import { getClientIp } from "@/features/auth/utils/getClientIp";
 import { rateLimit } from "@/features/auth/utils/rateLimit";
-import { ONBOARDING_COOKIE } from "@/features/auth/auth.constants";
+import { ONBOARDING_COOKIE, LEGAL_COOKIE, LEGAL_VERSION } from "@/features/auth/auth.constants";
 
 // rate limiting - constants
 const REGISTER_IP_LIMIT = 5;
@@ -52,11 +52,20 @@ export async function POST(request: NextRequest) {
         await account.create(ID.unique(), email, password);
 
         const session = await account.createEmailPasswordSession(email, password);
-        const user = await createSessionAccount(session.secret).get();
+        const sessionAccount = createSessionAccount(session.secret);
+        const user = await sessionAccount.get();
 
         const response = NextResponse.json(toSessionUser(user));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
         response.cookies.delete(ONBOARDING_COOKIE);
+
+        try {
+            await sessionAccount.updatePrefs({ legalVersion: LEGAL_VERSION, legalAcceptedAt: new Date().toISOString() });
+            response.cookies.set(LEGAL_COOKIE, LEGAL_VERSION, AUTH_COOKIE_OPTIONS);
+        } catch (error) {
+            console.warn("[auth/register] Failed to save legal acceptance:", error);
+        }
+
         return response;
     } catch (error) {
         if (error instanceof AppwriteException) {

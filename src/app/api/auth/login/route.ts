@@ -11,6 +11,7 @@ import {
 } from "@/features/auth/appwrite.server";
 
 import { loginSchema } from "@/features/auth/auth.schemas";
+import { LEGAL_COOKIE } from "@/features/auth/auth.constants";
 import { toSessionUser } from "@/features/auth/session.server";
 import { getClientIp } from "@/features/auth/utils/getClientIp";
 import { rateLimit, clearRateLimit } from "@/features/auth/utils/rateLimit";
@@ -63,6 +64,9 @@ export async function POST(request: NextRequest) {
 
         const response = NextResponse.json(toSessionUser(user));
         response.cookies.set(AUTH_COOKIE, session.secret, AUTH_COOKIE_OPTIONS);
+
+        response.cookies.delete(LEGAL_COOKIE);
+
         return response;
 
     } catch (error) {
