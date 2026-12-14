@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 
 import { serverEnv } from "@/features/auth/env.server";
-import { notifyAccessChanged } from "@/features/board/collaboration.server";
+import { notifyAccessChanged, setAccess } from "@/features/board/collaboration.server";
 import { deleteBoard, listBoardsForUser } from "@/features/board/server/boards.server";
 import { deleteInvitesOf } from "@/features/board/server/invites.server";
 import { removeMember } from "@/features/board/server/membership.server";
@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
         if (board.role === "owner") {
             await deleteBoard(board.id);
         } else {
+            await setAccess(board.id, user.$id, null);
             await removeMember(board.id, user.$id);
             await notifyAccessChanged(board.id, user.$id);
         }

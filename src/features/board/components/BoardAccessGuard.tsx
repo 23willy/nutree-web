@@ -55,7 +55,7 @@ export function BoardAccessGuard({ boardId, role }: Props) {
             }
 
         } catch (error) {
-            if (error instanceof Error && (error.message === "board.notFound" || error.message === "board.forbidden")) {
+            if (error instanceof Error && (error.message === "board.notFound" || error.message === "board.forbidden" || error.message === "auth.unknown")) {
                 leave();
             }
         }
