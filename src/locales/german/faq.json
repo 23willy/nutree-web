@@ -37,7 +37,7 @@
               "Gehe zu https://aistudio.google.com",
               "Melde dich mit deinem Google-Konto an",
               "Klicke auf \"Get API key\" → \"Create API key\"",
-              "Kopiere den Schlüssel und füge ihn in den nutree-Einstellungen unter KI ein"
+              "Kopiere den API-Key und füge ihn in den nutree-Einstellungen unter KI ein"
             ]
           },
           "openRouter": {
@@ -45,18 +45,18 @@
               "Gehe zu https://openrouter.ai/keys",
               "Melde dich an oder erstelle ein Konto",
               "Klicke auf \"Create Key\", benenne ihn und bestätige",
-              "Kopiere den Schlüssel und füge ihn in den nutree-Einstellungen unter KI ein"
+              "Kopiere den API-Key und füge ihn in den nutree-Einstellungen unter KI ein"
             ]
           }
         }
       },
       "what-is-byok": {
         "question": "Was ist BYOK?",
-        "answer": "BYOK steht für 'Bring Your Own Key'. Anstatt deine Anfragen über die Infrastruktur von nutree zu leiten, verbindest du dich direkt mit deinem KI-Anbieter über deinen eigenen API-Schlüssel. Das bedeutet: Du kontrollierst die Kosten, das Modell und die Daten — nutree ist nur die Oberfläche."
+        "answer": "BYOK steht für 'Bring Your Own Key'. Anstatt deine Anfragen über die Infrastruktur von nutree zu leiten, verbindest du dich direkt mit deinem KI-Anbieter über deinen eigenen API-Key. Das bedeutet: Du kontrollierst die Kosten, das Modell und die Daten — nutree ist nur die Oberfläche."
       },
       "can-i-trust-ai": {
         "question": "Sind meine Daten beim Einsatz von KI sicher?",
-        "answer": "Ja. Dein API-Schlüssel wird ausschließlich in deinem Browser gespeichert, und deine Anfragen gehen direkt an deinen KI-Anbieter — nutree sieht oder protokolliert den Inhalt deiner Unterhaltungen niemals. Du kannst deinen Schlüssel jederzeit in den Einstellungen löschen."
+        "answer": "Ja. Dein API-Key wird ausschließlich in deinem Browser gespeichert, und deine Anfragen gehen direkt an deinen KI-Anbieter — nutree sieht oder protokolliert den Inhalt deiner Unterhaltungen niemals. Du kannst deinen API-Key jederzeit in den Einstellungen löschen."
       },
       "what-data-is-stored": {
         "question": "Welche Daten werden gespeichert?",

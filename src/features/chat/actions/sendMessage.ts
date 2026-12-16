@@ -7,7 +7,7 @@ import {Locale} from "@/locales/registry";
 import {ProviderConfig, PROVIDERS} from "@/features/llm/llmClient";
 import {LLMProvider} from "@/features/llm/types/providers";
 
-type APIKeys = Partial<Record<LLMProvider, string>>;
+export type APIKeys = Partial<Record<LLMProvider, string>>;
 
 export function connectedProviders(apiKeys: APIKeys): ProviderConfig[] {
     return PROVIDERS.filter((provider) => apiKeys[provider.id]);

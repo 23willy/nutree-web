@@ -88,9 +88,9 @@
           "title": "KI-Assistent",
           "body": [
             [
-              "**Daten:** Ihre Nachrichten sowie aus Ihrem Profil Ihr Name, Gewichtsziel, Ihre Ernährungsweise, Lebensmittelvorlieben und Ernährungsziele; Ihr API-Schlüssel.",
+              "**Daten:** Ihre Nachrichten und Ihr API-Schlüssel; nur bei aktivierter Personalisierung zusätzlich aus Ihrem Profil Gewichtsziel, Ernährungsziele, Ernährungsweise, Lebensmittelvorlieben, Portionenzahl und Wochenbudget. Name, E-Mail-Adresse, Alter, Geschlecht, Gewicht, Größe und Aktivitätsniveau werden nicht übermittelt.",
               "**Zweck:** Beantwortung Ihrer Anfragen und Erstellung von Rezepten.",
-              "**Rechtsgrundlage:** Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO.",
+              "**Rechtsgrundlage:** für Ihre Nachrichten Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO; für die Profildaten Ihre Einwilligung, Art. 6 Abs. 1 lit. a DSGVO und, soweit sie Rückschlüsse auf Ihre Gesundheit zulassen, Art. 9 Abs. 2 lit. a DSGVO. Die Personalisierung ist standardmäßig deaktiviert; Sie können sie im Chat oder in den Einstellungen jederzeit mit Wirkung für die Zukunft deaktivieren.",
               "**Übermittlung:** Ihr Browser sendet Anfragen mit Ihrem eigenen API-Schlüssel unmittelbar an den von Ihnen gewählten KI-Anbieter (Google Gemini oder OpenRouter). nutree erhält, speichert und protokolliert die Inhalte Ihrer Unterhaltungen nicht. Für die Verarbeitung durch den Anbieter gilt dessen Datenschutzerklärung; bei kostenlosen Tarifen kann Google Inhalte zur Verbesserung seiner Produkte verwenden.",
               "**Speicherort:** Ihr API-Schlüssel wird ausschließlich auf Ihrem Endgerät gespeichert."
             ]

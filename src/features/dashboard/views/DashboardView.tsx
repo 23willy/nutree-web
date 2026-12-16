@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/fluid-button";
 import { Input } from "@/components/ui/input";
 import { Footer } from "@/components/nav/Footer";
 import { Header } from "@/components/nav/Header";
-import { useMounted } from "@/hooks/useMounted";
 import { fontWeights } from "@/lib/font-weight";
 import { typeClass } from "@/lib/type-scale";
 import { boardErrorKey, createBoard, deleteBoard, useBoards } from "@/features/board/hooks/useBoards";
@@ -33,6 +32,7 @@ import { flattenOffers, type FlatOffer } from "@/features/offer/offers";
 import { SUPERMARKET_BRANDS } from "@/features/map/types/supermarket";
 import offersData from "@/features/offer/offers.json";
 import { useLocale, useTranslation } from "@/features/settings/hooks/useTranslation";
+import { useGreeting } from "@/features/user/hooks/useGreeting";
 import { LOCALE_META } from "@/locales/registry";
 import breakfast from "@/assets/not-found/pexels-amine-kubranur-cakiroglu.jpg";
 import meadow from "@/assets/not-found/pexels-yunustug.jpg";
@@ -101,34 +101,16 @@ function once(action: () => void): () => void {
     };
 }
 
-// returns the greeting key for the given hour of the day
-function partOfDay(hour: number): "morning" | "afternoon" | "evening" {
-    if (hour >= 5 && hour < 12) {
-        return "morning";
-    }
-    if (hour >= 12 && hour < 18) {
-        return "afternoon";
-    }
-    return "evening";
-}
-
 // the greeting above the desk: a time-of-day hello with the first name, and today's date
 function DeskGreeting({ name }: { name: string }) {
-    const { t } = useTranslation("dashboard");
     const locale = useLocale();
-    const mounted = useMounted();
-    const firstName = name.trim().split(/\s+/)[0];
+    const greeting = useGreeting(name);
 
-    if (!mounted) {
+    if (greeting === null) {
         return <div className="mb-2 h-[54px]"></div>;
     }
 
-    const now = new Date();
-    let greeting = t("greeting." + partOfDay(now.getHours()));
-    if (firstName) {
-        greeting = t("greeting.named", { greeting, name: firstName });
-    }
-    const date = new Intl.DateTimeFormat(LOCALE_META[locale].tag, { weekday: "long", day: "numeric", month: "long" }).format(now);
+    const date = new Intl.DateTimeFormat(LOCALE_META[locale].tag, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
     return (
         <div className="mb-2 flex h-[54px] flex-col items-center gap-1 text-center">

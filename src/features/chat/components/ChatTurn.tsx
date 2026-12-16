@@ -5,7 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {Banner, BannerAction, BannerActions, BannerTitle} from "@/components/ui/banner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChatMessage, selectActiveChat, useChatStore } from "@/features/chat/stores/ChatStore";
+import { ChatErrorCode, ChatMessage, selectActiveChat, useChatStore } from "@/features/chat/stores/ChatStore";
+import { useAPIKeyStore } from "@/features/llm/stores/APIKeyStore";
+import { LLMModel } from "@/features/llm/types/providers";
+import { nextModel } from "@/features/chat/components/ModelSelect";
+import { CircleAlert } from "lucide-react";
+import { type IconComponentProps } from "@/lib/icon-context";
 import { findModel } from "@/features/llm/llmClient";
 import { useModelStatsStore } from "@/features/llm/stores/ModelStatsStore";
 import { RecipeCard } from "@/features/chat/components/RecipeCard";
@@ -24,8 +29,24 @@ type ChatTurnProps = {
     pending: boolean;
     onAsk: (value: string) => void;
     onEdit: (text: string) => void;
-    onRetry: (messageId: string) => void;
+    onRetry: (messageId: string, modelId?: string) => void;
 };
+
+const SWITCH_MODEL_ERRORS: ChatErrorCode[] = ["limit", "empty", "looped"];
+
+function MutedAlertIcon(props: IconComponentProps) {
+    return <CircleAlert {...props} className="text-muted-foreground"></CircleAlert>;
+}
+
+function useOtherModel(message: ChatMessage): LLMModel | null {
+    const apiKeys = useAPIKeyStore((state) => state.apiKeys);
+    const scores = useModelStatsStore((state) => state.scores);
+
+    if (!message.error || !message.modelId || !SWITCH_MODEL_ERRORS.includes(message.error)) {
+        return null;
+    }
+    return nextModel(message.modelId, apiKeys, scores);
+}
 
 const THOUGHT_INTERVAL = 2000;
 
@@ -94,16 +115,24 @@ export function ChatTurn({ message, pending, onAsk, onEdit, onRetry }: ChatTurnP
     const { t } = useTranslation("chat");
     const openSettings = useSettingsStore((state) => state.setSettingsDialogOpened);
     const name = useUserStore((state) => state.name);
+    const otherModel = useOtherModel(message);
 
     if (message.error) {
         return (
-            <Banner status="error">
+            <Banner status="error" icon={MutedAlertIcon}>
                 <BannerTitle>{t("errors." + message.error)}</BannerTitle>
                 <BannerActions>
                     {message.error === "badKey" && (
-                        <BannerAction variant="primary" onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
+                        <BannerAction variant="primary" className="[--foreground:var(--surface-2)] [--background:var(--secondary-foreground)] shadow-[0_0_0_1px_var(--border)]" onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
                     )}
-                    <BannerAction onClick={() => onRetry(message.id)}>{t("actions.retry")}</BannerAction>
+                    {otherModel && (
+                        <BannerAction variant="primary" className="[--foreground:var(--surface-2)] [--background:var(--secondary-foreground)] shadow-[0_0_0_1px_var(--border)]" onClick={() => onRetry(message.id, otherModel.id)}>
+                            {t("actions.retryWith", { model: otherModel.label })}
+                        </BannerAction>
+                    )}
+                    <BannerAction variant={otherModel || message.error === "badKey" ? "ghost" : "secondary"} onClick={() => onRetry(message.id)}>
+                        {t("actions.retry")}
+                    </BannerAction>
                 </BannerActions>
             </Banner>
         );

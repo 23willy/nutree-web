@@ -72,7 +72,7 @@
       },
       "where-is-data-stored": {
         "question": "Where is my data stored?",
-        "answer": "Preferences are stored in your browser's localStorage. Your authentification data, so your email, profile name (optional, only when set) and password, is stored on the Appwrite Network. Cloudflare stores telemetry data. Appwrite and Cloudflare are US companies. Your account data is either stored locally in your browser or on our infrastructure in Frankfurt, Germany. No data beyond that is ever sold or shared with third parties."
+        "answer": "Preferences are stored in your browser's localStorage. Your authentification data, so your email, profile name (optional, only when set) and password, is stored on the Appwrite Network. Cloudflare stores telemetry data. Appwrite and Cloudflare are US companies. Your account data is either stored locally in your browser or on our infrastructure in Offenbach am Main, Germany. No data beyond that is ever sold or shared with third parties."
       }
     },
     "footer": {

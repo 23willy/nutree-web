@@ -88,9 +88,9 @@
           "title": "AI assistant",
           "body": [
             [
-              "**Data:** your messages and, from your profile, your name, weight goal, diet, food preferences and nutrition goals; your API key.",
+              "**Data:** your messages and your API key; only if personalisation is on, also from your profile your weight goal, nutrition goals, diet, food preferences, number of servings and weekly budget. Your name, email address, age, gender, weight, height and activity level are not sent.",
               "**Purpose:** answering your requests and generating recipes.",
-              "**Legal basis:** performance of a contract, Art. 6(1)(b) GDPR.",
+              "**Legal basis:** for your messages, performance of a contract, Art. 6(1)(b) GDPR; for the profile data, your consent, Art. 6(1)(a) GDPR and, where they allow conclusions about your health, Art. 9(2)(a) GDPR. Personalisation is off by default; you can switch it off again at any time in the chat or in the settings, with effect for the future.",
               "**Transmission:** your browser sends requests directly to the AI provider you selected (Google Gemini or OpenRouter), using your own API key. nutree does not receive, store or log the content of your conversations. The provider's own privacy policy applies to its processing; with free plans, Google may use content to improve its products.",
               "**Storage location:** your API key is stored exclusively on your device."
             ]

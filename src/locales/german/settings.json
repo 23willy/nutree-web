@@ -56,7 +56,7 @@
     },
     "serverSync": {
       "title": "Server-Synchronisierung",
-      "description": "Deine Daten werden auf unseren Servern in Frankfurt gespeichert — ISAE-, ISO- und TÜV-zertifiziert, betrieben mit erneuerbarer Energie und unterliegen deutschem und europäischem Recht.",
+      "description": "Deine Daten werden auf unseren Servern in Offenbach am Main gespeichert — ISAE-, ISO- und TÜV-zertifiziert, betrieben mit erneuerbarer Energie und unterliegen deutschem und europäischem Recht.",
       "descriptionStorageOff": "Synchronisiere deine Daten geräteübergreifend über unsere gesicherten Server.",
       "disabledHint": "Benötigt Zugriff auf lokalen Speicher"
     },

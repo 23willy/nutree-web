@@ -18,11 +18,5 @@
     "clickToOpen": "Zum Öffnen klicken"
   },
   "ownerYou": "Du",
-  "greeting": {
-    "morning": "Guten Morgen",
-    "afternoon": "Guten Tag",
-    "evening": "Guten Abend",
-    "named": "{greeting}, {name}"
-  },
   "card": { "close": "Schließen", "invite": "Einladung senden", "share": "Rezept teilen" }
 }

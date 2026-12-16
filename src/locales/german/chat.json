@@ -1,20 +1,21 @@
 {
   "emptyState": {
-    "heading": "Wie kann ich dir heute behilflich sein?",
     "subtitle": "Nutze einen Befehl oder stelle eine Frage",
-    "disclaimer": "Der Assistent ist eine KI und kann Fehler machen. Für medizinische Ratschläge wende dich bitte an einen Experten. Deine Profilangaben gehen mit jeder Anfrage an deinen KI-Anbieter. Abschalten unter Einstellungen → Datenschutz."
+    "disclaimer": "Der Assistent ist eine KI und kann Fehler machen. Für medizinische Ratschläge wende dich bitte an einen Experten."
   },
   "input": {
     "placeholder": "Frag nach Ernährung, Mahlzeiten, Rezepten…"
   },
   "chat": {
     "botName": "Assistent",
-    "thinking": "Der Assistent denkt nach...",
+    "thinking": "Der Assistent denkt nach…",
     "thinkingLines": [
       "Plündere deinen Kühlschrank…",
       "Durchwühle das Gewürzregal…",
       "Heize den Ofen vor…",
-      "Zähle Erbsen…"
+      "Zähle Erbsen…",
+      "Denke nach…",
+      "Zerbreche mir den Kopf…"
     ],
     "thoughtWords": {
       "common": ["ich", "und", "der", "die", "das", "den", "dem", "ist", "nicht", "mit", "für", "ein", "eine", "wir", "soll", "muss", "auch", "zu"],
@@ -33,7 +34,15 @@
     "copied": "Kopiert",
     "edit": "Bearbeiten",
     "retry": "Erneut versuchen",
+    "retryWith": "Mit {model} versuchen",
+    "commands": "Befehle",
     "openSettings": "Einstellungen öffnen"
+  },
+  "profile": {
+    "sharesWith": "Teilt dein Profil mit: {provider}",
+    "details": "Was genau geteilt wird",
+    "on": "Personalisierung an",
+    "off": "Personalisierung aus"
   },
   "errors": {
     "badKey": "Dein API-Key wurde abgelehnt. Prüfe ihn in den Einstellungen.",
@@ -129,9 +138,9 @@
     "ask": "Gib mir das Rezept für {name}."
   },
   "commands": {
-    "macros":   { "label": "Makros",         "paramHint": "[Gericht oder Zutaten]",  "prompt": "Berechne Kalorien und Makros für {input}." },
-    "mealplan": { "label": "Mahlzeitenplan", "paramHint": "[Tage] [Präferenz]",      "prompt": "Erstelle mir einen Mahlzeitenplan: {input}" },
-    "recipe":   { "label": "Rezept",         "paramHint": "[Gericht oder Zutaten]",  "prompt": "Gib mir ein Rezept für {input}." },
-    "leftovers":{ "label": "Reste",          "paramHint": "[Zutaten, die du hast]",  "prompt": "Was kann ich mit diesen Zutaten kochen: {input}?" }
+    "macros":   { "label": "Kalorien und Makros einer Mahlzeit",  "paramHint": "Nenne ein Gericht oder seine Zutaten",  "prompt": "Berechne Kalorien und Makros für {input}." },
+    "mealplan": { "label": "Ein Mahlzeitenplan für die nächsten Tage", "paramHint": "Gib Anzahl der Tage und Wünsche an", "prompt": "Erstelle mir einen Mahlzeitenplan: {input}" },
+    "recipe":   { "label": "Ein Rezept für ein Gericht",          "paramHint": "Nenne ein Gericht oder Zutaten",        "prompt": "Gib mir ein Rezept für {input}." },
+    "leftovers":{ "label": "Ideen für das, was du noch hast",     "paramHint": "Zähle die Zutaten auf, die du hast",    "prompt": "Was kann ich mit diesen Zutaten kochen: {input}?" }
   }
 }

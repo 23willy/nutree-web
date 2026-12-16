@@ -88,7 +88,7 @@ export const useSettingsStore = create<SettingsStoreState>()(
             allowAnalytics: false,
             allowLocalStorage: false,
             allowServerSync: false,
-            allowPersonalizedAnswers: true,
+            allowPersonalizedAnswers: false,
 
             setSelectedLanguage: (language) => {
                 if ( language === "Default" ) {

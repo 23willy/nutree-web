@@ -7,7 +7,6 @@ import { fieldTouchClass } from "@/lib/size-context";
 import { fontWeights } from "@/lib/font-weight";
 import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
-import { useTouchPrimary } from "@/hooks/use-touch-primary";
 import { ChatIngredient, ChatRecipe } from "@/features/chat/chat.schemas";
 import { useTranslation } from "@/features/settings/hooks/useTranslation";
 import { useRecipeStore } from "@/features/recipe/stores/RecipeStore";
@@ -53,7 +52,6 @@ export function formatAmount({ amount, unit }: ChatIngredient, units: UnitLabels
 
 function SaveButton({ saved, onToggle }: { saved: boolean; onToggle: () => void }) {
     const { t } = useTranslation("chat");
-    const touch = useTouchPrimary();
 
     return (
         <button
@@ -61,10 +59,7 @@ function SaveButton({ saved, onToggle }: { saved: boolean; onToggle: () => void 
             aria-label={saved ? t("recipe.unsave") : t("recipe.save")}
             aria-pressed={saved}
             onClick={onToggle}
-            className={cn(
-                "grid size-7 place-items-center rounded-md text-muted-foreground transition-opacity duration-80 hover:bg-hover hover:text-foreground",
-                !saved && !touch && "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
-            )}
+            className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors duration-80 hover:bg-hover hover:text-foreground"
         >
             <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -163,7 +158,7 @@ export function RecipeCard({ recipe, messageId, onSave }: { recipe: ChatRecipe; 
     }
 
     return (
-        <div className={cn("group/card rounded-xl p-4", surfaceClasses(2, 2))}>
+        <div className={cn("rounded-xl p-4", surfaceClasses(2, 2))}>
             <div className="-mx-2 flex items-center justify-between gap-3 border-b border-dashed border-active px-2 pb-3">
                 <input
                     value={name}

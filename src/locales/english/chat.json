@@ -1,21 +1,21 @@
 {
   "emptyState": {
-    "heading": "How can I help you today?",
     "subtitle": "Type a command or ask a question",
-    "disclaimer": "The assistant is an AI and may make mistakes. For medical advice, consult a professional. Your profile details are sent to your AI provider with every request. Turn this off under Settings → Privacy."
+    "disclaimer": "The assistant is an AI and may make mistakes. For medical advice, consult a professional."
   },
   "input": {
     "placeholder": "Ask about nutrition, meals, recipes…"
   },
   "chat": {
     "botName": "Assistant",
-    "thinking": "The assistant is thinking...",
+    "thinking": "The assistant is thinking…",
     "thinkingLines": [
       "An apple a day…",
       "Spilling the beans…",
-      "Food for thought…",
       "Taking it with a grain of salt…",
-      "Going bananas…"
+      "Going bananas…",
+      "Thinking…",
+      "Pondering…"
     ],
     "thoughtWords": {
       "common": ["the", "and", "is", "are", "to", "of", "that", "it", "for", "with", "this", "i", "we", "should", "need", "let"],
@@ -34,7 +34,15 @@
     "copied": "Copied",
     "edit": "Edit",
     "retry": "Retry",
+    "retryWith": "Retry with {model}",
+    "commands": "Commands",
     "openSettings": "Open settings"
+  },
+  "profile": {
+    "sharesWith": "Shares your profile with: {provider}",
+    "details": "What exactly is shared",
+    "on": "Personalisation on",
+    "off": "Personalisation off"
   },
   "errors": {
     "badKey": "Your API key was rejected. Check it in Settings.",
@@ -130,9 +138,9 @@
     "ask": "Give me the recipe for {name}."
   },
   "commands": {
-    "macros":   { "label": "Macros",    "paramHint": "[meal or ingredients]",   "prompt": "Calculate the calories and macros for {input}." },
-    "mealplan": { "label": "Meal Plan", "paramHint": "[days] [preference]",     "prompt": "Make me a meal plan: {input}" },
-    "recipe":   { "label": "Recipe",    "paramHint": "[dish or ingredients]",   "prompt": "Give me a recipe for {input}." },
-    "leftovers":{ "label": "Leftovers", "paramHint": "[ingredients you have]",  "prompt": "What can I cook with these ingredients: {input}?" }
+    "macros":   { "label": "Calories and macros for a meal",   "paramHint": "Name a meal or list its ingredients",  "prompt": "Calculate the calories and macros for {input}." },
+    "mealplan": { "label": "A meal plan for the coming days",  "paramHint": "Add how many days and any wishes",     "prompt": "Make me a meal plan: {input}" },
+    "recipe":   { "label": "A recipe for a dish",              "paramHint": "Name a dish or list ingredients",      "prompt": "Give me a recipe for {input}." },
+    "leftovers":{ "label": "Ideas for what you already have",  "paramHint": "List the ingredients you have",        "prompt": "What can I cook with these ingredients: {input}?" }
   }
 }

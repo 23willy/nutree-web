@@ -31,6 +31,6 @@ export function clearOnboardingCompleteCookie(): void {
 }
 
 export const LEGAL_COOKIE = "legal_accepted";
-export const TERMS_VERSION = "2026-12-11";
-export const PRIVACY_VERSION = "2026-12-11";
+export const TERMS_VERSION = "2026-12-15";
+export const PRIVACY_VERSION = "2026-12-15";
 export const LEGAL_VERSION = TERMS_VERSION + "." + PRIVACY_VERSION;

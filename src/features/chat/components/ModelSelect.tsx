@@ -7,7 +7,7 @@ import {Skeleton} from "@/components/ui/skeleton";
 import {useAPIKeyStore} from "@/features/llm/stores/APIKeyStore";
 import {labelOf, ModelLabel, scoreOf, useModelStatsStore} from "@/features/llm/stores/ModelStatsStore";
 import {LLMModel} from "@/features/llm/types/providers";
-import {connectedProviders, pickModel} from "@/features/chat/actions/sendMessage";
+import {APIKeys, connectedProviders, pickModel} from "@/features/chat/actions/sendMessage";
 
 type ModelSelectProps = {
     modelId: string | null;
@@ -34,6 +34,20 @@ function partsOf(models: LLMModel[], scores: Record<string, number>): ModelPart[
         }
     }
     return parts;
+}
+
+// returns the first other model in the picker's order, recommended ones first
+export function nextModel(modelId: string, apiKeys: APIKeys, scores: Record<string, number>): LLMModel | null {
+    for (const provider of connectedProviders(apiKeys)) {
+        for (const part of partsOf(provider.models, scores)) {
+            const other = part.models.find((model) => model.id !== modelId);
+
+            if (other) {
+                return other;
+            }
+        }
+    }
+    return null;
 }
 
 type ModelRowProps = {

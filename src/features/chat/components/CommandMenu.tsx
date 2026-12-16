@@ -75,7 +75,7 @@ export function CommandMenu({ draft, onPick, children }: CommandMenuProps) {
             )}
             {current && (
                 <p className={cn(typeClass("caption"), "px-3 text-muted-foreground")}>
-                    {t("commands." + current.name + ".label") + " " + t("commands." + current.name + ".paramHint")}
+                    {t("commands." + current.name + ".paramHint")}
                 </p>
             )}
             {children}
@@ -109,7 +109,7 @@ function CommandRow({ index, name, active, registerItem, onPick }: CommandRowPro
                   {"/" + name}
               </span>
             <span className={cn(typeClass("caption"), "text-muted-foreground")}>
-                  {t("commands." + name + ".label") + " " + t("commands." + name + ".paramHint")}
+                  {t("commands." + name + ".label")}
               </span>
         </div>
     );

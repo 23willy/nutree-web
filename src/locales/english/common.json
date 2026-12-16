@@ -68,5 +68,11 @@
     "yourData": "Your data",
     "menu": "Account menu",
     "navigation": "Navigation menu"
+  },
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "named": "{greeting}, {name}"
   }
 }
