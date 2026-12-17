@@ -12,11 +12,12 @@ offers
 
 nutrition chat
 
-
-https://github.com/user-attachments/assets/781af76d-e1e7-441a-836e-3cf11a4d12f4
+<img width="1384" height="1080" alt="Generic PnP Monitor (Area) 2026-12-17 01 30 PM" src="https://github.com/user-attachments/assets/904cb5e1-25ec-4e6d-bf31-5ac841c3f6bf" />
 
 
 recipes
+
+<img width="1836" height="1080" alt="Generic PnP Monitor (Area) 2026-12-17 01 45 PM (1)" src="https://github.com/user-attachments/assets/0160ed62-f0cf-4981-b6e9-949926c68ac7" />
 
 
 ## setup
