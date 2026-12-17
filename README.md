@@ -25,12 +25,33 @@ your daily life companion for finding the best offers in your city, ..., and sha
 
 
 ## setup
-1. requirements
+### requirements
 - Node.js 24.x, npm 11
 - Appwrite 2.6.x (self-hosted or cloud)
 - Hocuspocus (recommended) or Liveblocks -> NEXT_PUBLIC_COLLABORATION=hocuspocus|liveblocks
 
-2. Appwrite
+### installation
+
+```bash
+git clone https://github.com/23willy/nutree-web.git
+cd nutree-web
+npm ci
+cp .env.example .env
+```
+
+fill in `.env`, then start the app:
+
+```bash
+npm run dev
+```
+
+only with Hocuspocus:
+
+```bash
+npm run collaboration
+```
+
+### appwrite
 - add the app as webapp under <console-url>/projects/<project-id>/apps
 - select email/password and JWT under <console-url>/projects/<project-id>/auth/settings
 - SMTP
@@ -61,28 +82,7 @@ your daily life companion for finding the best offers in your city, ..., and sha
 - unique indexes: board_members boardId + userId, board_invites boardId + email
 - indexes: boards.ownerId, board_members.boardId/userId, board_invites.boardId/email
 
-3. installation
-
-```bash
-git clone https://github.com/23willy/nutree-web.git
-cd nutree-web
-npm ci
-cp .env.example .env
-```
-
-fill in `.env`, then start the app:
-
-```bash
-npm run dev
-```
-
-only with Hocuspocus:
-
-```bash
-npm run collaboration
-```
-
-4. tests
+### tests
 
 ```bash
 npm test
@@ -95,7 +95,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-5. content pages
+### content pages
 - local: CONTENT_SOURCE=local reads the example text in src/content
 - live: CONTENT_SOURCE=bucket + APPWRITE_CONTENT_BUCKET_ID
 - real text lives in content.private/ (gitignored), same layout as src/content
@@ -103,23 +103,24 @@ npm run test:e2e
 - npm run content:export writes the upload files into content.private/export, upload them to the bucket as they are
 - Coolify: both vars also at build time, the build reads the bucket and fails on a bad file instead of going live
 
-6. locales
+### locales
 Translations live in src/locales/<language>/<namespace>.json, a new language needs a LOCALE_META entry in registry.ts
 Missing keys fall back to English
 Legal pages are stored in a bucket or in their own separate local files
 
 ## architecture
-1. frontend
+### frontend
 - Next.js, Tailwind CSS, shadcn/ui, GSAP, Motion, Tiptap, Yjs, Zustand, Zod, MapLibre, Protomaps, PMTiles
 
-2. backend
+### backend
 - Next.js, Appwrite (self-hosted or cloud), Hocuspocus or Liveblocks, React Email
 
-3. deployment
-- 
+### deployment
+- self-hosted on a single instance
+- bunny.net or Cloudflare proxy recommended
+- hocuspocus is recommended over Liveblocks, runs as its own service
 
-4. security
-UFW, proxied via Cloudflare, tunneled via cloudflared, Cloudflare One access control
+### security
 - sessions: httpOnly secure cookie, rate limiter keys hash session secrets
 - rate limiter in memory: the app runs as a single instance, adjust the in-memory store in src/features/auth/utils/rateLimit.ts for Redis if it ever runs on more than one instance
 
