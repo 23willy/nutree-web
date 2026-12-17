@@ -6,20 +6,20 @@ your daily life companion for finding the best offers in your city, ..., and sha
 > beta: no real store data, offers are mock data and the map only contains a section of Hannover as an example. Everything else is fully functional.
 
 ## key features
-collaborative boards
+### collaborative boards
 
 <img width="1920" height="846" alt="Generic PnP Monitor (Area) 2026-12-17 01 55 PM" src="https://github.com/user-attachments/assets/ab70605e-a966-4d9e-b3fe-99d1357a3570" />
 
-offers
+### offers
 
 <img width="1919" height="848" alt="Screenshot 2026-12-17 140513" src="https://github.com/user-attachments/assets/01fc603a-32dd-4add-994e-e7a5197be14a" />
 
-nutrition chat
+### nutrition chat
 
 <img width="1384" height="1080" alt="Generic PnP Monitor (Area) 2026-12-17 01 30 PM" src="https://github.com/user-attachments/assets/904cb5e1-25ec-4e6d-bf31-5ac841c3f6bf" />
 
 
-recipes
+### recipes
 
 <img width="1836" height="1080" alt="Generic PnP Monitor (Area) 2026-12-17 01 45 PM (1)" src="https://github.com/user-attachments/assets/0160ed62-f0cf-4981-b6e9-949926c68ac7" />
 
@@ -61,17 +61,39 @@ recipes
 - unique indexes: board_members boardId + userId, board_invites boardId + email
 - indexes: boards.ownerId, board_members.boardId/userId, board_invites.boardId/email
 
-3. environment variables
-- cp .env.example .env
-- fill in .env
+3. installation
 
-4. installation
-- npm ci
-- npm run dev
-- npm run collaboration (only with Hocuspocus)
-- npm test
-- npx playwright install chromium (once, before the first e2e run)
-- npm run test:e2e
+```bash
+git clone https://github.com/23willy/nutree-web.git
+cd nutree-web
+npm ci
+cp .env.example .env
+```
+
+fill in `.env`, then start the app:
+
+```bash
+npm run dev
+```
+
+only with Hocuspocus, in a second terminal:
+
+```bash
+npm run collaboration
+```
+
+4. tests
+
+```bash
+npm test
+```
+
+e2e, install chromium once before the first run:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
 
 5. content pages
 - local: CONTENT_SOURCE=local reads the example text in src/content
@@ -105,6 +127,17 @@ UFW, proxied via Cloudflare, tunneled via cloudflared, Cloudflare One access con
 Send as little data as possible to the server
 - server sync as opt-in later
 - ai chat with BYOK via providers, data never goes through our servers, users can decide if they want to pay and how much privacy they want to have
+
+## roadmap
+
+**planned**
+- optional server sync
+- weekly plans with smart calorie, budget and macro targets
+- photo input
+- mobile support
+
+**not planned**
+- data layer for real store offers, the app ships with mock data only
 
 ## license
 
