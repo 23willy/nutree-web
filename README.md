@@ -1,7 +1,7 @@
 # nutree 🌱
 **_Mindful nutrition made easy._**
 
-your daily life companion for finding the best offers in your city, ..., and sharing them with the people closest to you.
+your daily life companion for finding the best recipes, advice and offers in your city and sharing them with the people closest to you.
 
 > beta: no real store data, offers are mock data and the map only contains a section of Hannover as an example. Everything else is fully functional.
 
