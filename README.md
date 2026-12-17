@@ -12,6 +12,10 @@ offers
 
 nutrition chat
 
+
+https://github.com/user-attachments/assets/781af76d-e1e7-441a-836e-3cf11a4d12f4
+
+
 recipes
 
 
