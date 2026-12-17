@@ -110,6 +110,10 @@ export async function runTurn({ input, provider, apiKey, model, locale, systemPr
     } catch (error) {
         store.updateMessage(replyMessage.id, { building: [] });
 
+        if (controller.signal.aborted && event === null && readPartialReply(raw).text === "") {
+            store.updateMessage(replyMessage.id, { error: "stopped" });
+        }
+
         if (!controller.signal.aborted) {
             const code = errorCode(error);
             store.updateMessage(replyMessage.id, { error: code });

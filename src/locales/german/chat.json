@@ -51,7 +51,8 @@
     "empty": "Das Modell hat keine Antwort geschickt. Versuche es erneut oder wähle ein anderes Modell.",
     "blocked": "Das Modell hat die Antwort verweigert. Formuliere es anders oder wähle ein anderes Modell.",
     "tooLong": "Die Antwort wurde zu lang und abgeschnitten. Versuche es erneut oder frag nach weniger.",
-    "looped": "Das Modell schien sich zu wiederholen, daher wurde die Antwort gestoppt. Versuche es erneut oder wähle ein anderes Modell."
+    "looped": "Das Modell schien sich zu wiederholen, daher wurde die Antwort gestoppt. Versuche es erneut oder wähle ein anderes Modell.",
+    "stopped": "Antwort gestoppt."
   },
   "recipe": {
     "servings": "{count} Portionen",

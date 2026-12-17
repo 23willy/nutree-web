@@ -5,7 +5,7 @@ import {createConditionalStorage} from "@/lib/createMemoryStorage";
 import {useSettingsStore} from "@/features/settings/stores/SettingsStore";
 import {STORAGE_KEYS} from "@/lib/storageKeys";
 
-export type ChatErrorCode = "badKey" | "limit" | "other" | "empty" | "blocked" | "tooLong" | "looped";
+export type ChatErrorCode = "badKey" | "limit" | "other" | "empty" | "blocked" | "tooLong" | "looped" | "stopped";
 
 export interface ChatMessage {
     id: string;

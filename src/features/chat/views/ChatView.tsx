@@ -2,7 +2,8 @@
 
 import { Header } from "@/components/nav/Header";
 import { MessageScroller, MessageScrollerContent, MessageScrollerItem } from "@/components/ui/message-scroller";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { spring } from "@/lib/springs";
 import { useLocale, useTranslation } from "@/features/settings/hooks/useTranslation";
 import { selectActiveChat, selectActiveStream, useChatStore } from "@/features/chat/stores/ChatStore";
 import { useRecipeStore } from "@/features/recipe/stores/RecipeStore";
@@ -13,10 +14,10 @@ import { useAPIKeyStore } from "@/features/llm/stores/APIKeyStore";
 import Link from "next/link";
 import { BANNER_BUTTON, ChatTurn, MutedAlertIcon } from "@/features/chat/components/ChatTurn";
 import { Banner, BannerAction, BannerActions, BannerTitle } from "@/components/ui/banner";
-import InputMessage from "@/components/ui/input-message";
+import InputMessage, { QueuedMessage } from "@/components/ui/input-message";
 import { ModelSelect } from "@/features/chat/components/ModelSelect";
 import { useSettingsStore } from "@/features/settings/stores/SettingsStore";
-import { CommandMenu } from "@/features/chat/components/CommandMenu";
+import { BarMenu, CommandMenu, ROW_NOTE } from "@/features/chat/components/CommandMenu";
 import { COMMANDS, CommandName, matchCommands, readCommand } from "@/features/chat/commands";
 import {SidebarInset, SidebarProvider} from "@/components/ui/sidebar";
 import { ChatSidebar, ChatSidebarTrigger } from "@/features/chat/components/ChatSidebar";
@@ -25,12 +26,16 @@ import { useGreeting } from "@/features/user/hooks/useGreeting";
 import { cn } from "@/lib/utils";
 import { typeClass } from "@/lib/type-scale";
 import { Command, Info, UserCheck, UserRoundX } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger } from "@/components/ui/select";
-import { fontWeights } from "@/lib/font-weight";
+import { DropdownSeparator } from "@/components/ui/dropdown";
+import { MenuItem } from "@/components/ui/menu-item";
+import { Button } from "@/components/ui/fluid-button";
 
 const SEND_BUTTON = "[&_div.shrink-0>button]:[--foreground:var(--surface-2)] [&_div.shrink-0>button]:[--background:var(--secondary-foreground)] [&_div.shrink-0>button]:shadow-[0_0_0_1px_var(--border)] [&_div.shrink-0>button]:disabled:opacity-100";
 
-const CHIP = "w-auto min-w-0 [&>span>span]:hidden [&>svg]:hidden";
+const CHIP_IN = {
+    hidden: { opacity: 0, y: 4, filter: "blur(4px)" },
+    shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: spring.fast }
+};
 
 function ProfileSelect({ modelId }: { modelId: string | null }) {
     const { t } = useTranslation("chat");
@@ -41,25 +46,28 @@ function ProfileSelect({ modelId }: { modelId: string | null }) {
     const apiKeys = useAPIKeyStore((state) => state.apiKeys);
     const provider = pickModel(modelId, apiKeys)?.provider.label;
 
+    const chip = (
+        <Button variant="tertiary" size="icon-compact" aria-label={translations.privacy.personalizedAnswers.title}>
+            {on ? <UserCheck></UserCheck> : <UserRoundX></UserRoundX>}
+        </Button>
+    );
+
     return (
-        <Select value={on ? "on" : "off"} onValueChange={(value) => setOn(value === "on")} size="compact">
-            <SelectTrigger icon={on ? UserCheck : UserRoundX} aria-label={translations.privacy.personalizedAnswers.title} className={CHIP}></SelectTrigger>
-            <SelectContent>
-                {provider && (
-                    <>
-                        <div className={cn(typeClass("caption"), "flex items-center gap-1.5 px-1.5 py-1 text-muted-foreground")}>
-                            <span>{t("profile.sharesWith", { provider: provider })}</span>
-                            <Link href="/privacy#data-ai" aria-label={t("profile.details")} title={t("profile.details")} className="grid size-5 place-items-center rounded-md transition-colors duration-80 hover:bg-hover hover:text-foreground">
-                                <Info size={14}></Info>
-                            </Link>
-                        </div>
-                        <SelectSeparator></SelectSeparator>
-                    </>
-                )}
-                <SelectItem index={0} value="on" icon={UserCheck}>{t("profile.on")}</SelectItem>
-                <SelectItem index={1} value="off" icon={UserRoundX}>{t("profile.off")}</SelectItem>
-            </SelectContent>
-        </Select>
+        <BarMenu chip={chip} checkedIndex={on ? 0 : 1}>
+            {provider && (
+                <>
+                    <div className={cn(typeClass("caption"), "flex items-center gap-1.5 px-1.5 py-1 text-muted-foreground")}>
+                        <span>{t("profile.sharesWith", { provider: provider })}</span>
+                        <Link href="/privacy#data-ai" aria-label={t("profile.details")} title={t("profile.details")} className="grid size-5 place-items-center rounded-md transition-colors duration-80 hover:bg-hover hover:text-foreground">
+                            <Info size={14}></Info>
+                        </Link>
+                    </div>
+                    <DropdownSeparator></DropdownSeparator>
+                </>
+            )}
+            <MenuItem index={0} icon={UserCheck} label={t("profile.on")} checked={on} onSelect={() => setOn(true)}></MenuItem>
+            <MenuItem index={1} icon={UserRoundX} label={t("profile.off")} checked={!on} onSelect={() => setOn(false)}></MenuItem>
+        </BarMenu>
     );
 }
 
@@ -68,9 +76,9 @@ function CommandSelect({ onPick, onDone }: { onPick: (name: CommandName) => void
     const { t } = useTranslation("chat");
     const picked = useRef(false);
 
-    function pick(value: string) {
+    function pick(name: CommandName) {
         picked.current = true;
-        onPick(value as CommandName);
+        onPick(name);
     }
 
     function handleFocus() {
@@ -80,18 +88,25 @@ function CommandSelect({ onPick, onDone }: { onPick: (name: CommandName) => void
         }
     }
 
+    const chip = (
+        <Button variant="tertiary" size="icon-compact" aria-label={t("actions.commands")} onFocus={handleFocus}>
+            <Command></Command>
+        </Button>
+    );
+
     return (
-        <Select value="" onValueChange={pick} size="compact">
-            <SelectTrigger icon={Command} placeholder="" aria-label={t("actions.commands")} className={CHIP} onFocus={handleFocus}></SelectTrigger>
-            <SelectContent>
-                {COMMANDS.map((name, index) => (
-                    <SelectItem key={name} index={index} value={name}>
-                        <span style={{ fontVariationSettings: fontWeights.semibold }}>{"/" + name}</span>
-                        <span className="ml-2 text-muted-foreground">{t("commands." + name + ".label")}</span>
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
+        <BarMenu chip={chip}>
+            {COMMANDS.map((name, index) => (
+                <MenuItem
+                    key={name}
+                    index={index}
+                    label={"/" + name}
+                    onSelect={() => pick(name)}
+                    data-note={t("commands." + name + ".label")}
+                    className={ROW_NOTE}
+                ></MenuItem>
+            ))}
+        </BarMenu>
     );
 }
 
@@ -164,6 +179,7 @@ export function ChatView({ name }: { name: string }) {
     const [slashClosed, setSlashClosed] = useState(false);
     const [modelId, setModelId] = useState<string | null>(null);
     const [missingKey, setMissingKey] = useState(false);
+    const [queue, setQueue] = useState<QueuedMessage[]>([]);
 
     const [scrolledUpChatId, setScrolledUpChatId] = useState<string | null>(null);
 
@@ -192,20 +208,15 @@ export function ChatView({ name }: { name: string }) {
         setSlashClosed(false);
     }
 
-    // one menu at a time: pressing a chip closes the "/" list and any other open select
+    // pressing a chip closes the "/" list
     function closeOtherMenus(event: PointerEvent<HTMLDivElement>) {
-        const chip = (event.target as HTMLElement).closest("button[role=combobox]");
+        const chip = (event.target as HTMLElement).closest("button[aria-haspopup=menu]");
         if (!chip) {
             return;
         }
 
         if (matchCommands(draft).length > 0) {
             setSlashClosed(true);
-        }
-
-        const other = composerRef.current?.querySelector("button[role=combobox][aria-expanded=true]");
-        if (other && other !== chip) {
-            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
         }
     }
 
@@ -296,13 +307,18 @@ export function ChatView({ name }: { name: string }) {
                         sendLabel={t("actions.send")}
                         status={streaming ? "streaming" : "idle"}
                         onStop={() => controller?.abort()}
+                        queue={queue}
+                        onQueueChange={setQueue}
                         history={history}
+                        data-chat-bar
                         leftSlot={
-                            <>
-                                <ModelSelect modelId={modelId} onChange={setModelId}></ModelSelect>
-                                <ProfileSelect modelId={modelId}></ProfileSelect>
-                                <CommandSelect onPick={pickCommand} onDone={focusComposer}></CommandSelect>
-                            </>
+                            mounted && (
+                                <motion.div className="flex items-center gap-1.5" variants={CHIP_IN} initial="hidden" animate="shown">
+                                    <ModelSelect modelId={modelId} onChange={setModelId}></ModelSelect>
+                                    <ProfileSelect modelId={modelId}></ProfileSelect>
+                                    <CommandSelect onPick={pickCommand} onDone={focusComposer}></CommandSelect>
+                                </motion.div>
+                            )
                         }
                         className={cn("transition-[box-shadow,color,background-color,backdrop-filter] duration-240", SEND_BUTTON, composerGlass && "bg-surface-2/70 backdrop-blur-xl")}
                     ></InputMessage>

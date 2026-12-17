@@ -51,7 +51,8 @@
     "empty": "The model sent no answer. Try again or pick another model.",
     "blocked": "The model refused to answer this. Rephrase it or pick another model.",
     "tooLong": "The answer got too long and was cut off. Try again or ask for less.",
-    "looped": "The model seemed to repeat itself, so the answer was stopped. Try again or pick another model."
+    "looped": "The model seemed to repeat itself, so the answer was stopped. Try again or pick another model.",
+    "stopped": "Answer stopped."
   },
   "recipe": {
     "servings": "{count} servings",

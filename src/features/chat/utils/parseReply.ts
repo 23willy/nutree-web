@@ -71,10 +71,11 @@ function withoutPieceUnit(text: string): string {
     return text.replace(PIECE_UNIT, "$1 ");
 }
 
-const LOOP = /([\s\S]{1,4})\1{20,}/;
+const LOOP = /([\p{L}\p{N}][\s\S]{0,3})\1{20,}/u;
+const SAME_SIGN_LOOP = /([\s\S])\1{59,}/;
 
 export function hasLoop(text: string): boolean {
-    return LOOP.test(text);
+    return LOOP.test(text) || SAME_SIGN_LOOP.test(text);
 }
 
 // reads the partial reply while reply is still streaming

@@ -1,9 +1,10 @@
 import {Fragment} from "react";
-import {cn} from "@/lib/utils";
+import {ChevronDown} from "lucide-react";
 import {useTranslation} from "@/features/settings/hooks/useTranslation";
-import {Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger} from "@/components/ui/select";
-import {useMounted} from "@/hooks/useMounted";
-import {Skeleton} from "@/components/ui/skeleton";
+import {DropdownLabel} from "@/components/ui/dropdown";
+import {MenuItem} from "@/components/ui/menu-item";
+import {Button} from "@/components/ui/fluid-button";
+import {BarMenu, ROW_NOTE} from "@/features/chat/components/CommandMenu";
 import {useAPIKeyStore} from "@/features/llm/stores/APIKeyStore";
 import {labelOf, ModelLabel, scoreOf, useModelStatsStore} from "@/features/llm/stores/ModelStatsStore";
 import {LLMModel} from "@/features/llm/types/providers";
@@ -55,32 +56,27 @@ type ModelRowProps = {
     index: number;
     score: number;
     selected: boolean;
+    onPick: (modelId: string) => void;
 };
 
-const ROW_SPACE = "pr-5!";
-const CHECK_IN_SCORE_SPOT = "[&>span:last-child]:translate-x-3.5";
-
-// every row keeps the same width; the selected row shows the check where the others show their score
-function ModelRow({ model, index, score, selected }: ModelRowProps) {
+// the selected row shows the check where the others show their score
+function ModelRow({ model, index, score, selected, onPick }: ModelRowProps) {
     return (
-        <SelectItem index={index} value={model.id} className={cn(ROW_SPACE, selected && CHECK_IN_SCORE_SPOT)}>
-            {model.label}
-            {!selected && (
-                <span className="absolute top-1/2 right-1.5 -translate-y-1/2 tabular-nums text-muted-foreground">{score.toFixed(2)}</span>
-            )}
-        </SelectItem>
+        <MenuItem
+            index={index}
+            label={model.label}
+            checked={selected}
+            onSelect={() => onPick(model.id)}
+            data-note={selected ? undefined : score.toFixed(2)}
+            className={ROW_NOTE}
+        ></MenuItem>
     );
 }
 
 export function ModelSelect({ modelId, onChange }: ModelSelectProps) {
     const { t } = useTranslation("chat");
-    const mounted = useMounted();
     const apiKeys = useAPIKeyStore((state) => state.apiKeys);
     const scores = useModelStatsStore((state) => state.scores);
-
-    if (!mounted) {
-        return <Skeleton className="h-7 w-32 rounded-[10px]" />;
-    }
 
     const choice = pickModel(modelId, apiKeys);
     if (!choice) {
@@ -90,30 +86,34 @@ export function ModelSelect({ modelId, onChange }: ModelSelectProps) {
     const groups = connectedProviders(apiKeys).map((provider) => ({ provider, parts: partsOf(provider.models, scores) }));
     const allModels = groups.flatMap((group) => group.parts.flatMap((part) => part.models));
 
+    const chip = (
+        <Button variant="tertiary" size="compact" trailingIcon={ChevronDown} aria-label={t("models.switchModel")}>
+            {choice.model.label}
+        </Button>
+    );
+
     return (
-        <Select value={choice.model.id} onValueChange={onChange} size="compact">
-            <SelectTrigger className="w-auto" aria-label={t("models.switchModel")} />
-            <SelectContent>
-                {groups.map((group) => (
-                    <SelectGroup key={group.provider.id}>
-                        <SelectLabel>{group.provider.label}</SelectLabel>
-                        {group.parts.map((part) => (
-                            <Fragment key={part.label}>
-                                {part.label !== "unlabeled" && <SelectLabel>{t("models." + part.label)}</SelectLabel>}
-                                {part.models.map((model) => (
-                                    <ModelRow
-                                        key={model.id}
-                                        model={model}
-                                        index={allModels.indexOf(model)}
-                                        score={scoreOf(model, scores)}
-                                        selected={model.id === choice.model.id}
-                                    ></ModelRow>
-                                ))}
-                            </Fragment>
-                        ))}
-                    </SelectGroup>
-                ))}
-            </SelectContent>
-        </Select>
+        <BarMenu chip={chip} checkedIndex={allModels.findIndex((model) => model.id === choice.model.id)}>
+            {groups.map((group) => (
+                <Fragment key={group.provider.id}>
+                    <DropdownLabel>{group.provider.label}</DropdownLabel>
+                    {group.parts.map((part) => (
+                        <Fragment key={part.label}>
+                            {part.label !== "unlabeled" && <DropdownLabel>{t("models." + part.label)}</DropdownLabel>}
+                            {part.models.map((model) => (
+                                <ModelRow
+                                    key={model.id}
+                                    model={model}
+                                    index={allModels.indexOf(model)}
+                                    score={scoreOf(model, scores)}
+                                    selected={model.id === choice.model.id}
+                                    onPick={onChange}
+                                ></ModelRow>
+                            ))}
+                        </Fragment>
+                    ))}
+                </Fragment>
+            ))}
+        </BarMenu>
     );
 }
