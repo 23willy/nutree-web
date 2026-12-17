@@ -52,9 +52,9 @@ npm run collaboration
 ```
 
 ### appwrite
-- add the app as webapp under <console-url>/projects/<project-id>/apps
-- select email/password and JWT under <console-url>/projects/<project-id>/auth/settings
-- SMTP
+- add the app as a web app under `<console-url>/projects/<project-id>/apps`
+- enable email/password and JWT under `<console-url>/projects/<project-id>/auth/settings`
+- set up SMTP
 - api keys:
     - APPWRITE_AUTH_KEY: sessions.write
     - APPWRITE_DATA_KEY: rows.read, rows.write, users.read, files.read
@@ -88,7 +88,7 @@ npm run collaboration
 npm test
 ```
 
-e2e, install chromium once before the first run:
+e2e: install Chromium once before the first run:
 
 ```bash
 npx playwright install chromium
@@ -104,9 +104,10 @@ npm run test:e2e
 - Coolify: both vars also at build time, the build reads the bucket and fails on a bad file instead of going live
 
 ### locales
-Translations live in src/locales/<language>/<namespace>.json, a new language needs a LOCALE_META entry in registry.ts
-Missing keys fall back to English
-Legal pages are stored in a bucket or in their own separate local files
+- translations live in `src/locales/<language>/<namespace>.json`
+- a new language needs a `LOCALE_META` entry in `registry.ts`
+- missing keys fall back to English
+- legal pages are stored in a bucket or in separate local files
 
 ## architecture
 ### frontend
@@ -125,9 +126,10 @@ Legal pages are stored in a bucket or in their own separate local files
 - rate limiter in memory: the app runs as a single instance, adjust the in-memory store in src/features/auth/utils/rateLimit.ts for Redis if it ever runs on more than one instance
 
 ## privacy
-Send as little data as possible to the server
+nutree sends as little data as possible to the server
+- ai chat with BYOK via providers, data never goes through our servers
+- the users decide if they want to pay and how much privacy they want to have
 - server sync as opt-in later
-- ai chat with BYOK via providers, data never goes through our servers, users can decide if they want to pay and how much privacy they want to have
 
 ## roadmap
 
