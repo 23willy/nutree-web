@@ -76,7 +76,7 @@ fill in `.env`, then start the app:
 npm run dev
 ```
 
-only with Hocuspocus, in a second terminal:
+only with Hocuspocus:
 
 ```bash
 npm run collaboration
