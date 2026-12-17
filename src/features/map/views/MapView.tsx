@@ -100,7 +100,6 @@ export default function MapView({ className }: MapViewProps = {}) {
                 <MapControls
                     showZoom
                     showCompass
-                    showFullscreen
                 />
 
                 {userLocation && (

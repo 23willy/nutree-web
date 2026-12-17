@@ -18,5 +18,6 @@
     "clickToOpen": "Zum Öffnen klicken"
   },
   "ownerYou": "Du",
-  "card": { "close": "Schließen", "invite": "Einladung senden", "share": "Rezept teilen" }
+  "card": { "close": "Schließen", "invite": "Einladung senden", "share": "Rezept teilen" },
+  "verifyEmail": { "success": "E-Mail bestätigt.", "failed": "E-Mail konnte nicht bestätigt werden. Der Link ist ungültig oder abgelaufen." }
 }

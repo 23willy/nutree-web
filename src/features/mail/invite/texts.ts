@@ -21,7 +21,7 @@ export const inviteTexts = {
         footer: "You're receiving this email because {inviter} invited you to a board on nutree.",
         validity: "The invitation is valid for 30 days.",
         ignore: "If you didn't expect this invitation, you can ignore this email.",
-        privacy: "How nutree handles your email address: Privacy Policy"
+        privacy: "Privacy Policy"
     },
     German: {
         subject: "{inviter} hat dich zu einem Board auf nutree eingeladen",
@@ -31,6 +31,6 @@ export const inviteTexts = {
         footer: "Du erhältst diese E-Mail, weil {inviter} dich zu einem Board auf nutree eingeladen hat.",
         validity: "Die Einladung ist 30 Tage gültig.",
         ignore: "Falls du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren.",
-        privacy: "Wie nutree mit deiner E-Mail-Adresse umgeht: Datenschutzerklärung"
+        privacy: "Datenschutzerklärung"
     }
 } satisfies Record<Locale, InviteTexts>;

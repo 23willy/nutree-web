@@ -18,5 +18,6 @@
     "clickToOpen": "Click to open"
   },
   "ownerYou": "You",
-  "card": { "close": "Close", "invite": "Send an invite", "share": "Share recipe" }
+  "card": { "close": "Close", "invite": "Send an invite", "share": "Share recipe" },
+  "verifyEmail": { "success": "Email verified.", "failed": "Couldn't verify your email. The link is invalid or has expired." }
 }

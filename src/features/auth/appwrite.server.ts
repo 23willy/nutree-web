@@ -2,6 +2,7 @@ import { Client, Account, AppwriteException, Storage, TablesDB, Users } from "no
 import { env } from "@/features/auth/env";
 import { serverEnv } from "@/features/auth/env.server";
 import { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE } from "@/features/auth/auth.constants";
+import { BASE_LOCALE, LOCALE_META, type Locale } from "@/locales/registry";
 
 export { AUTH_COOKIE, AUTH_COOKIE_MAX_AGE };
 
@@ -23,8 +24,13 @@ export function createPublicAccount(): Account {
     return new Account(base().setKey(serverEnv.APPWRITE_AUTH_KEY));
 }
 
-export function createSessionAccount(secret: string): Account {
-    return new Account(base().setSession(secret));
+export function createSessionAccount(secret: string, locale: Locale = BASE_LOCALE): Account {
+    return new Account(base().setSession(secret).setLocale(LOCALE_META[locale].tag));
+}
+
+// account client without key or session, appwrite only confirms email links for guests
+export function createGuestAccount(): Account {
+    return new Account(base());
 }
 
 export function appwriteErrorKey(error: AppwriteException): string {

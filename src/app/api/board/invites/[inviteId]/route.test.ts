@@ -25,7 +25,7 @@ const accept = (body?: unknown) => POST(
 beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(console, "error").mockImplementation(() => {});
-    requireSessionUser.mockResolvedValue({ $id: "u2", email: "A@example.com" });
+    requireSessionUser.mockResolvedValue({ $id: "u2", email: "A@example.com", emailVerification: true });
     findOwnInvite.mockResolvedValue({ $id: "i1", boardId: "b1", email: "a@example.com", role: "editor", invitedBy: "u1" });
     getMembership.mockResolvedValue(null);
     removeMember.mockResolvedValue(undefined);
@@ -48,6 +48,15 @@ describe("POST /api/board/invites/[inviteId]", () => {
 
         await accept();
         expect(findOwnInvite).toHaveBeenLastCalledWith("i1", undefined, "A@example.com");
+    });
+
+    it("asks for the mail link when the email isn't verified", async () => {
+        requireSessionUser.mockResolvedValue({ $id: "u2", email: "A@example.com", emailVerification: false });
+
+        expect((await accept()).status).toBe(403);
+        expect(addMember).not.toHaveBeenCalled();
+
+        expect((await accept({ token: "t1" })).status).toBe(200);
     });
 
     it("404s when the invite doesn't match", async () => {

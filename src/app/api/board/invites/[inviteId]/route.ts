@@ -11,12 +11,16 @@ import {boardRateLimit} from "@/features/board/server/boardRateLimit.server";
 const RESPOND_LIMIT = 30;
 const RESPOND_WINDOW_MS = 60 * 60 * 1000;
 
-// invite matching the token, or this user's email without one, 404 otherwise
+// invite matching the token, or this user's verified email without one
 async function requireOwnInvite(inviteId: string, token: string | undefined, user: SessionUser): Promise<InviteRecord> {
     const invite = await findOwnInvite(parseId(inviteId, "board.inviteNotFound"), token, user.email);
 
     if (!invite) {
         throw new BoardError(404, "board.inviteNotFound");
+    }
+
+    if (!token && !user.emailVerification) {
+        throw new BoardError(403, "board.emailUnverified");
     }
 
     return invite;

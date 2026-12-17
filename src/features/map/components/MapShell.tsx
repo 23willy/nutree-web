@@ -480,13 +480,13 @@ function SupermarketInfoPanel() {
                                 <div className="flex gap-1.5 mt-3 pt-3 border-t border-border/30">
                                     {s.wheelchair === "yes" && (
                                         <span className="text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/3">
-                                            Barrierefrei
+                                            {t("map.store.wheelchair")}
                                         </span>
                                     )}
                                     {s.internetAccess && (
                                         <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border border-border/40 text-foreground/45 bg-foreground/3">
                                             <Wifi className="h-2.5 w-2.5" />
-                                            WLAN
+                                            {t("map.store.internetAccess")}
                                         </span>
                                     )}
                                 </div>

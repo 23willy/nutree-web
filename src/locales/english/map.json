@@ -30,7 +30,9 @@
     },
     "store": {
       "open": "Open",
-      "closed": "Closed"
+      "closed": "Closed",
+      "wheelchair": "Wheelchair accessible",
+      "internetAccess": "Wi-Fi"
     }
   }
 }

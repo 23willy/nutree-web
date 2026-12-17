@@ -34,7 +34,10 @@ type ChatTurnProps = {
 
 const SWITCH_MODEL_ERRORS: ChatErrorCode[] = ["limit", "empty", "looped"];
 
-function MutedAlertIcon(props: IconComponentProps) {
+// same look as the send button and the model chip, shared by every chat banner
+export const BANNER_BUTTON = "[--foreground:var(--surface-2)] [--background:var(--secondary-foreground)] shadow-[0_0_0_1px_var(--border)]";
+
+export function MutedAlertIcon(props: IconComponentProps) {
     return <CircleAlert {...props} className="text-muted-foreground"></CircleAlert>;
 }
 
@@ -123,10 +126,10 @@ export function ChatTurn({ message, pending, onAsk, onEdit, onRetry }: ChatTurnP
                 <BannerTitle>{t("errors." + message.error)}</BannerTitle>
                 <BannerActions>
                     {message.error === "badKey" && (
-                        <BannerAction variant="primary" className="[--foreground:var(--surface-2)] [--background:var(--secondary-foreground)] shadow-[0_0_0_1px_var(--border)]" onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
+                        <BannerAction variant="primary" className={BANNER_BUTTON} onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
                     )}
                     {otherModel && (
-                        <BannerAction variant="primary" className="[--foreground:var(--surface-2)] [--background:var(--secondary-foreground)] shadow-[0_0_0_1px_var(--border)]" onClick={() => onRetry(message.id, otherModel.id)}>
+                        <BannerAction variant="primary" className={BANNER_BUTTON} onClick={() => onRetry(message.id, otherModel.id)}>
                             {t("actions.retryWith", { model: otherModel.label })}
                         </BannerAction>
                     )}

@@ -38,6 +38,7 @@
     "accessRevoked": "You no longer have access to this board.",
     "roleChanged": "Your role on this board has changed.",
     "inviteExists": "This email has already been invited.",
-    "inviteNotFound": "This invitation no longer exists."
+    "inviteNotFound": "This invitation no longer exists.",
+    "emailUnverified": "Please open the link in your invitation email."
   }
 }

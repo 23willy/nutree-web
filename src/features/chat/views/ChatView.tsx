@@ -11,7 +11,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, t
 import { pickModel, sendMessage } from "@/features/chat/actions/sendMessage";
 import { useAPIKeyStore } from "@/features/llm/stores/APIKeyStore";
 import Link from "next/link";
-import { ChatTurn } from "@/features/chat/components/ChatTurn";
+import { BANNER_BUTTON, ChatTurn, MutedAlertIcon } from "@/features/chat/components/ChatTurn";
 import { Banner, BannerAction, BannerActions, BannerTitle } from "@/components/ui/banner";
 import InputMessage from "@/components/ui/input-message";
 import { ModelSelect } from "@/features/chat/components/ModelSelect";
@@ -280,10 +280,10 @@ export function ChatView({ name }: { name: string }) {
             )}
             <div ref={composerRef} onPointerDownCapture={closeOtherMenus} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-200 flex-col gap-2 px-4 pb-4 *:pointer-events-auto">
                 {missingKey && (
-                    <Banner status="warning">
+                    <Banner status="error" icon={MutedAlertIcon}>
                         <BannerTitle>{t("models.noKeys")}</BannerTitle>
                         <BannerActions>
-                            <BannerAction variant="primary" onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
+                            <BannerAction variant="primary" className={BANNER_BUTTON} onClick={openSettings}>{t("actions.openSettings")}</BannerAction>
                         </BannerActions>
                     </Banner>
                 )}

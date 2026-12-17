@@ -8,6 +8,7 @@ export interface SessionUser {
     $id: string;
     name: string;
     email: string;
+    emailVerification: boolean;
 }
 
 // the single shape an appwrite account leaves the server in; normalizes here because a name set outside
@@ -16,7 +17,8 @@ export function toSessionUser(user: Models.User<Models.Preferences>): SessionUse
     return {
         $id: user.$id,
         name: normalizeDisplayName(user.name),
-        email: user.email
+        email: user.email,
+        emailVerification: user.emailVerification
     }
 }
 

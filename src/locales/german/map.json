@@ -30,7 +30,9 @@
     },
     "store": {
       "open": "Geöffnet",
-      "closed": "Geschlossen"
+      "closed": "Geschlossen",
+      "wheelchair": "Barrierefrei",
+      "internetAccess": "WLAN"
     }
   }
 }

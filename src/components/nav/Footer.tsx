@@ -22,7 +22,22 @@ const STYLES = `
   font-weight: 900;
   letter-spacing: -0.05em;
   color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklch, var(--foreground) 5%, transparent);
+}
+.footer-giant-bg-text::before,
+.footer-giant-bg-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+}
+/* outline: text-stroke traces every contour of the variable Geist (t = stem + crossbar), the svg filter only the outer edge. Opaque color + opacity, since the filter only fully cuts out an opaque inside */
+.footer-giant-bg-text::before {
+  color: var(--foreground);
+  opacity: 0.05;
+  filter: url(#footer-giant-outline);
+}
+/* fill on its own layer: background-clip:text would otherwise also clip to the outline layer's text */
+.footer-giant-bg-text::after {
+  color: transparent;
   background: linear-gradient(180deg, color-mix(in oklch, var(--foreground) 10%, transparent) 0%, transparent 60%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -150,10 +165,18 @@ export function Footer() {
                     {/* Giant background text */}
                     <div
                         ref={giantTextRef}
+                        data-text="nutree"
                         className="footer-giant-bg-text absolute bottom-[-5vh] left-1/2 -translate-x-1/2 whitespace-nowrap z-10 pointer-events-none select-none"
                     >
                         nutree
                     </div>
+                    {/* outline filter for the giant text: grows the filled glyphs 1px and keeps only the rim, so the overlapping contours of the variable font don't show inside the letters */}
+                    <svg aria-hidden width="0" height="0" className="absolute">
+                        <filter id="footer-giant-outline">
+                            <feMorphology in="SourceGraphic" operator="dilate" radius="1" result="grown" />
+                            <feComposite in="grown" in2="SourceGraphic" operator="out" />
+                        </filter>
+                    </svg>
 
                     <FooterBottomBar ref={bottomBarRef} style={{ opacity: 0 }} backToTop />
                 </footer>

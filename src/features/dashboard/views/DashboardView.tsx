@@ -368,7 +368,7 @@ function BoardInviteCard({ board, onClose }: BoardInviteCardProps) {
     );
 }
 
-export function DashboardView({ name }: { name: string }) {
+export function DashboardView({ name, emailVerified }: { name: string; emailVerified: string }) {
     const dashboard = useTranslation("dashboard").translations;
     const chat = useTranslation("chat").translations;
     const boardsText = useTranslation("boards").translations;
@@ -396,6 +396,20 @@ export function DashboardView({ name }: { name: string }) {
         void useChatStore.persist.rehydrate();
         void useRecipeStore.persist.rehydrate();
     }, []);
+
+    useEffect(() => {
+        if (emailVerified === "1") {
+            toast.success(dashboard.verifyEmail.success, { id: "email-verified" });
+        }
+
+        if (emailVerified === "0") {
+            toast.error(dashboard.verifyEmail.failed, { id: "email-verified" });
+        }
+
+        if (emailVerified) {
+            router.replace("/dashboard");
+        }
+    }, [emailVerified, dashboard, router]);
 
     const shortDate = useMemo(
         () => new Intl.DateTimeFormat(LOCALE_META[locale].tag, { day: "numeric", month: "short" }),

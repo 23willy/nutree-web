@@ -15,6 +15,8 @@ import { toSessionUser } from "@/features/auth/session.server";
 import { getClientIp } from "@/features/auth/utils/getClientIp";
 import { rateLimit } from "@/features/auth/utils/rateLimit";
 import { ONBOARDING_COOKIE, LEGAL_COOKIE, LEGAL_VERSION } from "@/features/auth/auth.constants";
+import { serverEnv } from "@/features/auth/env.server";
+import { preferredLanguage } from "@/locales/registry";
 
 // rate limiting - constants
 const REGISTER_IP_LIMIT = 5;
@@ -49,10 +51,11 @@ export async function POST(request: NextRequest) {
 
     try {
         const account = createPublicAccount();
-        await account.create(ID.unique(), email, password);
+        const name = email.split("@")[0].slice(0, 50);
+        await account.create(ID.unique(), email, password, name);
 
         const session = await account.createEmailPasswordSession(email, password);
-        const sessionAccount = createSessionAccount(session.secret);
+        const sessionAccount = createSessionAccount(session.secret, preferredLanguage(request));
         const user = await sessionAccount.get();
 
         const response = NextResponse.json(toSessionUser(user));
@@ -64,6 +67,12 @@ export async function POST(request: NextRequest) {
             response.cookies.set(LEGAL_COOKIE, LEGAL_VERSION, AUTH_COOKIE_OPTIONS);
         } catch (error) {
             console.warn("[auth/register] Failed to save legal acceptance:", error);
+        }
+
+        try {
+            await sessionAccount.createVerification({ url: new URL("/api/auth/verify", serverEnv.APP_URL).toString() });
+        } catch (error) {
+            console.warn("[auth/register] Failed to send verification mail:", error);
         }
 
         return response;
