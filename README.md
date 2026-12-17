@@ -8,7 +8,11 @@ your daily life companion for finding the best offers in your city, ..., and sha
 ## key features
 collaborative boards
 
+<img width="1920" height="846" alt="Generic PnP Monitor (Area) 2026-12-17 01 55 PM" src="https://github.com/user-attachments/assets/ab70605e-a966-4d9e-b3fe-99d1357a3570" />
+
 offers
+
+<img width="1919" height="848" alt="Screenshot 2026-12-17 140513" src="https://github.com/user-attachments/assets/01fc603a-32dd-4add-994e-e7a5197be14a" />
 
 nutrition chat
 
