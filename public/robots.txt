@@ -1,0 +1,10 @@
+# private app - no crawling indexing or AI training allowed
+User-agent: *
+Content-Signal: search=no,ai-input=no,ai-train=no
+Disallow: /
+
+# Google bots ignored unless named explicitly
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
+User-agent: Mediapartners-Google
+Disallow: /
