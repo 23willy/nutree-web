@@ -19,7 +19,7 @@
     ],
     "thoughtWords": {
       "common": ["ich", "und", "der", "die", "das", "den", "dem", "ist", "nicht", "mit", "für", "ein", "eine", "wir", "soll", "muss", "auch", "zu"],
-      "blocked": ["json", "schema", "format", "absatz", "absätze", "markdown", "zeilenumbruch", "systemprompt", "system prompt", "anweisung", "vorgabe", "ausgabe"]
+      "blocked": ["json", "schema", "format", "absatz", "absätze", "markdown", "zeile", "zeilenumbruch", "text", "systemprompt", "system prompt", "anweisung", "vorgabe", "ausgabe"]
     }
   },
   "models": {

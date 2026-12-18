@@ -19,7 +19,7 @@
     ],
     "thoughtWords": {
       "common": ["the", "and", "is", "are", "to", "of", "that", "it", "for", "with", "this", "i", "we", "should", "need", "let"],
-      "blocked": ["json", "schema", "format", "paragraph", "markdown", "line break", "newline", "system prompt", "instruction", "requirement", "field", "output"]
+      "blocked": ["json", "schema", "format", "paragraph", "markdown", "line", "line break", "text", "newline", "system prompt", "instruction", "requirement", "field", "output"]
     }
   },
   "models": {
