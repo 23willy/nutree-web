@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 export const fontWeights = {
   normal: "'wght' 400, 'opsz' 14",
   semibold: "'wght' 550, 'opsz' 18",

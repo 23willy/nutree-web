@@ -1,3 +1,4 @@
+// React Bits - https://reactbits.dev by David Haz
 // vendored component, hook-dependency suppression but no fix, since updates would override it
 
 import { useRef, useEffect, useState } from 'react';

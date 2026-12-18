@@ -1,3 +1,4 @@
+// from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 import clsx from "clsx";
 import { ComponentProps } from "react";
 import styles from "./Spinner.module.css";

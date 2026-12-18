@@ -1,3 +1,4 @@
+// Lucide - https://lucide.dev by Lucide Icons and Contributors
 import { ComponentProps } from "react";
 
 export function EyeIcon(props: ComponentProps<"svg">) {

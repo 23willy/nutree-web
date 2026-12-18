@@ -1,3 +1,4 @@
+// Lina - https://github.com/SameerJS6/lina by Sameer Singh, via Fluid Functionalism
 "use client";
 
 // Adapted from Lina by SameerJS6 (https://lina.sameer.sh) — lina-radix

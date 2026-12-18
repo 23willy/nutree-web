@@ -1,3 +1,4 @@
+// from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 import { ComponentProps } from "react";
 
 export function CrossIcon(props: ComponentProps<"svg">) {

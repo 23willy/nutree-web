@@ -1,3 +1,4 @@
+// modified from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 "use client";
 
 import { useEffect, useState } from "react";

@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 export const SURFACE_BG: Record<number, string> = {
   1: "bg-surface-1",
   2: "bg-surface-2",

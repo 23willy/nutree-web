@@ -164,5 +164,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/((?!_next/|favicon.ico|icons/|images/|atlas/|api/).*)", "/api/board/:path*"]
+    matcher: ["/((?!_next/|favicon.ico|THIRD_PARTY_NOTICES.txt|icons/|images/|atlas/|api/).*)", "/api/board/:path*"]
 }

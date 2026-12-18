@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 // Motion tokens: enter = spring, `.exit` = shorter tween. Bigger things move slower; never hand-write a duration.
 export const spring = {
   fast: {

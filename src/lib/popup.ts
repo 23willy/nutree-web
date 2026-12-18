@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 import { createElement, useEffect, useLayoutEffect, useState, type MouseEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 

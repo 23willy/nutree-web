@@ -1,3 +1,4 @@
+// shadcn/ui - https://ui.shadcn.com by shadcn
 import { cn } from "@/lib/utils"
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {

@@ -1,3 +1,4 @@
+// Fancy Components - https://www.fancycomponents.dev by Daniel Petho
 "use client"
 
 import React, { useEffect, useRef } from "react"

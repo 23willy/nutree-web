@@ -1,3 +1,4 @@
+// modified from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 import * as RadixPopover from "@radix-ui/react-popover";
 import { CSSProperties, ReactNode } from "react";
 import { spring as springEasing } from "motion/react";

@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 "use client";
 
 import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";

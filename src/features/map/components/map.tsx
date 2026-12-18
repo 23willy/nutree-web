@@ -1,3 +1,4 @@
+// mapcn - https://www.mapcn.dev by Anmoldeep Singh
 "use client";
 
 // mapcn vendored component, hook-dependency suppressions but no actual fixes since updates would override em

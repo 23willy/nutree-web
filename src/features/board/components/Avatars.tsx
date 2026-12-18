@@ -1,3 +1,4 @@
+// modified from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 import {CSSProperties, ReactNode, useEffect, useState} from "react";
 
 import { useOnlineUsers } from "@/features/board/collaboration.client";

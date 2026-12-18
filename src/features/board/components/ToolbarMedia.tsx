@@ -1,3 +1,4 @@
+// modified from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 import { Editor } from "@tiptap/react";
 import { useId, useState } from "react";
 import { ImageIcon } from "@/features/board/icons";

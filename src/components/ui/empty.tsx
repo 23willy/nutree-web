@@ -1,3 +1,4 @@
+// shadcn/ui - https://ui.shadcn.com by shadcn
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"

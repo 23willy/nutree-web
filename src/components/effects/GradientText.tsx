@@ -1,3 +1,4 @@
+// React Bits - https://reactbits.dev by David Haz
 import { useState, useCallback, useEffect, useRef, ReactNode } from 'react';
 import { motion, useMotionValue, useAnimationFrame, useTransform } from 'motion/react';
 

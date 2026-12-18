@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";

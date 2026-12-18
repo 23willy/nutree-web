@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 "use client";
 
 import { forwardRef, useState, type ReactNode } from "react";

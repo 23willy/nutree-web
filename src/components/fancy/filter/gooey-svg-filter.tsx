@@ -1,3 +1,4 @@
+// Fancy Components - https://www.fancycomponents.dev by Daniel Petho
 const GooeySvgFilter = ({
   id = "gooey-filter",
   strength = 10,

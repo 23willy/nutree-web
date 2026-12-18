@@ -1,3 +1,4 @@
+// modified from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks
 import { useRef } from "react";
 import { Editor, useEditorState } from "@tiptap/react";
 import { Heading1, Heading2, Heading3, List, ListOrdered, Quote, SquareCheck, Type } from "lucide-react";

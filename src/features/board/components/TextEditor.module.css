@@ -1,3 +1,4 @@
+/* modified from the Liveblocks Tiptap example (Apache-2.0) - https://github.com/liveblocks/liveblocks */
 /* floor is surface-0 in both themes; light: the toolbar shares the floor so tools and desk are one surface under the nav, paper is the raised surface lifted by the ff shadow; dark: header surface-1, paper surface-2 */
 .container {
   --board-floor: var(--surface-0);

@@ -1,3 +1,4 @@
+// Fluid Functionalism - https://www.fluidfunctionalism.com by Micka Touillaud
 type TypeScaleVariant = "default" | "compact";
 
 /** One role at one ladder step, in px. */

@@ -1,3 +1,4 @@
+// React Bits - https://reactbits.dev by David Haz
 import React, { useState, Children } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollArea } from "@/components/ui/scroll-area";

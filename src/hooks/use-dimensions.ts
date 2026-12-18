@@ -1,3 +1,4 @@
+// Fancy Components - https://www.fancycomponents.dev by Daniel Petho
 import { RefObject, useEffect, useState } from "react"
 
 interface Dimensions {
